@@ -128,7 +128,7 @@ function open(s, k, item) {
   if (!who()) return location.replace("index.html"); beat(); $("#bk").href = "lesson.html?id=" + id;
   const [r, p, d] = await Promise.all([api(T ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }), pub(), getJSON(`data/${id}.json`).catch(() => ({}))]); D = d; if (gone(r)) return;
   if (!r.ok) { A.innerHTML = `<main class="mn"><h2>這一篇的線上講義還沒放上來</h2><p style="margin:8px 0 18px">先去讀原文、聽歌。</p><a class="b" href="lesson.html?id=${esc(id)}">回到這一篇</a></main>`; return; }
-  L = r.L; V = (p.video || {})[id] || {}; if (T) full = Object.fromEntries(L.secs.flatMap(s => s.items).map(i => [i.id, i])); else { W = r.w; GOT = r.got || {}; CN = !!r.purse; }
+  L = r.L; L.secs = L.secs.filter(s => s.id !== "t"); V = (p.video || {})[id] || {}; if (T) full = Object.fromEntries(L.secs.flatMap(s => s.items).map(i => [i.id, i])); else { W = r.w; GOT = r.got || {}; CN = !!r.purse; }
   const it = P.get("i"), I = L.secs.flatMap(s => s.items.map(i => [s, i])), hit = I.find(([, i]) => i.id === it), s0 = L.secs.find(s => s.id === P.get("s")), next = I.find(([s, i]) => (!s0 || s === s0) && !fin(i) && !(i.k === "leaf" && done(i)));
   if (hit) open(hit[0], hit[1].st, it); else if (s0) open(s0, next ? next[1].st : 0); else if (next) open(next[0], next[1].st); else open(L.secs[0], 0);
   if (!T) { sv.textContent = "寫的字會自動存"; gotCoin(r); }
