@@ -68,7 +68,7 @@ $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
   if (!r.ok) return say(r.err === "bad" ? "EMAIL、姓名或密碼有一個對不上。" + (r.left > 0 && r.left < 4 ? `再錯 ${r.left} 次，要等十五分鐘。` : "") : errText(r));
-  clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); location.href = "home.html";
+  clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); LS.set("acct", await acctKey(f.email.value)); location.href = "home.html";
 };
 </script>
 </body></html>

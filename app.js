@@ -25,7 +25,10 @@ async function weekLab() {
   const [s, p] = await Promise.all([site(), pub()]), L = (p.ok && Array.isArray(p.labs) && p.labs.length ? p.labs : s.labs), wk = thisWeek();
   const n = Math.round((Date.parse(wk) - Date.parse(s.start)) / 6048e5); return { wk, ...L[((n % L.length) + L.length) % L.length] };
 }
-function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); }
+function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); }
+/* 這台裝置上，每個帳號各放各的錄音和名字。只記 EMAIL 的代號，不記 EMAIL */
+const acctKey = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("play:" + String(e).trim().toLowerCase())))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+const scope = () => who() === "s" ? "s-" + (LS.get("acct") || LS.get("me") || "") : who() === "t" ? "t" : "g";
 function out(why) { clearLogin(); location.href = "index.html" + (why ? "?why=" + why : ""); }
 async function logout() { await api(who() === "t" ? "/t/logout" : "/logout", auth()); out(); }
 function header(links) {

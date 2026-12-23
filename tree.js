@@ -19,11 +19,11 @@ const Tree = {
   /* 種下去第三天才結果 */
   wait() { const p = this.D[3]?.at; return p ? Math.max(0, DAY3 - (tw(Date.now()) - tw(p))) : null; }
 };
-/* 錄音只放在這台裝置的瀏覽器裡，不上傳 */
+/* 錄音只放在這台裝置的瀏覽器裡，不上傳；每個帳號各聽各的 */
 const Voice = {
-  db() { return this.p ??= new Promise((y, n) => { const r = indexedDB.open("pj-voice", 1); r.onupgradeneeded = () => r.result.createObjectStore("v"); r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); }); },
-  async get(k) { try { const d = await this.db(); return await new Promise(y => { const q = d.transaction("v").objectStore("v").get(k); q.onsuccess = () => y(q.result ? new Blob([q.result.b], { type: q.result.t }) : null); q.onerror = () => y(null); }); } catch (e) { return null; } },
-  async put(k, b) { try { const d = await this.db(), a = await b.arrayBuffer(); await new Promise((y, n) => { const q = d.transaction("v", "readwrite"); q.objectStore("v").put({ b: a, t: b.type }, k); q.oncomplete = y; q.onerror = () => n(q.error); }); return true; } catch (e) { return false; } },
+  db() { return this.p ??= new Promise((y, n) => { const r = indexedDB.open("pj-voice", 2); r.onupgradeneeded = () => { const d = r.result; if (d.objectStoreNames.contains("v")) d.deleteObjectStore("v"); d.createObjectStore("v"); }; r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); }); },
+  async get(k) { try { const d = await this.db(); return await new Promise(y => { const q = d.transaction("v").objectStore("v").get(scope() + "." + k); q.onsuccess = () => y(q.result ? new Blob([q.result.b], { type: q.result.t }) : null); q.onerror = () => y(null); }); } catch (e) { return null; } },
+  async put(k, b) { try { const d = await this.db(), a = await b.arrayBuffer(); await new Promise((y, n) => { const q = d.transaction("v", "readwrite"); q.objectStore("v").put({ b: a, t: b.type }, scope() + "." + k); q.oncomplete = y; q.onerror = () => n(q.error); }); return true; } catch (e) { return false; } },
   can: () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.indexedDB)
 };
 async function micOn() { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }); const a = Snd.on(), src = a.createMediaStreamSource(s), an = a.createAnalyser(); an.fftSize = 512; src.connect(an); const d = new Float32Array(an.fftSize); return { s, level() { an.getFloatTimeDomainData(d); let v = 0; for (const x of d) v += x * x; return Math.sqrt(v / d.length); }, off() { s.getTracks().forEach(t => t.stop()); src.disconnect(); } }; }

@@ -31,7 +31,7 @@ async function finish(x, u) {
 }
 function watch() { UI?.close(); const f = vid(V, "s" + SN); stage(gm, { img: v().img, ...f, t: `${NAME(SN)}：${v().t}`, k: "s" + SN, lesson: pid, audio: AU, hear: "聽這一節", cap: v().r.join("<br>"), go: "留一句話", onGo: () => go(3), onEnd: () => f.y && step === 2 && go(3) }); }
 /* 留一句話，變成樹上的葉子 */
-const names = () => { try { return JSON.parse(LS.get("names") || "[]"); } catch (e) { return []; } };
+const names = () => { try { return JSON.parse(LS.get("names-" + scope()) || "[]"); } catch (e) { return []; } };
 function treeScene(u, o) { const mask = Tree.leaves(), w = Tree.wait(), n = Object.values(Tree.D).filter(x => x.done).length; return { label: `一棵樹，掛著 ${mask.length} 片寫了字的葉子${w === 0 ? "，結了果子" : ""}`, draw(c, dt, t) { const { W, H } = u, gy = H * .84; ground(c, W, H, gy, W * .88, t); const L = Tree.leaves().slice(-60), z = o.new ? (o.z = Math.min(1, (o.z || 0) + dt * 1.4)) : 1; if (o.new && L.length) L[L.length - 1].z = z < 1 ? ez(z) * (1 + Math.sin(z * 3.14) * 1.6) : 1; o.S = Math.min(1.5, H * .74 / 330); o.x = W * (u.P ? .5 : .47); o.y = gy + 2; o.L = L; drawTree(c, o.x, o.y, o.S, { fr: w === 0 ? 8 : 0, L, t, sw: calm ? 0 : Math.sin(t * .9) * 4, g: n ? .62 + n / 6 * .38 : .24 }); if (w === 0 && !calm) { c.fillStyle = "rgba(255,240,190,.5)"; for (let i = 0; i < 12; i++) circ(c, o.x + Math.sin(i * 7 + t * .4) * 170, o.y - 330 + ((i * 53 + t * 18) % 330), 3, "rgba(255,236,160,.7)"); } } }; }
 function leaf() {
   const o = {}, u = board(null, u => treeScene(u, o)), [q, eg] = ASK[SN], N = names(), me = who() === "s" ? LS.get("me") : "", form = document.createElement("form"); u.say(""); $(".gc", gm).replaceChildren(form); form.className = "lf"; let nm = N[0] || me || "";
@@ -39,7 +39,7 @@ function leaf() {
   const T = $("[data-t]", form), M = $("[data-n]", form), er = $(".msg", form); M.value = nm; T.oninput = () => er.textContent = ""; if (!u.P) T.focus({ preventScroll: true });
   form.onsubmit = async e => {
     e.preventDefault(); Snd.on(); const s = T.value.trim(), n = M.value.trim() || "我"; if (!s) { er.textContent = "先寫一句，再掛上去。"; T.focus(); return; } const b = $("button", form); b.disabled = true; const x = Tree.at(SN); x.L ??= []; x.L.push({ n, t: s, at: Date.now() }); x.done ??= Date.now(); const r = await Tree.save(SN); if (!r.ok) { x.L.pop(); b.disabled = false; er.textContent = errText(r); return; }
-    if (n !== "我") LS.set("names", JSON.stringify([n, ...N.filter(y => y !== n)].slice(0, 8))); o.new = 1; o.z = 0; Snd.chime(); nav(); hang(u, s, n);
+    if (n !== "我") LS.set("names-" + scope(), JSON.stringify([n, ...N.filter(y => y !== n)].slice(0, 8))); o.new = 1; o.z = 0; Snd.chime(); nav(); hang(u, s, n);
   };
 }
 function hang(u, s, n) {
@@ -60,7 +60,7 @@ async function movie() {
 /* 下面：原文點字、錄音、想多學一點 */
 function below() {
   af.innerHTML = `<div class="card"><h2>${NAME(SN)}原文</h2><div data-v></div><div class="rb"></div></div><p style="margin-top:22px">${who() ? `<a href="learn.html?id=${pid}&s=${SN}">想多學一點：讀懂、閱讀思考、寫作、默想</a>` : `<a href="lesson.html?id=${pid}&v=${SN}">讀這一節的白話和《和合本》</a>`}</p>`; verse($("[data-v]", af), v(), AU); const R = $(".rb", af), k = `${pid}.${SN}`; if (!Voice.can()) return;
-  const draw = async () => { const b = await Voice.get(k); R.innerHTML = `<button class="b s" data-r>${b ? "重新錄" : "錄下我的聲音"}</button>${b ? '<button class="b line s" data-p>聽我唸的</button>' : ""}<span class="mut" role="status">錄音只放在這台裝置，不會傳出去。</span>`; let A = null; if (b) $("[data-p]", R).onclick = e => { if (A && !A.paused) { A.pause(); e.target.textContent = "聽我唸的"; return; } AU?.pause(); A = new Audio(URL.createObjectURL(b)); A.play(); e.target.textContent = "停下來"; A.onended = () => e.target.textContent = "聽我唸的"; };
+  const draw = async () => { const b = await Voice.get(k); R.innerHTML = `<button class="b s" data-r>${b ? "重新錄" : "錄下我的聲音"}</button>${b ? '<button class="b line s" data-p>聽我唸的</button>' : ""}<span class="mut" role="status">錄音只放在這台裝置，別的帳號聽不到。</span>`; let A = null; if (b) $("[data-p]", R).onclick = e => { if (A && !A.paused) { A.pause(); e.target.textContent = "聽我唸的"; return; } AU?.pause(); A = new Audio(URL.createObjectURL(b)); A.play(); e.target.textContent = "停下來"; A.onended = () => e.target.textContent = "聽我唸的"; };
     $("[data-r]", R).onclick = async e => { const q = e.target, m = $("span", R); A?.pause(); let r; try { r = await recorder(); } catch (x) { m.textContent = "麥克風沒有打開，請在瀏覽器允許使用麥克風。"; return; } q.textContent = "唸完了，停"; q.classList.add("red"); m.textContent = "正在錄，把這一節唸出來。"; q.onclick = async () => { const z = await r.stop(); if (z.size > 800 && await Voice.put(k, z)) draw(); else { await draw(); $("span", R).textContent = "沒有錄到聲音，再試一次。"; } }; }; }; draw();
 }
 /* 我的樹 */
