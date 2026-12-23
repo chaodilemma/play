@@ -1,59 +1,50 @@
+/* 一篇：先選「看全篇」或一節。登入的人點了就進線上講義；沒登入的人（和還沒做線上講義的篇）進試讀頁 */
 (async () => {
-  header(who() ? [["home.html#find", "選別篇"], ["#read", "一節一節讀"], ["#films", "所有影片"]] : [["index.html", "回門口"], ["#read", "一節一節讀"], ["#song", "聽歌"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
-  const M = $("#main"), id = new URLSearchParams(location.search).get("id") || "ps001", s = await site(), info = s.lessons.find(l => l.id === id);
+  const M = $("#main"), Q = new URLSearchParams(location.search), id = Q.get("id") || "ps001", s = await site(), info = s.lessons.find(l => l.id === id), N = "一二三四五六七八九十";
+  header(who() ? [["home.html#find", "選別篇"]] : [["index.html", "回門口"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
   let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回去選別篇。</p><a class="b" href="' + (who() ? "home.html#find" : "index.html") + '">回去</a></div>'; return; }
-  const V = ((await pub()).video || {})[id] || {}, phone = matchMedia("(max-width:640px) and (orientation:portrait)").matches, N = "一二三四五六七八九十";
+  const V = ((await pub()).video || {})[id] || {}, inn = info.learn && who(), url = n => inn ? `learn.html?id=${id}&s=${n}` : `lesson.html?id=${id}&v=${n}`, r = Q.get("v");
   document.title = `${L.title}：${L.sub}｜Play經典！生活實驗室`;
-  const url = f => f.v ? ytId(V[f.id]) : (phone && ytId(V[f.id + "_v"])) || ytId(V[f.id]);
-  const has = L.films.filter(url), full = L.films[0];
-  M.innerHTML = `
-<section class="night"><div class="w top">
-<div class="scr" id="scr"></div>
-<div style="flex:2 1 320px"><h1>${esc(L.title)}</h1><p class="sub">${esc(L.sub)}</p>
-<p style="margin-bottom:22px">先讀原文，點一點不懂的字，再聽一遍歌。${esc(L.grade)}。</p>
-<div class="btns">${info.learn && who() ? `<a class="b lamp" href="learn.html?id=${id}">${who() === "t" ? "打開線上講義" : "開始線上學習"}</a><a class="b line" href="#read">先讀原文</a>` : '<a class="b lamp" href="#read">一節一節讀</a>'}<a class="b line" href="#song">先聽歌</a></div></div>
-</div></section>
-<section class="w sec" id="read"><h2>一節一節讀</h2>
-<div class="tabs" role="tablist">${L.verses.map((v, i) => `<button role="tab" id="t${i}" aria-controls="vs">第${N[i]}${L.unit}</button>`).join("")}</div>
-<div class="card verse" id="vs" role="tabpanel"></div></section>
-<section class="w sec" id="films" ${has.length ? "" : "hidden"}><h2>所有影片</h2><div class="films">${L.films.map((f, i) => url(f) ? `<button data-i="${i}"><img src="${f.img}" alt="" loading="lazy"><b>${esc(f.t)}</b><span class="sm mut">${esc(f.d)}</span></button>` : "").join("")}</div></section>
-<section class="w sec row half">
-<div class="card song" id="song"><h2>${esc(L.song.t)}</h2><p>${esc(L.song.d)}</p><p class="now" id="now" aria-live="off">　</p>
-<div class="bar"><button class="pl" id="sg" aria-label="播放歌曲">${PLAY}</button><input type="range" min="0" max="1000" value="0" id="sk" aria-label="歌曲位置"><span class="sm" id="tm">0:00</span></div><audio id="sa" src="${L.song.src}" preload="none"></audio></div>
-<div class="card" id="hand"><h2>${info.learn ? "線上講義" : "學生講義"}</h2><p style="margin:4px 0 18px" id="ht"></p><div class="btns" id="hb"></div></div>
-</section>
-<section class="w" id="tz" style="padding-bottom:8px"></section><audio id="va"></audio>`;
-  /* 影片 */
-  const S = $("#scr"), poster = () => { S.className = "scr"; S.innerHTML = `<img src="${L.cover}" alt="影片封面：${esc(L.sub)}">` + (url(full) ? `<button class="pl" aria-label="播放影片">${PLAY}</button>` : '<p class="soon">影片上傳以後，會放在這裡。</p>'); const b = $("button", S); if (b) b.onclick = () => play(0); };
-  const play = i => { const f = L.films[i], y = url(f); if (!y) return; $$("audio").forEach(a => a.pause()); const vert = f.v || (phone && ytId(V[f.id + "_v"])); S.className = "scr" + (vert ? " v" : ""); S.innerHTML = `<iframe src="${ytSrc(y)}" title="${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; $$("#films button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i)); S.scrollIntoView({ block: "center" }); $("iframe", S).focus(); film(id, f.id, $("iframe", S)); };
-  poster(); $$("#films button").forEach(b => b.onclick = () => play(+b.dataset.i));
-  /* 經文 */
-  const va = $("#va"); let cur = 0;
-  const show = (i, k = 0) => {
-    cur = i; va.pause(); const v = L.verses[i], keys = v.w.map(x => x[0]), re = new RegExp("(" + keys.slice().sort((a, b) => b.length - a.length).join("|") + ")");
-    $$(".tabs button").forEach((b, n) => { b.setAttribute("aria-selected", n === i); b.tabIndex = n === i ? 0 : -1; }); $("#vs").setAttribute("aria-labelledby", "t" + i);
-    $("#vs").innerHTML = `<div class="l"><h3>${esc(v.t)}</h3><div class="kai">${v.r.map(r => `<div>${r.split(re).filter(Boolean).map(x => keys.includes(x) ? `<button data-k="${keys.indexOf(x)}">${esc(x)}</button>` : esc(x)).join("")}</div>`).join("")}</div><div class="word" aria-live="polite"></div><p class="sm mut" style="margin-top:10px">點一點畫線的字，看讀音和意思。</p></div>
-<div class="r"><img src="${v.img}" alt=""><div><h4>子蘇的白話</h4><p>${esc(v.b)}</p></div><div><h4>《和合本》</h4><p>${esc(v.h)}</p></div><button class="b line" id="hear" style="align-self:flex-start">聽這一${L.unit}</button></div>`;
-    const word = k => { const w = v.w[k]; $(".word").innerHTML = `<b>${esc(w[0])}</b><span>${esc(w[1])}</span><span>${esc(w[2])}</span>`; $$("#vs .kai button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === k)); };
-    $$("#vs .kai button").forEach(b => b.onclick = () => word(+b.dataset.k)); word(k);
-    const h = $("#hear"); h.onclick = () => { if (!va.paused) return va.pause(); $("#sa").pause(); va.src = v.audio; va.play(); }; va.onplay = () => h.textContent = "停下來"; va.onpause = va.onended = () => h.textContent = `聽這一${L.unit}`;
-  };
-  $$(".tabs button").forEach((b, i) => { b.onclick = () => show(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + L.verses.length) % L.verses.length; show(n); $("#t" + n).focus(); } }; }); show(0);
-  /* 歌 */
-  const sa = $("#sa"), sg = $("#sg"), sk = $("#sk"); let drag = false;
-  sg.onclick = () => { va.pause(); sa.paused ? sa.play() : sa.pause(); }; sa.onplay = () => { sg.innerHTML = PAUSE; sg.setAttribute("aria-label", "暫停"); }; sa.onpause = () => { sg.innerHTML = PLAY; sg.setAttribute("aria-label", "播放歌曲"); };
-  sa.ontimeupdate = () => { const t = sa.currentTime, l = L.song.lines.filter(x => t >= x[0] - .15).pop(); $("#now").textContent = l && t < l[1] + 2.5 ? l[2] : "　"; $("#tm").textContent = mmss(t); if (!drag && sa.duration) sk.value = t / sa.duration * 1000; };
-  sk.oninput = () => drag = true; sk.onchange = () => { const go = () => sa.currentTime = sk.value / 1000 * sa.duration; drag = false; if (sa.duration) go(); else { sa.addEventListener("loadedmetadata", go, { once: true }); sa.load(); } };
-  /* 講義 */
-  const ht = $("#ht"), hb = $("#hb");
-  if (!who()) { ht.textContent = info.learn ? "登入以後，在網頁上讀，也在網頁上寫，老師會回你。" : "登入以後，可以下載印出來寫。"; hb.innerHTML = '<a class="b" href="index.html">登入</a>'; return; }
-  if (info.learn) { ht.textContent = "在網頁上讀，也在網頁上寫，做到哪裡會替你記住。"; hb.innerHTML = `<a class="b" href="learn.html?id=${id}">打開講義</a>`; }
-  const r = await api("/files", { ...auth(), lesson: id });
-  if (!r.ok) { if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); ht.textContent = errText(r); return; }
-  const btn = (f, t, c) => { const b = document.createElement("button"); b.className = "b " + c; b.textContent = t; b.onclick = () => download(f, b); return b; }, F = Object.fromEntries(r.list.map(f => [f.kind, f]));
-  if (!info.learn) ht.textContent = F.stu ? "下載印出來，一邊讀一邊寫。" : "老師還沒放上來，先讀上面的原文。"; if (F.stu) hb.append(btn(F.stu, info.learn ? "下載 PDF 印出來" : "下載學生講義", info.learn ? "line" : ""));
+  const F = Object.fromEntries(L.films.map(f => [f.id, f])), im = (src, y) => `<span class="im"><img src="${src}" alt="">${y ? `<span class="pl">${PLAY}</span>` : ""}</span>`;
+
+  /* 試讀頁 */
+  if (r != null && !inn) {
+    const n = Math.min(Math.max(+r || 0, 0), L.verses.length), v = L.verses[n - 1], k = n ? "s" + n : "full", f = vid(V, k), a = new Audio(n ? v.audio : L.song.src); a.preload = "none"; document.body.append(a);
+    M.innerHTML = `<section class="night"><div class="w" style="padding-top:20px"><p><a href="lesson.html?id=${id}" style="color:var(--gold)">選別${L.unit}</a></p><h1 style="font-size:28px">${n ? `第${N[n - 1]}${L.unit}：${esc(v.t)}` : `${esc(L.title)}：${esc(L.sub)}`}</h1></div><div id="stg"></div></section><div class="w sec" id="rd"></div><div class="w sec"><div class="ask" style="flex-wrap:wrap"><img src="img/mu2.png" alt="小沐"><div style="flex:1 1 300px"><h2 style="font-size:23px">${who() ? "這一篇還沒有線上講義" : "登入以後，看完就能接著寫"}</h2><p>${who() ? "先讀原文、聽歌。" : "每一節都有讀懂、閱讀思考、寫作和默想，老師會回你。"}</p></div>${who() ? "" : '<a class="b" href="index.html">登入</a>'}${n < L.verses.length ? `<a class="b line" href="lesson.html?id=${id}&v=${n + 1}">讀第${N[n]}${L.unit}</a>` : ""}</div></div>`;
+    stage($("#stg"), { img: n ? v.img : L.cover, ...f, t: n ? v.t : L.sub, k, lesson: id, audio: a, hear: n ? "聽這一節" : "聽整首歌", cap: n ? v.r.join("<br>") : "", lines: n ? null : L.song.lines, onEnd: () => f.y && $("#rd").scrollIntoView() });
+    if (n) { const c = document.createElement("div"); c.className = "card"; c.innerHTML = "<div></div>"; $("#rd").append(c); verse(c.firstChild, v, a, true); }
+    else { const c = document.createElement("div"); $("#rd").append(c); song(c, L.song, a); const d = document.createElement("div"); d.className = "card"; d.style.marginTop = "24px"; d.innerHTML = `<h2 style="margin-bottom:10px">原文</h2>${L.verses.map((v, i) => `<div style="display:flex;gap:16px;margin-top:12px"><span class="sm mut" style="flex:none;padding-top:10px">第${N[i]}${L.unit}</span><div class="kai" style="font-size:27px">${v.r.map(x => `<div>${esc(x)}</div>`).join("")}</div></div>`).join("")}`; $("#rd").append(d); }
+    return;
+  }
+
+  /* 選全篇或一節 */
+  const full = vid(V, "full"), shorts = L.films.filter(f => f.v && ytId(V[f.id]));
+  M.innerHTML = `<section class="night"><div class="w pk1"><h1>${esc(L.title)}，<span class="nb">今天想怎麼看？</span></h1><p class="sub">${esc(L.sub)}</p>
+<a class="all" href="${url(0)}">${im(L.cover, true)}<span><b>看全篇</b><span>${full.y ? `${esc(F.full.d.split("，").pop())}，一次看完整首詩。` : "把整首詩從頭聽到尾。"}${inn ? `${full.y ? "看" : "聽"}完唸一遍，再比一比兩種人。` : "還有整首歌和原文。"}</span><span class="pg" data-p="0"></span></span></a></div></section>
+<section class="w sec" id="read" style="padding-top:28px"><h2>選一${L.unit}，看完就${inn ? "寫" : "讀"}</h2><div class="vz">${L.verses.map((v, i) => `<a href="${url(i + 1)}">${im(v.img, true)}<span><b><small>第${N[i]}${L.unit}</small>${esc(v.t)}</b><span class="pg" data-p="${i + 1}"></span></span></a>`).join("")}</div></section>
+<section class="w sec" id="more" hidden><h2>六節做完，再來挑戰</h2><div class="xt"></div></section>
+${info.learn && !who() ? '<section class="w sec"><div class="ask" style="flex-wrap:wrap"><img src="img/mu2.png" alt="小沐"><div style="flex:1 1 300px"><h2 style="font-size:23px">登入以後，看完就能接著寫</h2><p>還有題組、作文和測驗十題，做到哪裡會替你記住。</p></div><a class="b" href="index.html">登入</a></div></section>' : ""}
+<section class="w sec" id="films" ${shorts.length ? "" : "hidden"}><h2>一分鐘短片</h2><div class="films">${shorts.map(f => `<button data-f="${f.id}"><img src="${f.img}" alt="" loading="lazy"><b>${esc(f.t)}</b></button>`).join("")}</div></section>
+<section class="w" id="hand" hidden style="padding-top:40px"><div class="btns" style="align-items:center"><span class="mut">想印在紙上寫：</span></div></section>
+<section class="w" id="tz"></section>`;
+  $$("[data-f]").forEach(b => b.onclick = () => { const f = F[b.dataset.f]; let d = $("#dv"); if (!d) { d = document.createElement("dialog"); d.id = "dv"; document.body.append(d); } d.innerHTML = `<div class="scr v"><iframe src="${ytSrc(ytId(V[f.id]))}" title="${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><form method="dialog"><button class="b">關掉</button></form>`; d.onclose = () => d.innerHTML = ""; d.showModal(); });
+  if (!who()) return;
+
+  /* 做到哪裡 */
+  if (inn) {
+    const c = await api(who() === "t" ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }); if (c.err === "kick" || c.err === "idle") return out(c.err === "idle" ? "idle" : "other");
+    if (c.ok) {
+      const W = who() === "s" ? c.w : {}, fin = i => { const w = W[i.id]; return w && w.v != null && (i.k === "pick" || i.k === "choice" ? !!w.ok : i.k === "leaf" ? w.v >= i.n : true); }, S = c.L.secs.map(x => ({ x, n: x.sts.length, d: x.sts.filter((_, k) => x.items.filter(i => i.st === k).every(fin)).length, any: x.items.some(i => W[i.id] && (W[i.id].v != null || W[i.id].d)) })), last = S.find(q => q.any && q.d < q.n);
+      $("#more .xt").innerHTML = S.filter(q => !/^[0-6]$/.test(q.x.id)).map(q => `<a href="${url(q.x.id)}"><b>${q.x.n}</b><span class="mut">${q.x.t}</span><span class="pg" data-p="${q.x.id}"></span></a>`).join(""); $("#more").hidden = !$("#more .xt").innerHTML;
+      if (who() === "s") { S.forEach(q => { const e = $(`[data-p="${q.x.id}"]`); if (e) e.innerHTML = Array.from({ length: q.n }, (_, k) => `<i class="${k < q.d ? "on" : ""}"></i>`).join("") + `<em class="${q === last ? "last" : ""}">${q === last ? "上次做到這裡" : q.d === q.n ? "做完了" : q.any ? `做完 ${q.d}／${q.n} 站` : "還沒開始"}</em>`; }); gotCoin(c); }
+    }
+  }
+  /* 講義檔案：給要印出來寫的人；老師另有教師版 */
+  const q = await api("/files", { ...auth(), lesson: id }); if (!q.ok) return;
+  const btn = (f, t, c) => { const b = document.createElement("button"); b.className = "b " + c; b.textContent = t; b.onclick = () => download(f, b); return b; }, H = Object.fromEntries(q.list.map(f => [f.kind, f]));
+  if (H.stu) { $("#hand").hidden = false; $("#hand .btns").append(btn(H.stu, "下載學生講義", "line s")); }
   if (who() === "t") {
     $("#tz").innerHTML = '<div class="tch"><div><h2>老師專用</h2><p>這一塊用老師帳號登入才會出現，學生看不到。</p></div><div class="btns"></div></div>'; const z = $("#tz .btns");
-    [["tch", "教師版講義"], ["stuw", "學生版 Word"], ["tchw", "教師版 Word"]].forEach(([k, t]) => F[k] && z.append(btn(F[k], t, "plum"))); const a = document.createElement("a"); a.className = "b plum line"; a.href = "teacher.html"; a.textContent = "打開老師後台"; z.append(a);
+    [["tch", "教師版講義"], ["stuw", "學生版 Word"], ["tchw", "教師版 Word"]].forEach(([k, t]) => H[k] && z.append(btn(H[k], t, "plum"))); const a = document.createElement("a"); a.className = "b plum line"; a.href = "teacher.html"; a.textContent = "打開老師後台"; z.append(a);
   }
 })();

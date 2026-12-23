@@ -1,5 +1,6 @@
 /* 線上講義。學生：寫的存到老師後台，做完一站得金幣；老師打開：同一份畫面，可以投影示範，不留紀錄 */
 const LV = ["再試一次", "過關", "更上一層"], T = who() === "t";
+let D = {}, AU = null, big = () => { }, mini = () => { };
 const P = new URLSearchParams(location.search), id = P.get("id") || "ps001"; let L, W = {}, GOT = {}, CN = false, full = null, sec, st = 0, V = {};
 const A = $("#app"), sv = $("#sv"), done = i => W[i.id] && W[i.id].v != null, fin = i => done(i) && (i.k === "pick" || i.k === "choice" ? !!W[i.id].ok : i.k === "leaf" ? W[i.id].v >= i.n : true), bare = h => h.replace(/<[^>]*>/g, ""), has = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const gone = r => { if (r.err === "kick" || r.err === "idle") { out(r.err === "idle" ? "idle" : "other"); return true; } };
@@ -85,10 +86,10 @@ const VIEW = {
   write(b, i) { VIEW.text(b, i, { head: "", label: i.label || "連成一段話", rows: i.rows || 6, note: i.note ? i.note.join("<br>") : `過關：${i.L[0]}<br>更上一層：${i.L[1]}`, go: "交給老師", by: "交出去以後，才看得到老師的示範。", ref: k => `<div class="ref"><h3>${k.h || "子蘇老師的示範"}</h3>${k.wa ? `<p class="mut">${k.wa.join("，")}</p>` : ""}${k.h ? k.a.map(x => `<p>${x}</p>`).join("") : `<p>${k.a.join("<br>")}</p>`}</div>` }); },
   med(b, i) { VIEW.text(b, i, { head: "", label: "今天，我想這樣做", rows: 4, go: "寄給老師", by: "寄出以後老師會讀，也會回信，同學看不到。", foot: i.pr ? `<p class="pray">${i.pr}</p>` : "" }); }
 };
-const cmax = (s, n) => (s.coin?.[n] || 0) + s.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0), sfin = s => s.items.every(fin);
+const cmax = (s, n) => (s.coin?.[n] || 0) + s.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0);
 function side() {
   $(".sts").innerHTML = sec.sts.map(([t, n], s) => { const I = sec.items.filter(i => i.st === s), a = I.filter(fin).length, g = GOT[`${id}:${sec.id}.${s}`]; return `<button data-s="${s}" aria-current="${s === st}"><span>${t}</span><small>${a === I.length ? "做完了" : a ? `${a}／${I.length}` : n}${!CN ? "" : `<br>${COINSVG}${g ? `得到 ${g}` : cmax(sec, s)}`}</small></button>`; }).join("");
-  $$("[data-s]").forEach(b => b.onclick = () => go(+b.dataset.s)); const q = $("#ss"); if (q && !T) [...q.options].forEach((o, n) => o.textContent = (sfin(L.secs[n]) ? "✓ " : "") + name(L.secs[n]));
+  $$("[data-s]").forEach(b => b.onclick = () => go(+b.dataset.s));
 }
 const name = s => `${s.n}：${bare(s.t)}`;
 function go(s, focus = true) {
@@ -97,21 +98,32 @@ function go(s, focus = true) {
   if (lock) { const x = el('<section class="it"><h2>先寫完你的文章</h2><p class="do">你的文章交出去以後，這裡才會打開老師的範文。</p><button class="b">回去寫</button></section>'); $("button", x).onclick = () => go(s - 1); M.append(x); }
   else { if (ak) M.append(el(`<section class="it"><h2>${ak.h}</h2><div class="model">${ak.a.map(x => `<p>${x}</p>`).join("")}</div></section>`));
     I.forEach(i => { const x = el(`<section class="it" id="i-${i.id}"><h2>${i.t}</h2>${i.k === "med" ? `<p class="med">${i.do}</p>` : i.do ? `<p class="do">${i.do}</p>` : ""}<div></div></section>`); M.append(x); VIEW[i.k]($(":scope>div", x), i); x.addEventListener("click", e => e.target.closest("[data-old]") && showOld(i)); const w = W[i.id]; if (w && w.seen === 0) { w.seen = 1; api("/c/seen", { ...auth(), lesson: id, item: i.id }); } }); }
-  const n = L.secs.indexOf(sec), nx = el(`<div class="nx"><button class="b lamp">${s < sn - 1 ? "下一站：" + sec.sts[s + 1][0] : L.secs[n + 1] ? "接著做，" + name(L.secs[n + 1]) : "做完了，回到這一篇"}</button></div>`); M.append(nx);
-  $("button", nx).onclick = () => s < sn - 1 ? go(s + 1) : L.secs[n + 1] ? open(L.secs[n + 1], 0) : location.href = "lesson.html?id=" + id;
-  if (focus) { ($(".sts").getBoundingClientRect().top < 0 || innerWidth < 860 ? M : $(".lh")).scrollIntoView(); }
+  /* 第一站的最上面：原文；「開始以前」放歌 */
+  if (s === 0 && AU) { const v = D.verses?.[+sec.id - 1], x = document.createElement("div"); if (sec.id === "0" && D.song) { M.prepend(x); song(x, D.song, AU); } else if (v) { const q = el('<section class="it"><h2>先讀原文</h2><p class="do">跟著朗讀唸一遍，再往下做。</p><div></div></section>'); M.prepend(q); verse($("div", q), v, AU); } }
+  const n = L.secs.indexOf(sec), to = L.secs[n + 1], pick = "lesson.html?id=" + id, nx = el(`<div class="nx">${s === sn - 1 ? `<a class="b line" href="${pick}">回去選一節</a>` : ""}${s < sn - 1 ? `<button class="b lamp">下一站：${sec.sts[s + 1][0]}</button>` : to && sec.id !== "0" ? `<button class="b lamp">接著做，${name(to)}</button>` : ""}</div>`); M.append(nx);
+  if (s === sn - 1 && sec.id === "0") { const a = $("a", nx); a.className = "b lamp"; a.textContent = "選一節開始做"; }
+  const nb = $("button", nx); if (nb) nb.onclick = () => s < sn - 1 ? go(s + 1) : open(to, 0);
+  if (focus) { mini(); ($(".mini") || $(".sts")).scrollIntoView(); }
 }
+/* 一節：影片在上，占滿整個寬度；看完或開始寫，影片就收成一條，四站接在下面 */
 function open(s, k, item) {
-  sec = s; $("#ti").textContent = `${L.title}　${name(s)}`; document.title = `${L.title} ${s.n}｜線上講義`; const al = s.al || "聽這一節";
-  A.innerHTML = `<aside class="sd">${L.secs.length > 1 ? `<label class="fld">換一節<select id="ss">${L.secs.map((x, i) => `<option value="${i}" ${x === s ? "selected" : ""}>${name(x)}</option>`).join("")}</select></label>` : ""}<div id="vd"><img src="${s.img}" alt=""></div>${s.audio ? `<div class="btns"><button class="b line" id="hr">${al}</button></div>` : ""}<nav class="sts" aria-label="這一節的站"></nav>${T ? '<p class="mut">你是用老師帳號打開的，可以投影示範，寫的字不會留下來。</p>' : ""}</aside><main class="mn"></main>${s.audio ? `<audio id="au" src="${s.audio}" preload="none"></audio>` : ""}`;
-  const y = ytId(V[s.film]); if (y) { const d = $("#vd"); d.innerHTML = `<div class="scr"><img src="${s.img}" alt=""><button class="pl" aria-label="播放這一節的短片">${PLAY}</button></div>`; $("button", d).onclick = () => { $("#au")?.pause(); d.innerHTML = `<div class="scr"><iframe src="${ytSrc(y)}" title="這一節的短片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; const f = $("iframe", d); f.focus(); film(id, s.film, f); }; }
-  const a = $("#au"), h = $("#hr"); if (a) { h.onclick = () => a.paused ? a.play() : a.pause(); a.onplay = () => h.textContent = "停下來"; a.onpause = a.onended = () => h.textContent = al; }
-  const q = $("#ss"); if (q) q.onchange = () => open(L.secs[+q.value], 0); go(k, false); if (item) $("#i-" + item)?.scrollIntoView();
+  AU?.pause(); sec = s; $("#ti").innerHTML = `<span class="nb">${L.title}</span>　<span class="nb">${name(s)}</span>`; document.title = `${L.title} ${s.n}｜線上講義`; const sg = $("#stg"), f = vid(V, s.film), v = D.verses?.[+s.id - 1], began = s.items.some(done);
+  A.innerHTML = `<nav class="sts" aria-label="這一節的站"></nav>${T ? '<p class="mut">你是用老師帳號打開的，可以投影示範，寫的字不會留下來。</p>' : ""}<main class="mn"></main>`; $("#au")?.remove(); AU = null;
+  if (s.audio) { AU = new Audio(s.audio); AU.id = "au"; AU.preload = "none"; document.body.append(AU); }
+  sg.innerHTML = ""; sg.className = ""; big = mini = () => { };
+  if (s.film && (f.y || AU)) {
+    const hear = s.id === "0" ? "聽整首歌" : "聽這一節", again = f.y ? "再看一次影片" : s.id === "0" ? "再聽一次歌" : "再聽一次";
+    const S = stage(sg, { img: s.img, ...f, t: `${name(s)}`, k: s.film, lesson: id, audio: AU, hear, cap: v ? v.r.join("<br>") : "", lines: s.id === "0" ? D.song?.lines : null, go: f.y ? "先寫，等一下再看" : "開始寫", onGo: () => go(st), onEnd: () => f.y && go(st) });
+    big = () => { S.poster(); scrollTo(0, 0); f.y ? S.play() : AU.play(); };
+    mini = () => { if (!$(".scr", sg)) return; if (f.y) AU?.pause(); sg.className = "night mini"; sg.innerHTML = `<div class="w"><img src="${s.img}" alt=""><button class="b line s">${again}</button></div>`; $("button", sg).onclick = () => big(); };
+    if (item || began) mini();
+  }
+  go(k, false); scrollTo(0, 0); if (item) $("#i-" + item)?.scrollIntoView();
   history.replaceState(null, "", `learn.html?id=${id}&s=${s.id}`);
 }
 (async () => {
   if (!who()) return location.replace("index.html"); beat(); $("#bk").href = "lesson.html?id=" + id;
-  const [r, p] = await Promise.all([api(T ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }), pub()]); if (gone(r)) return;
+  const [r, p, d] = await Promise.all([api(T ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }), pub(), getJSON(`data/${id}.json`).catch(() => ({}))]); D = d; if (gone(r)) return;
   if (!r.ok) { A.innerHTML = `<main class="mn"><h2>這一篇的線上講義還沒放上來</h2><p style="margin:8px 0 18px">先去讀原文、聽歌。</p><a class="b" href="lesson.html?id=${esc(id)}">回到這一篇</a></main>`; return; }
   L = r.L; V = (p.video || {})[id] || {}; if (T) full = Object.fromEntries(L.secs.flatMap(s => s.items).map(i => [i.id, i])); else { W = r.w; GOT = r.got || {}; CN = !!r.purse; }
   const it = P.get("i"), I = L.secs.flatMap(s => s.items.map(i => [s, i])), hit = I.find(([, i]) => i.id === it), s0 = L.secs.find(s => s.id === P.get("s")), next = I.find(([s, i]) => (!s0 || s === s0) && !fin(i) && !(i.k === "leaf" && done(i)));

@@ -67,11 +67,11 @@ function gotCoin(r) {
   const sum = C.reduce((a, c) => a + c.n, 0), d = document.createElement("div"); d.innerHTML = `${COINSVG}<b>＋${sum}</b><span>${C.length > 2 ? `${C.length} 項做完了` : C.map(c => esc(c.why)).join("、")}</span>`; b.append(d); setTimeout(() => d.remove(), 4200);
 }
 function purse(n) { purse.n = n; LS.set("coin", n); const c = $("#cc"); if (c) c.hidden = false, c.innerHTML = `${COINSVG}${n} 枚`; }
-/* 影片：真的播到八成五才算看完，快轉拖過去的不算 */
-function watchYT(f, done) {
-  let last = null, w = 0, len = 0, off = 0; const say = () => f.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', "*"), t = setInterval(() => f.isConnected ? len || say() : stop(), 1000);
-  const stop = () => { off = 1; clearInterval(t); removeEventListener("message", on); }, on = e => { if (off || e.source !== f.contentWindow) return; let m; try { m = JSON.parse(e.data).info; } catch (x) { return; } if (!m) return; if (m.duration) len = m.duration; if (m.currentTime != null) { const d = m.currentTime - (last ?? m.currentTime); if (d > 0 && d < 3) w += d; last = m.currentTime; if (len && w >= len * .85) { stop(); done(); } } };
+/* 影片：真的播到八成五才算看完，快轉拖過去的不算；播到最後會通知頁面 */
+function watchYT(f, done, end) {
+  let last = null, w = 0, len = 0, off = 0, got = 0; const say = () => f.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', "*"), t = setInterval(() => f.isConnected ? len || say() : stop(), 1000);
+  const stop = () => { off = 1; clearInterval(t); removeEventListener("message", on); }, on = e => { if (off || e.source !== f.contentWindow) return; let m; try { m = JSON.parse(e.data).info; } catch (x) { return; } if (!m) return; if (m.duration) len = m.duration; if (m.currentTime != null) { const d = m.currentTime - (last ?? m.currentTime); if (d > 0 && d < 3) w += d; last = m.currentTime; if (!got && len && w >= len * .85) { got = 1; done?.(); } } if (m.playerState === 0 && len) { stop(); end?.(); } };
   addEventListener("message", on); f.addEventListener("load", say);
 }
 const ytSrc = y => `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-const film = (lesson, k, f) => who() === "s" && watchYT(f, async () => gotCoin(await api("/c/film", { ...auth(), lesson, film: k })));
+const film = (lesson, k, f, end) => watchYT(f, who() === "s" ? async () => gotCoin(await api("/c/film", { ...auth(), lesson, film: k })) : null, end);
