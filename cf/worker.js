@@ -1,7 +1,9 @@
-/* Play經典！生活實驗室：帳號、使用時間、講義檔案、影片網址、每週實驗（第一步，2026/12/23）
+/* Play經典！生活實驗室：帳號、使用時間、線上講義、批改、講義檔案、影片網址、每週實驗（第二版，2026/12/23）
    資料庫 play-lab（D1，變數名 DB）。管理者密碼是 Cloudflare 的秘密變數 ADMIN_PW，由子蘇自己設定，程式裡沒有。
    學生用 EMAIL＋姓名＋6 位數密碼登入，一次一台裝置；其他老師用 EMAIL＋密碼；管理者只用密碼。
-   密碼只存雜湊值（PBKDF2-SHA256）。所有請求都是 POST，內容是 JSON 文字。 */
+   密碼只存雜湊值（PBKDF2-SHA256）。所有請求都是 POST，內容是 JSON 文字。
+   線上講義：內容加密後放在網站的 c/ 資料夾，只有這支小程式解得開。鑰匙由小程式自己產生，存在資料庫，
+   對外只公開「上鎖用」的那一半（/key）。學生拿到的講義沒有答案，交出那一題以後才給。 */
 const ORIGIN = "https://chaodilemma.github.io";
 const IT = 100000, MIN = 60000, DAY = 864e5, IDLE = 60 * MIN;
 const KIND = { stu: 0, tch: 1, stuw: 1, tchw: 1 };   // 檔案種類；1＝只有老師能下載
@@ -23,6 +25,34 @@ async function pbk(pw, salt) {
 }
 const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
+/* ── 線上講義 ── */
+const EC = { name: "ECDH", namedCurve: "P-256" }, b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let KP = null; const CC = new Map();
+async function keys(DB) {
+  if (KP) return KP;
+  let r = await DB.prepare("SELECT v FROM meta WHERE k='ec'").first();
+  if (!r) {
+    const p = await crypto.subtle.generateKey(EC, true, ["deriveKey"]);
+    await DB.prepare("INSERT INTO meta(k,v) VALUES('ec',?1) ON CONFLICT(k) DO NOTHING").bind(JSON.stringify({ d: await crypto.subtle.exportKey("jwk", p.privateKey), e: await crypto.subtle.exportKey("jwk", p.publicKey) })).run();
+    r = await DB.prepare("SELECT v FROM meta WHERE k='ec'").first();
+  }
+  return KP = JSON.parse(r.v);
+}
+async function lessonOf(id, env, DB) {
+  const c = CC.get(id); if (c && Date.now() - c.at < 60000) return c.L;
+  const res = await fetch((env.CONTENT || ORIGIN + "/play/c/") + id + ".json?t=" + Math.floor(Date.now() / 60000)); if (!res.ok) return c ? c.L : null;
+  const f = await res.json(); if (c && c.iv === f.iv) { c.at = Date.now(); return c.L; }
+  const k = await crypto.subtle.deriveKey({ name: "ECDH", public: await crypto.subtle.importKey("jwk", f.epk, EC, false, []) }, await crypto.subtle.importKey("jwk", (await keys(DB)).d, EC, false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const z = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, k, b64(f.ct));
+  const L = JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  L.ix = {}; for (const s of L.secs) for (const i of s.items) L.ix[i.id] = { ...i, sec: s.id };
+  CC.set(id, { at: Date.now(), iv: f.iv, L }); return L;
+}
+/* 學生版：拿掉答案和教師說明 */
+const pubOf = L => ({ id: L.id, title: L.title, secs: L.secs.map(({ teach, items, ...s }) => ({ ...s, items: items.map(({ key, ...i }) => i) })) });
+const TEXT = { ask: 1, write: 1, med: 1 }, AUTO = { pick: 1, choice: 1 };
+const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+
 export default {
   async fetch(req, env) {
     const O = env.ORIGIN || ORIGIN, DB = env.DB;
@@ -43,6 +73,7 @@ export default {
     const endVisit = (vid, why, at) => Q("UPDATE visits SET ended=?2,why=?3 WHERE id=?1 AND ended IS NULL", vid || 0, at, why);
 
     /* 不用登入：影片網址、每週實驗題 */
+    if (p === "/key") return json({ ok: true, key: (await keys(DB)).e });
     if (p === "/pub") return json({ ok: true, video: await doc("video", {}), labs: await doc("labs", null) });
 
     /* ── 學生 ── */
@@ -71,16 +102,35 @@ export default {
       await run("UPDATE acct SET sess=?2,sess_at=?3,seen=?3,hb=NULL,vid=?4,fails=0,lock_until=0,last_login=?3 WHERE id=?1", a.id, await sha(tok), now, vid);
       return json({ ok: true, tok, me: await meOf(a) });
     }
-    if (["/me", "/logout", "/hb", "/lab"].includes(p)) {
+    if (["/me", "/logout", "/hb", "/lab", "/c/get", "/c/draft", "/c/put", "/c/seen"].includes(p)) {
       const a = await student();
       if (p === "/logout") { if (a && a !== "idle") { const idle = b.why === "idle"; await DB.batch([Q("UPDATE acct SET sess=NULL WHERE id=?1", a.id), endVisit(a.vid, idle ? "idle" : "logout", idle ? (a.seen || now) : now)]); } return json({ ok: true }); }
       if (!a || a === "idle") return kick(a);
-      if (p === "/me") return json({ ok: true, me: await meOf(a), lab: await all("SELECT wk,q,txt,at FROM lab WHERE aid=?1 ORDER BY at DESC LIMIT 60", a.id) });
+      if (p === "/me") return json({ ok: true, me: await meOf(a), lab: await all("SELECT wk,q,txt,at FROM lab WHERE aid=?1 ORDER BY at DESC LIMIT 60", a.id),
+        re: await all("SELECT lesson,item,lv,re,re_at,re_by FROM work WHERE aid=?1 AND seen=0 ORDER BY re_at DESC LIMIT 20", a.id), last: await one("SELECT lesson,item,at FROM work WHERE aid=?1 AND v IS NOT NULL ORDER BY at DESC LIMIT 1", a.id) });
       /* 有操作或正在看影片的那一分鐘才算使用時間，網頁每分鐘最多回報一次 */
       if (p === "/hb") {
         const add = now - (a.hb || 0) >= 45000 ? MIN : 0;
         await DB.batch([Q("UPDATE acct SET seen=?2,hb=CASE WHEN ?3>0 THEN ?2 ELSE hb END WHERE id=?1", a.id, now, add), Q("UPDATE visits SET last=?2,active=active+?3 WHERE id=?1 AND ended IS NULL", a.vid || 0, now, add)]);
         return json({ ok: true });
+      }
+      if (p.startsWith("/c/")) {
+        const L = okLesson(String(b.lesson || "")) ? await lessonOf(b.lesson, env, DB) : null; if (!L) return json({ ok: false, err: "lesson" }, 404);
+        const keep = Q("UPDATE acct SET seen=?2 WHERE id=?1", a.id, now);
+        if (p === "/c/get") {
+          const W = await all("SELECT item,d,v,ok,fok,n,at,lv,re,re_at,re_by,need,seen FROM work WHERE aid=?1 AND lesson=?2", a.id, L.id), w = {};
+          for (const x of W) { const i = L.ix[x.item]; if (i) w[x.item] = { ...x, item: undefined, d: parse(x.d), v: parse(x.v), key: x.v != null ? i.key : undefined }; }
+          await keep.run(); return json({ ok: true, L: pubOf(L), w });
+        }
+        const i = L.ix[String(b.item || "")]; if (!i) return json({ ok: false, err: "item" }, 404);
+        if (p === "/c/seen") { await run("UPDATE work SET seen=1 WHERE aid=?1 AND lesson=?2 AND item=?3", a.id, L.id, i.id); return json({ ok: true }); }
+        const v = JSON.stringify(b.v ?? null); if (v.length > 20000) return json({ ok: false, err: "big" });
+        if (p === "/c/draft") { await DB.batch([Q("INSERT INTO work(aid,lesson,item,k,d) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(aid,lesson,item) DO UPDATE SET d=?5", a.id, L.id, i.id, i.k, v), keep]); return json({ ok: true }); }
+        if (b.v == null) return json({ ok: false, err: "arg" }, 400);
+        /* 圈字、選擇題由這裡判對錯，另外記下第一次的答案；文字交給老師看 */
+        const ok = !AUTO[i.k] ? null : i.k === "choice" ? (b.v === i.key.a ? 1 : 0) : (Array.isArray(b.v) && [...new Set(b.v)].sort().join() === [...i.key.a].sort().join() ? 1 : 0), need = TEXT[i.k] ? 1 : 0;
+        await DB.batch([Q("INSERT INTO work(aid,lesson,item,k,v,ok,first,fok,n,at,t0,need) VALUES(?1,?2,?3,?4,?5,?6,?5,?6,1,?7,?7,?8) ON CONFLICT(aid,lesson,item) DO UPDATE SET v=?5,d=NULL,ok=?6,first=COALESCE(first,?5),fok=CASE WHEN first IS NULL THEN ?6 ELSE fok END,n=n+1,at=?7,t0=COALESCE(t0,?7),need=?8", a.id, L.id, i.id, i.k, v, ok, now, need), keep]);
+        return json({ ok: true, right: ok, key: i.key || {} });
       }
       const txt = cut(b.txt, 600), wk = cut(b.wk, 20); if (!txt || !/^\d{4}-\d\d-\d\d$/.test(wk)) return json({ ok: false, err: "arg" }, 400);
       await DB.batch([Q("INSERT INTO lab(aid,wk,q,txt,at) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(aid,wk) DO UPDATE SET q=?3,txt=?4,at=?5", a.id, wk, cut(b.q, 200), txt, now), Q("UPDATE acct SET seen=?2 WHERE id=?1", a.id, now)]);
@@ -148,6 +198,19 @@ export default {
       await run("INSERT INTO acct(email,name,grade,cls,salt,ph,created) VALUES(?1,?2,?3,?4,?5,?6,?7)", email, name, cut(b.grade, 10), cls, salt, await pbk(pw, salt), now);
       return json({ ok: true, pw, email, name });
     }
+    /* 線上講義：老師看得到全部內容、答案和教法，還有自己學生寫的每一格 */
+    if (p === "/t/c/get") {
+      const L = okLesson(String(b.lesson || "")) ? await lessonOf(b.lesson, env, DB) : null; if (!L) return json({ ok: false, err: "lesson" }, 404);
+      const { ix, ...full } = L, who = ME.admin ? "1=1 OR ?2<0" : "a.cls IN (SELECT id FROM cls WHERE owner=?2)";
+      const W = await all(`SELECT w.aid,w.item,w.v,w.ok,w.first,w.fok,w.n,w.at,w.need,w.lv,w.re,w.re_at,w.re_by,w.seen,(w.d IS NOT NULL) AS dr FROM work w JOIN acct a ON a.id=w.aid WHERE w.lesson=?1 AND (${who})`, L.id, ME.tid);
+      return json({ ok: true, L: full, w: W.map(x => ({ ...x, v: parse(x.v), first: AUTO[ix[x.item]?.k] ? parse(x.first) : undefined })) });
+    }
+    if (p === "/t/c/reply") {
+      const a = await one("SELECT id,cls FROM acct WHERE id=?1", +b.aid || 0); if (!a) return json({ ok: false, err: "acct" }, 404); if (!(await ownCls(a.cls))) return deny();
+      const lv = b.lv == null ? null : [0, 1, 2].includes(b.lv) ? b.lv : null, re = cut(b.re, 1000), say = lv != null || re ? 1 : 0;
+      const q = await run("UPDATE work SET need=0,lv=?4,re=?5,re_at=?6,re_by=?7,seen=?8 WHERE aid=?1 AND lesson=?2 AND item=?3 AND v IS NOT NULL AND k IN ('ask','write','med')", a.id, cut(b.lesson, 40), cut(b.item, 40), lv, re || null, now, ME.name, say ? 0 : 1);
+      return json(q.meta.changes ? { ok: true } : { ok: false, err: "item" });
+    }
     if (p.startsWith("/t/stu/")) {
       const a = await one("SELECT * FROM acct WHERE id=?1", +b.id || 0); if (!a) return json({ ok: false, err: "acct" }, 404);
       if (!(await ownCls(a.cls))) return deny();
@@ -163,7 +226,7 @@ export default {
         await DB.batch(q); return json({ ok: true });
       }
       if (p === "/t/stu/visits") return json({ ok: true, list: await all("SELECT start,last,active,ended,why,ua FROM visits WHERE aid=?1 ORDER BY start DESC LIMIT 30", a.id) });
-      if (p === "/t/stu/del") { await DB.batch([Q("DELETE FROM visits WHERE aid=?1", a.id), Q("DELETE FROM lab WHERE aid=?1", a.id), Q("DELETE FROM acct WHERE id=?1", a.id)]); return json({ ok: true }); }
+      if (p === "/t/stu/del") { await DB.batch([Q("DELETE FROM visits WHERE aid=?1", a.id), Q("DELETE FROM lab WHERE aid=?1", a.id), Q("DELETE FROM work WHERE aid=?1", a.id), Q("DELETE FROM acct WHERE id=?1", a.id)]); return json({ ok: true }); }
       return json({ ok: false, err: "path" }, 404);
     }
 

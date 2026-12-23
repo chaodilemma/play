@@ -69,13 +69,11 @@
    "n": 1,
    "t": "詩篇第一篇",
    "sub": "像樹？像糠？",
-   "open": true
+   "open": true,
+   "img": "img/cover.webp",
+   "at": "2026-12-23",
+   "grade": "小三以上至國中適用",
+   "learn": false
   }
- ],
- "classics": [
-  "論語",
-  "孟子",
-  "左傳",
-  "世說新語"
  ]
 }

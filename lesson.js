@@ -1,7 +1,7 @@
 (async () => {
-  header(who() ? [["home.html#bible", "回詩篇總表"], ["#read", "一節一節讀"], ["#films", "所有影片"]] : [["index.html", "回門口"], ["#read", "一節一節讀"], ["#song", "聽歌"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
+  header(who() ? [["home.html#find", "選別篇"], ["#read", "一節一節讀"], ["#films", "所有影片"]] : [["index.html", "回門口"], ["#read", "一節一節讀"], ["#song", "聽歌"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
   const M = $("#main"), id = new URLSearchParams(location.search).get("id") || "ps001", s = await site(), info = s.lessons.find(l => l.id === id);
-  let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回到總表，挑一顆亮著的星。</p><a class="b" href="' + (who() ? "home.html#bible" : "index.html") + '">回去</a></div>'; return; }
+  let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回去選別篇。</p><a class="b" href="' + (who() ? "home.html#find" : "index.html") + '">回去</a></div>'; return; }
   const V = ((await pub()).video || {})[id] || {}, phone = matchMedia("(max-width:640px) and (orientation:portrait)").matches, N = "一二三四五六七八九十";
   document.title = `${L.title}：${L.sub}｜Play經典！生活實驗室`;
   const url = f => f.v ? ytId(V[f.id]) : (phone && ytId(V[f.id + "_v"])) || ytId(V[f.id]);
@@ -11,7 +11,7 @@
 <div class="scr" id="scr"></div>
 <div style="flex:2 1 320px"><h1>${esc(L.title)}</h1><p class="sub">${esc(L.sub)}</p>
 <p style="margin-bottom:22px">先讀原文，點一點不懂的字，再聽一遍歌。${esc(L.grade)}。</p>
-<div class="btns"><a class="b lamp" href="#read">一節一節讀</a><a class="b line" href="#song">先聽歌</a></div></div>
+<div class="btns">${info.learn && who() ? `<a class="b lamp" href="learn.html?id=${id}">${who() === "t" ? "打開線上講義" : "開始線上學習"}</a><a class="b line" href="#read">先讀原文</a>` : '<a class="b lamp" href="#read">一節一節讀</a>'}<a class="b line" href="#song">先聽歌</a></div></div>
 </div></section>
 <section class="w sec" id="read"><h2>一節一節讀</h2>
 <div class="tabs" role="tablist">${L.verses.map((v, i) => `<button role="tab" id="t${i}" aria-controls="vs">第${N[i]}${L.unit}</button>`).join("")}</div>
@@ -20,7 +20,7 @@
 <section class="w sec row half">
 <div class="card song" id="song"><h2>${esc(L.song.t)}</h2><p>${esc(L.song.d)}</p><p class="now" id="now" aria-live="off">　</p>
 <div class="bar"><button class="pl" id="sg" aria-label="播放歌曲">${PLAY}</button><input type="range" min="0" max="1000" value="0" id="sk" aria-label="歌曲位置"><span class="sm" id="tm">0:00</span></div><audio id="sa" src="${L.song.src}" preload="none"></audio></div>
-<div class="card" id="hand"><h2>學生講義</h2><p style="margin:4px 0 18px" id="ht"></p><div class="btns" id="hb"></div></div>
+<div class="card" id="hand"><h2>${info.learn ? "線上講義" : "學生講義"}</h2><p style="margin:4px 0 18px" id="ht"></p><div class="btns" id="hb"></div></div>
 </section>
 <section class="w" id="tz" style="padding-bottom:8px"></section><audio id="va"></audio>`;
   /* 影片 */
@@ -46,11 +46,12 @@
   sk.oninput = () => drag = true; sk.onchange = () => { const go = () => sa.currentTime = sk.value / 1000 * sa.duration; drag = false; if (sa.duration) go(); else { sa.addEventListener("loadedmetadata", go, { once: true }); sa.load(); } };
   /* 講義 */
   const ht = $("#ht"), hb = $("#hb");
-  if (!who()) { ht.textContent = "登入以後，可以下載印出來寫。"; hb.innerHTML = '<a class="b" href="index.html">登入</a>'; return; }
+  if (!who()) { ht.textContent = info.learn ? "登入以後，在網頁上讀，也在網頁上寫，老師會回你。" : "登入以後，可以下載印出來寫。"; hb.innerHTML = '<a class="b" href="index.html">登入</a>'; return; }
+  if (info.learn) { ht.textContent = "在網頁上讀，也在網頁上寫，做到哪裡會替你記住。"; hb.innerHTML = `<a class="b" href="learn.html?id=${id}">打開講義</a>`; }
   const r = await api("/files", { ...auth(), lesson: id });
   if (!r.ok) { if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); ht.textContent = errText(r); return; }
   const btn = (f, t, c) => { const b = document.createElement("button"); b.className = "b " + c; b.textContent = t; b.onclick = () => download(f, b); return b; }, F = Object.fromEntries(r.list.map(f => [f.kind, f]));
-  ht.textContent = F.stu ? "下載印出來，一邊讀一邊寫。" : "老師還沒放上來，先讀上面的原文。"; if (F.stu) hb.append(btn(F.stu, "下載學生講義", ""));
+  if (!info.learn) ht.textContent = F.stu ? "下載印出來，一邊讀一邊寫。" : "老師還沒放上來，先讀上面的原文。"; if (F.stu) hb.append(btn(F.stu, info.learn ? "下載 PDF 印出來" : "下載學生講義", info.learn ? "line" : ""));
   if (who() === "t") {
     $("#tz").innerHTML = '<div class="tch"><div><h2>老師專用</h2><p>這一塊用老師帳號登入才會出現，學生看不到。</p></div><div class="btns"></div></div>'; const z = $("#tz .btns");
     [["tch", "教師版講義"], ["stuw", "學生版 Word"], ["tchw", "教師版 Word"]].forEach(([k, t]) => F[k] && z.append(btn(F[k], t, "plum"))); const a = document.createElement("a"); a.className = "b plum line"; a.href = "teacher.html"; a.textContent = "打開老師後台"; z.append(a);

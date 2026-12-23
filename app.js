@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const LS = { get: k => { try { return localStorage.getItem("pj-" + k); } catch (e) { return LS[k] ?? null; } }, set: (k, v) => { LS[k] = v; try { v == null ? localStorage.removeItem("pj-" + k) : localStorage.setItem("pj-" + k, v); } catch (e) { } } };
 const PLAY = '<svg width="38%" viewBox="0 0 18 20" aria-hidden="true"><path d="M3 1l15 9-15 9z" fill="#10293D"/></svg>', PAUSE = '<svg width="36%" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1h5v18H2zM11 1h5v18h-5z" fill="#10293D"/></svg>';
-const ERR = { bad: "資料對不上，請再檢查一次。", off: "這個帳號停用了，請和老師聯絡。", setup: "網站還沒設定好，請和老師聯絡。", email: "EMAIL 的格式不對，請再看一次。", name: "請填姓名。", dup: "這個 EMAIL 已經有人用了。", net: "連不上網路，請等一下再試。", deny: "這個帳號不能做這件事。", big: "內容太長了，請縮短一些。" };
+const ERR = { bad: "資料對不上，請再檢查一次。", off: "這個帳號停用了，請和老師聯絡。", setup: "網站還沒設定好，請和老師聯絡。", email: "EMAIL 的格式不對，請再看一次。", name: "請填姓名。", dup: "這個 EMAIL 已經有人用了。", net: "連不上網路，請等一下再試。", deny: "這個帳號不能做這件事。", big: "內容太長了，請縮短一些。", item: "這一題換過了，請重新整理網頁。", lesson: "這一篇的線上講義還沒放上來。" };
 const errText = r => r.err === "lock" ? `試太多次了，請等 ${r.wait} 分鐘再登入。` : ERR[r.err] || "沒有成功，請再試一次。";
 async function api(path, o = {}, raw) {
   try {
