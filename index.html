@@ -48,11 +48,11 @@
 <div style="flex:3 1 480px">
 <h2 style="margin-bottom:16px">免登入，先讀一篇</h2>
 <a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上至國中適用</span></span><span class="b">開始試讀</span></span></a>
+<div class="ask" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
 </div>
 <div style="flex:2 1 320px">
 <h2 style="margin-bottom:16px">聽節目</h2>
-<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-<div class="ask" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
+<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀新約一章、舊約一章，安靜想一想，再一起禱告。</p><iframe class="sp sp2" id="sp2" title="筆下晨曦 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
 </div>
 </section>
 </main>
@@ -63,7 +63,7 @@ const why = new URLSearchParams(location.search).get("why"), say = (t, bad = tru
 if (who() && !why) location.replace("home.html");
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
 footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
-site().then(s => { $("#sp").src = s.spotify; $("#line").href = s.line; });
+site().then(s => { $("#sp").src = s.spotify; $("#sp2").src = s.dawn; $("#line").href = s.line; });
 $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;

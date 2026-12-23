@@ -17,9 +17,9 @@
 <div class="w" id="mine"></div>
 <div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
-<div class="card pick"><form data-set="psalm"><label class="fld">聖經：詩篇<select></select></label><button class="b">打開</button></form><form data-set="classic"><label class="fld">古文<select></select></label><button class="b">打開</button></form></div>
+<div class="card pick"><form data-set="psalm"><label class="fld">聖經<select></select></label><button class="b">打開</button></form><form data-set="classic"><label class="fld">古文<select></select></label><button class="b">打開</button></form></div>
 <h2 style="margin-top:44px">剛上架</h2><div class="new" id="new"></div></section>
-<section class="w sec" id="listen"><h2>聽節目</h2><p class="mut" style="margin-bottom:20px">子蘇和子謐聊經典，適合和爸媽一起聽。</p><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section>
+<section class="w sec" id="listen"><h2>聽節目</h2><p class="mut" style="margin-bottom:20px">子蘇和子謐聊經典，適合和爸媽一起聽。</p><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀新約一章、舊約一章，安靜想一想，再一起禱告。</p><iframe class="sp sp2" id="sp2" title="筆下晨曦 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div></section>
 </main>
 <footer id="ft"></footer>
 <script src="app.js"></script>
@@ -27,12 +27,11 @@
 if (!who()) location.replace("index.html");
 header([["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
 (async () => {
-  const s = await site(); $("#sp").src = s.spotify;
-  /* 下拉選單只列做好的；詩篇照卷分組 */
-  const VOL = [["卷一", 1, 41], ["卷二", 42, 72], ["卷三", 73, 89], ["卷四", 90, 106], ["卷五", 107, 150]], op = l => `<option value="${l.id}">${esc(l.t)}：${esc(l.sub)}</option>`;
+  const s = await site(); $("#sp").src = s.spotify; $("#sp2").src = s.dawn;
+  /* 下拉選單只列做好的，最後放一個「建構中」 */
   $$(".pick form").forEach(f => {
     const L = s.lessons.filter(l => l.set === f.dataset.set).sort((a, b) => a.n - b.n), q = $("select", f);
-    q.innerHTML = !L.length ? "<option>準備中</option>" : f.dataset.set === "psalm" ? VOL.map(([t, a, b]) => { const g = L.filter(l => l.n >= a && l.n <= b); return g.length ? `<optgroup label="${t}（第 ${a}～${b} 篇）">${g.map(op).join("")}</optgroup>` : ""; }).join("") : L.map(op).join("");
+    q.innerHTML = L.map(l => `<option value="${l.id}">${esc(l.t)}</option>`).join("") + `<option value="" disabled ${L.length ? "" : "selected"}>建構中</option>`;
     q.disabled = $("button", f).disabled = !L.length; f.onsubmit = e => { e.preventDefault(); location.href = "lesson.html?id=" + q.value; };
   });
   $("#new").innerHTML = s.lessons.slice().sort((a, b) => b.at < a.at ? -1 : 1).slice(0, 6).map((l, i, A) => `<a class="nw" href="lesson.html?id=${l.id}"><img src="${esc(l.img)}" alt=""><span><b>${esc(l.t)}：${esc(l.sub)}</b><span class="sm mut">${l.at.slice(5).replace("-", " 月 ").replace(/^0/, "").replace(" 0", " ")} 日上架，${esc(l.grade)}</span></span></a>`).join("");
@@ -40,7 +39,7 @@ header([["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]
 /* 接著上次學、老師的回信 */
 function mine(me, s) {
   const L = s.lessons.filter(l => l.learn); if (who() !== "s" || !L.length) return; const re = me.re || [], l = L.find(x => x.id === me.last?.lesson) || L[0];
-  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${esc(l.t)}：${esc(l.sub)}</p></div><a class="b" href="${me.last && !/^t/.test(me.last.item) ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a></div>${re.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
+  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${esc(l.t)}：${esc(l.sub)}</p></div><a class="b" href="${me.last && !/^[at]/.test(me.last.item) ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a></div>${re.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
 }
 (async () => {
   const [L, me] = await Promise.all([weekLab(), who() === "s" ? api("/me", auth()) : { ok: true, lab: [] }]);
