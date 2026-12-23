@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首頁｜Play經典！生活實驗室</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="hd"></header>
+<main>
+<section class="night"><div class="w lab" id="lab"></div></section>
+<section class="w sec" id="bible"><h2>聖經：詩篇一百五十篇</h2><p class="mut" id="lit"></p><div class="sky" id="sky"></div></section>
+<section class="w sec row" style="gap:40px">
+<div id="classics" style="flex:1 1 440px"><h2>古文</h2><p class="mut">做好一則，就能從書堆裡抽一本來讀。</p><div class="shelf" id="shelf"></div></div>
+<div id="listen" style="flex:1 1 380px"><h2>聽節目</h2><p class="mut" style="margin-bottom:20px">子蘇和子謐聊經典，適合和爸媽一起聽。</p><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+</section>
+</main>
+<footer id="ft"></footer>
+<script src="app.js"></script>
+<script>
+if (!who()) location.replace("index.html");
+header([["#bible", "聖經"], ["#classics", "古文"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat();
+(async () => {
+  const s = await site(); $("#sp").src = s.spotify;
+  const P = Object.fromEntries(s.lessons.filter(l => l.set === "psalm").map(l => [l.n, l])), n = Object.keys(P).length;
+  $("#lit").textContent = `做好一篇，就亮一顆星。現在亮了${"零一二三四五六七八九十"[n] || n}顆。`;
+  $("#sky").innerHTML = [["卷一", 1, 41, 3], ["卷二", 42, 72, 2], ["卷三", 73, 89, 1], ["卷四", 90, 106, 1], ["卷五", 107, 150, 2]].map(([t, a, b, g]) => `<div class="vol" style="flex:${g} 1 270px"><h3>${t}　第${a}～${b}篇</h3><div>${Array.from({ length: b - a + 1 }, (_, i) => P[a + i] ? `<a href="lesson.html?id=${P[a + i].id}" aria-label="${esc(P[a + i].t)}：${esc(P[a + i].sub)}">${a + i}</a>` : `<span>${a + i}</span>`).join("")}</div></div>`).join("");
+  const C = ["#A3501F", "#1F6A4A", "#6A3F73", "#28506F"], M = [[78, 9], [90, 2], [84, 11], [96, 0]];
+  $("#shelf").innerHTML = s.classics.map((c, i) => `<div style="background:${C[i % 4]};width:${M[i % 4][0]}%;margin-left:${M[i % 4][1]}%"><b>${esc(c)}</b><span class="sm">準備中</span></div>`).join("") + "<i></i>";
+})();
+(async () => {
+  const [L, me] = await Promise.all([weekLab(), who() === "s" ? api("/me", auth()) : { ok: true, lab: [] }]);
+  if (!me.ok && (me.err === "kick" || me.err === "idle")) return out(me.err === "idle" ? "idle" : "other");
+  const old = (me.lab || []).find(x => x.wk === L.wk), D = $("#lab");
+  D.innerHTML = `<div><h1>這週的實驗</h1><p class="kai">${L.l.map(esc).join("<br>")}</p><p class="sm" style="color:var(--pale);margin-top:6px">${esc(L.s)}，每週一換題</p><p class="do">${esc(L.a)}</p><div id="act"></div></div>${L.img ? `<img src="${esc(L.img)}" alt="">` : ""}`;
+  const A = $("#act");
+  if (who() === "t") return A.innerHTML = '<p style="color:var(--gold)">學生寫下的實驗紀錄，在老師後台看。</p>';
+  const write = v => { A.innerHTML = `<form><label>${esc(L.q)}<textarea rows="3" maxlength="600" required></textarea></label><button class="b lamp">存進實驗紀錄</button><p class="msg bad" role="alert"></p></form>`; const f = $("form", A), t = $("textarea", f); t.value = v || ""; t.focus();
+    f.onsubmit = async e => { e.preventDefault(); const b = $("button", f); b.disabled = true; const r = await api("/lab", { ...auth(), wk: L.wk, q: L.q, txt: t.value }); b.disabled = false; if (r.ok) return done(t.value); if (r.err === "kick" || r.err === "idle") return $(".msg", f).textContent = "登入時間到了。先把這段字複製起來，再重新登入。"; $(".msg", f).textContent = errText(r); }; };
+  const done = v => { A.innerHTML = '<p style="color:var(--gold);font-size:18px">存好了，老師會在後台看到這一段。</p><p style="white-space:pre-wrap;margin:6px 0 14px;max-width:32em"></p><button class="b line">改一改</button>'; $$("p", A)[1].textContent = v; $("button", A).onclick = () => write(v); };
+  if (old) done(old.txt); else { A.innerHTML = '<button class="b lamp" style="min-height:50px;font-size:18px">我試過了，寫一段</button>'; $("button", A).onclick = () => write(""); }
+})();
+</script>
+</body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play經典！生活實驗室｜沐林√國語文</title>
+<meta name="description" content="讓經典活起來，讓生活動起來。跟著小沐讀詩篇和古文，讀完在生活裡試一次。">
+<meta property="og:title" content="Play經典！生活實驗室">
+<meta property="og:description" content="讓經典活起來，讓生活動起來。免登入，先讀詩篇第一篇。">
+<meta property="og:image" content="https://chaodilemma.github.io/play/img/og.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<section class="door night">
+<div class="pic" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></div>
+<div class="in">
+<h1>Play經典！<br>生活實驗室</h1>
+<p class="say">讓經典活起來，讓生活動起來。</p>
+<form id="f">
+<label class="fld">EMAIL<input type="email" name="email" autocomplete="username" placeholder="老師幫你登記的那一個" required></label>
+<label class="fld">姓名<input name="name" autocomplete="name" required></label>
+<label class="fld">密碼<input type="password" name="pw" autocomplete="current-password" inputmode="numeric" required></label>
+<button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
+<p class="msg bad" role="alert" id="m" hidden></p>
+</form>
+<p class="sm" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
+</div>
+</section>
+<section class="w sec">
+<h2>一句古文，今天就能試試看</h2>
+<p style="margin:6px 0 24px">拿詩篇第一篇的一句話來示範。</p>
+<div class="card demo">
+<div class="kai">惡者之謀兮<br>弗從<p class="sm mut" style="font-family:'Noto Sans TC',sans-serif;font-weight:400;margin-top:8px">《委辦譯本》詩篇第一篇</p></div>
+<ol>
+<li><b>思辨</b>詩人第一個拒絕的是「聽從」。為什麼要從耳朵開始？</li>
+<li><b>實驗</b>有人小聲說別人壞話時，低頭看看你的腳往哪裡移。</li>
+<li><b>行動</b>走向那個被丟下的人，問他一句：「可以算我一份嗎？」</li>
+<li><b>改變</b>晚上寫三句話，記下後來發生的事。</li>
+</ol>
+</div>
+</section>
+<section class="w sec row" style="gap:32px">
+<div style="flex:3 1 480px">
+<h2 style="margin-bottom:16px">免登入，先讀一篇</h2>
+<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上至國中適用</span></span><span class="b">開始試讀</span></span></a>
+</div>
+<div style="flex:2 1 320px">
+<h2 style="margin-bottom:16px">聽節目</h2>
+<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<div class="ask" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
+</div>
+</section>
+</main>
+<footer id="ft"></footer>
+<script src="app.js"></script>
+<script>
+const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
+if (who() && !why) location.replace("home.html");
+if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
+footer("文字與節目：子蘇&子謐");
+site().then(s => { $("#sp").src = s.spotify; $("#line").href = s.line; });
+$("#f").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
+  const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
+  if (!r.ok) return say(r.err === "bad" ? "EMAIL、姓名或密碼有一個對不上。" + (r.left > 0 && r.left < 4 ? `再錯 ${r.left} 次，要等十五分鐘。` : "") : errText(r));
+  clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); location.href = "home.html";
+};
+</script>
+</body></html>

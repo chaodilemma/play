@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老師後台｜Play經典！生活實驗室</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css">
+<style>
+body{background:#EFEDF3}a{color:var(--plum)}a:hover{color:#46274D}
+.th{background:var(--plum);color:#fff}.th .w{padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}.th h1{font-size:22px;margin-right:auto}.th a,.th button.t{color:#fff;padding:8px 0;background:none;border:0;border-bottom:3px solid transparent;text-decoration:none}.th button.t[aria-current=true]{border-color:var(--lamp)}.th a:hover{color:#fff;text-decoration:underline}
+.b{background:var(--plum)}.b.line{color:var(--plum);background:#fff}.b.line:hover{color:var(--plum)}.b.s{min-height:42px;padding:6px 14px;font-size:15px}
+.tw{overflow-x:auto;margin-top:16px;border-radius:10px;background:#fff}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:11px 14px;border-bottom:1px solid #DDD8E4;text-align:left;vertical-align:middle}thead th{background:#E3DCEA;font-size:15px}tbody tr:last-child>*{border-bottom:0}
+.tag{display:inline-block;border-radius:5px;padding:2px 10px;font-size:15px;background:#D8E7DF;white-space:nowrap}.tag.o{background:#FFD48A}.tag.x{background:#FBDCCB}
+.hl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.card+.card{margin-top:20px}
+.fld input,.fld select,.fld textarea{border-color:#A596AE}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;margin:14px 0}
+dialog{border:0;border-radius:12px;padding:26px 28px;width:min(560px,calc(100vw - 32px));color:var(--ink)}dialog::backdrop{background:rgba(27,20,34,.55)}dialog h2{font-size:23px;margin-bottom:8px}
+.pw{background:var(--glow);border-radius:8px;padding:14px 18px;margin:12px 0;white-space:pre-wrap;user-select:all;overflow-wrap:anywhere}
+.lg{max-width:420px;margin:0 auto;padding:56px 16px}
+.note{border-bottom:1px solid #DDD8E4;padding:14px 0}.note:last-child{border:0}.note p{white-space:pre-wrap}
+.pg{height:10px;border-radius:5px;background:#E3DCEA;overflow:hidden;margin-top:8px}.pg i{display:block;height:100%;background:var(--leaf);width:0}
+</style>
+</head>
+<body>
+<div id="app"></div><dialog id="d"></dialog>
+<script src="app.js"></script>
+<script>
+const A = $("#app"), D = $("#d"); let T = null, tab = "stu", S = null;
+const GR = ["", "國小三年級", "國小四年級", "國小五年級", "國小六年級", "國中七年級", "國中八年級", "國中九年級", "其他"];
+const KN = [["stu", "學生講義 PDF", "學生登入後可以下載"], ["tch", "教師版講義 PDF", "只有老師能下載"], ["stuw", "學生版 Word", "只有老師能下載"], ["tchw", "教師版 Word", "只有老師能下載"]];
+const dt = t => t ? new Date(t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "還沒登入";
+const mins = ms => { const m = Math.round((ms || 0) / 6e4); return m < 60 ? m + " 分" : Math.floor(m / 60) + " 小時 " + (m % 60) + " 分"; };
+const mb = n => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB";
+const call = async (p, o) => { const r = await api(p, { ttok: LS.get("ttok"), ...o }); if (r.err === "kick") { clearLogin(); login("登入時間到了，請再登入一次。"); } return r; };
+const close = () => D.close(), box = h => { D.innerHTML = h; if (!D.open) D.showModal(); $$("[data-x]", D).forEach(b => b.onclick = close); };
+const cname = id => T.cls.find(c => c.id === id)?.name || "未分班", sname = id => T.stu.find(s => s.id === id)?.name || "";
+const sel = (n, L, v) => `<select name="${n}">${L.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+const clsL = () => [...(T.admin ? [[0, "未分班"]] : []), ...T.cls.map(c => [c.id, c.name])], grL = GR.map(g => [g, g || "不填"]);
+function login(m = "") {
+  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1><a href="index.html">回門口</a></div></header><form class="lg"><div class="card"><h2>老師登入</h2><label class="fld" style="margin-top:14px">EMAIL<input type="email" name="email" autocomplete="username" placeholder="管理者不用填"></label><label class="fld" style="margin-top:12px">密碼<input type="password" name="pw" autocomplete="current-password" required></label><p class="msg bad" role="alert">${esc(m)}</p><button class="b" style="width:100%">登入</button></div></form>`;
+  $("form", A).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; const r = await api("/t/login", { email: f.email.value, pw: f.pw.value.trim() }); b.disabled = false;
+    if (!r.ok) return $(".msg", f).textContent = r.err === "bad" ? "EMAIL 或密碼對不上。" : r.err === "setup" ? "還沒設定管理者密碼（Cloudflare 的 ADMIN_PW，至少 8 個字）。" : errText(r);
+    clearLogin(); LS.set("ttok", r.ttok); LS.set("me", r.name); load(); };
+}
+async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); draw(); }
+const TABS = () => [["stu", "學生"], ["lab", "實驗紀錄"], ...(T.admin ? [["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
+function draw() {
+  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
+  $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
+}
+/* 開好帳號或重設密碼：密碼只出現這一次 */
+function showPw(r, t) {
+  const u = new URL("index.html", location.href).href, tx = t ? `Play經典！生活實驗室 老師帳號\n網址：${new URL("teacher.html", location.href).href}\nEMAIL：${r.email}\n密碼：${r.pw}` : `Play經典！生活實驗室\n網址：${u}\nEMAIL：${r.email}\n姓名：${r.name}\n密碼：${r.pw}`;
+  box(`<h2>${esc(r.name)}的密碼</h2><p>密碼只會出現這一次，請先複製，再用 LINE 傳給${t ? "這位老師" : "家長"}。忘記了可以重設。</p><div class="pw">${esc(tx)}</div><div class="btns"><button class="b" id="cp">複製</button><button class="b line" data-x>關掉</button></div>`);
+  $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(tx); $("#cp").textContent = "複製好了"; } catch (e) { $("#cp").textContent = "請自己選取上面的字"; } };
+}
+function form(title, body, go, act, extra = "") {
+  box(`<h2>${title}</h2><form>${body}<p class="msg bad" role="alert"></p><div class="btns"><button class="b">${go}</button><button type="button" class="b line" data-x>取消</button>${extra}</div></form>`);
+  $("form", D).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; const r = await act(Object.fromEntries(new FormData(f))); b.disabled = false; if (r && !r.ok) $(".msg", f).textContent = errText(r); };
+}
+const sure = (t, p, go, fn) => { box(`<h2>${t}</h2><p>${p}</p><p class="msg bad"></p><div class="btns"><button class="b red" id="go">${go}</button><button class="b line" data-x>取消</button></div>`); $("#go").onclick = async () => { const r = await fn(); if (r.ok) { close(); load(); } else $(".msg", D).textContent = errText(r); }; };
+const stuForm = s => `<div class="g"><label class="fld">姓名<input name="name" value="${esc(s?.name)}" required maxlength="40"></label><label class="fld">EMAIL（可以用家長的）<input type="email" name="email" value="${esc(s?.email)}" required></label><label class="fld">年級${sel("grade", grL, s?.grade)}</label><label class="fld">班級${sel("cls", clsL(), s?.cls ?? T.cls[0]?.id ?? 0)}</label></div>`;
+const VIEW = {
+  stu(v) {
+    v.innerHTML = `<div class="hl"><h2>學生</h2><button class="b" id="add">新增學生</button></div>` + (T.stu.length ? `<div class="tw"><table><thead><tr><th>姓名</th><th>班級</th><th>近 7 天</th><th>全部時間</th><th>最近登入</th><th>實驗紀錄</th><th></th></tr></thead><tbody>${T.stu.map(s => `<tr><th scope="row">${esc(s.name)}<br><span class="sm mut" style="font-weight:400">${esc(s.email)}</span></th><td>${esc(cname(s.cls))}${s.grade ? `<br><span class="sm mut">${esc(s.grade)}</span>` : ""}</td><td>${mins(s.use7)}</td><td>${mins(s.use)}</td><td>${s.active ? s.online ? '<span class="tag">在線上</span>' : dt(s.last_login) : '<span class="tag x">停用</span>'}</td><td>${T.lab.filter(l => l.aid === s.id).length} 則</td><td><button class="b line s" data-e="${s.id}">管理</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="card" style="margin-top:16px"><p>還沒有學生。按「新增學生」，填好姓名和 EMAIL，系統會給一組密碼。</p></div>`);
+    $("#add").onclick = () => !T.admin && !T.cls.length ? alertBox("還沒有分到班級，請先找管理者。") : form("新增學生", stuForm(), "開帳號", async o => { const r = await call("/t/stu/new", o); if (r.ok) { showPw(r); load(); } return r; });
+    $$("[data-e]", v).forEach(b => b.onclick = () => {
+      const s = T.stu.find(x => x.id === +b.dataset.e);
+      form(esc(s.name), stuForm(s) + `<div class="btns"><button type="button" class="b line s" id="rs">重設密碼</button><button type="button" class="b line s" id="vs">看使用紀錄</button><button type="button" class="b line s" id="of">${s.active ? "停用帳號" : "恢復帳號"}</button><button type="button" class="b line s" id="dl">刪除</button></div>`, "存起來", async o => { const r = await call("/t/stu/set", { id: s.id, ...o }); if (r.ok) { close(); load(); } return r; });
+      $("#rs").onclick = () => sure("重設密碼？", `${esc(s.name)}原來的密碼會失效，正在用的裝置也會登出。`, "重設", async () => { const r = await call("/t/stu/reset", { id: s.id }); if (r.ok) setTimeout(() => showPw(r)); return r; });
+      $("#of").onclick = async () => { const r = await call("/t/stu/set", { id: s.id, active: s.active ? 0 : 1 }); if (r.ok) { close(); load(); } else $(".msg", D).textContent = errText(r); };
+      $("#dl").onclick = () => sure(`刪除${esc(s.name)}的帳號？`, "使用紀錄和實驗紀錄會一起刪掉，不能復原。只是暫時不上課的話，用「停用帳號」就好。", "刪除", () => call("/t/stu/del", { id: s.id }));
+      $("#vs").onclick = async () => { const r = await call("/t/stu/visits", { id: s.id }), W = { idle: "閒置登出", logout: "自己登出", other: "換裝置", reset: "重設密碼", off: "停用" }; if (r.ok) box(`<h2>${esc(s.name)}的使用紀錄</h2>${r.list.length ? r.list.map(x => `<p class="note">${dt(x.start)}　用了 ${mins(x.active)}<span class="mut">　${x.ended ? W[x.why] || "" : "使用中"}，${/Mobi|Android|iPhone|iPad/.test(x.ua) ? "手機或平板" : "電腦"}</span></p>`).join("") : "<p>還沒有登入過。</p>"}<div class="btns" style="margin-top:12px"><button class="b line" data-x>關掉</button></div>`); };
+    });
+  },
+  lab(v) { v.innerHTML = `<h2>實驗紀錄</h2><div class="card" style="margin-top:16px">${T.lab.length ? T.lab.map(l => `<div class="note"><strong>${esc(sname(l.aid))}</strong><span class="sm mut">　${dt(l.at)}　${esc(l.q)}</span><p>${esc(l.txt)}</p></div>`).join("") : "<p>還沒有人寫。學生在首頁按「我試過了，寫一段」，就會出現在這裡。</p>"}</div>`; },
+  file(v) {
+    v.innerHTML = `<h2>講義</h2><p class="mut">檔案存在 Cloudflare，要登入才拿得到。放上新檔，舊檔會自動換掉。</p>` + S.lessons.map(l => `<div class="card" style="margin-top:16px"><h3>${esc(l.t)}</h3>${KN.map(([k, t, d]) => { const f = T.file.find(x => x.lesson === l.id && x.kind === k); return `<div class="note hl"><div style="flex:1 1 300px"><strong>${t}</strong><br><span class="sm mut">${f ? `${esc(f.name)}，${mb(f.size)}，${dt(f.at)}` : d + "，還沒有檔案"}</span><div class="pg" hidden><i></i></div></div><div class="btns"><label class="b line s" style="cursor:pointer">${f ? "換一份" : "選檔案"}<input type="file" accept="${k.endsWith("w") ? ".docx" : ".pdf"}" data-l="${l.id}" data-k="${k}" style="position:absolute;opacity:0;width:1px;height:1px"></label>${f ? `<button class="b line s" data-d="${f.id}">拿掉</button>` : ""}</div></div>`; }).join("")}</div>`).join("");
+    $$("[data-k]", v).forEach(i => i.onchange = () => i.files[0] && up(i.files[0], i.dataset.l, i.dataset.k, i.closest(".note")));
+    $$("[data-d]", v).forEach(b => b.onclick = () => sure("拿掉這份檔案？", "網站上就下載不到了。你電腦裡的檔案不受影響。", "拿掉", () => call("/t/file/del", { id: b.dataset.d })));
+  },
+  video(v) {
+    v.innerHTML = `<h2>影片</h2><p class="mut">把 YouTube 的網址貼上來，網站就會放出那一支；沒有貼的不會出現。</p><div id="vv"></div>`;
+    S.lessons.forEach(async l => { const L = await getJSON(`data/${l.id}.json`), V = T.video[l.id] || {}, F = L.films.flatMap(f => f.v ? [[f.id, f.t + "（" + f.d + "）"]] : [[f.id, f.t + "（" + f.d + "）"], [f.id + "_v", "　　同一支的直式，給手機看，可以不填"]]);
+      const c = document.createElement("form"); c.className = "card"; c.style.marginTop = "16px"; c.innerHTML = `<h3>${esc(l.t)}</h3>${F.map(([k, t]) => `<label class="fld" style="margin-top:12px">${esc(t)}<input name="${k}" value="${esc(V[k])}" placeholder="https://youtu.be/…" inputmode="url"></label>`).join("")}<p class="msg" role="status"></p><button class="b">存起來</button>`; $("#vv").append(c);
+      c.onsubmit = async e => { e.preventDefault(); const o = {}, m = $(".msg", c); for (const [k, t] of F) { const x = c[k].value.trim(); if (!x) continue; if (!ytId(x)) { m.className = "msg bad"; m.textContent = `「${t.trim()}」的網址不像 YouTube 影片，請再看一次。`; c[k].focus(); return; } o[k] = x; } T.video = { ...T.video, [l.id]: o }; const r = await call("/t/doc", { k: "video", v: T.video }); m.className = r.ok ? "msg" : "msg bad"; m.textContent = r.ok ? "存好了，網站已經換上。" : errText(r); }; });
+  },
+  labs(v) {
+    let L = structuredClone(T.labs?.length ? T.labs : S.labs); const wk = thisWeek(), n = Math.round((Date.parse(wk) - Date.parse(S.start)) / 6048e5);
+    const rd = () => { const c = ((n % L.length) + L.length) % L.length; v.innerHTML = `<h2>每週實驗題</h2><p class="mut">每週一換下一題，輪完從第一題再來。改好以後，按最下面的「存起來」。</p>${L.map((x, i) => `<div class="card" data-i="${i}" style="margin-top:16px"><div class="hl"><h3>第 ${i + 1} 題${i === c ? '　<span class="tag o" style="font-family:inherit">這一週</span>' : ""}</h3><div class="btns"><button class="b line s" data-u ${i ? "" : "disabled"}>往前</button><button class="b line s" data-r ${L.length > 1 ? "" : "disabled"}>拿掉</button></div></div><div class="g"><label class="fld">經文或古文（可以分行）<textarea rows="2" data-f="l">${esc(x.l.join("\n"))}</textarea></label><label class="fld">出處<input data-f="s" value="${esc(x.s)}"></label></div><label class="fld">這週做什麼<textarea rows="2" data-f="a">${esc(x.a)}</textarea></label><label class="fld" style="margin-top:12px">做完問孩子的話<input data-f="q" value="${esc(x.q)}"></label></div>`).join("")}<div class="btns" style="margin-top:20px"><button class="b" id="sv">存起來</button><button class="b line" id="ad">加一題</button></div><p class="msg" role="status"></p>`;
+      $$("[data-i]", v).forEach(c => { const i = +c.dataset.i; $$("[data-f]", c).forEach(t => t.oninput = () => L[i][t.dataset.f] = t.dataset.f === "l" ? t.value.split("\n") : t.value); $("[data-u]", c).onclick = () => { [L[i - 1], L[i]] = [L[i], L[i - 1]]; rd(); }; $("[data-r]", c).onclick = () => { L.splice(i, 1); rd(); }; });
+      $("#ad").onclick = () => { L.push({ l: [""], s: "", a: "", q: "", img: "" }); rd(); $$("textarea", v).at(-2).focus(); };
+      $("#sv").onclick = async () => { const m = $(".msg", v), o = L.map(x => ({ ...x, l: x.l.map(y => y.trim()).filter(Boolean) })); if (o.some(x => !x.l.length || !x.a.trim() || !x.q.trim())) { m.className = "msg bad"; m.textContent = "每一題都要有經文、做什麼和問孩子的話。"; return; } const r = await call("/t/doc", { k: "labs", v: o }); m.className = r.ok ? "msg" : "msg bad"; m.textContent = r.ok ? "存好了。" : errText(r); if (r.ok) T.labs = o; }; };
+    rd();
+  },
+  tchr(v) {
+    const own = [[0, "我自己"], ...T.tchr.map(t => [t.id, t.name])];
+    v.innerHTML = `<div class="hl"><h2>班級</h2><button class="b" id="ac">新增班級</button></div><div class="card" style="margin-top:16px">${T.cls.length ? T.cls.map(c => `<div class="note hl"><div><strong>${esc(c.name)}</strong><span class="mut">　${T.stu.filter(s => s.cls === c.id).length} 人，由${esc(own.find(o => o[0] === c.owner)?.[1] || "我自己")}帶</span></div><button class="b line s" data-c="${c.id}">修改</button></div>`).join("") : "<p>還沒有班級。學生可以先放在「未分班」。</p>"}</div>
+<div class="hl" style="margin-top:40px"><h2>其他老師</h2><button class="b" id="at">新增老師</button></div><p class="mut">其他老師只看得到自己帶的班，也可以替自己班上開學生帳號。</p><div class="card" style="margin-top:16px">${T.tchr.length ? T.tchr.map(t => `<div class="note hl"><div><strong>${esc(t.name)}</strong> ${t.active ? "" : '<span class="tag x">停用</span>'}<br><span class="sm mut">${esc(t.email)}，${dt(t.last_login)}</span></div><div class="btns"><button class="b line s" data-r="${t.id}">重設密碼</button><button class="b line s" data-o="${t.id}">${t.active ? "停用" : "恢復"}</button><button class="b line s" data-d="${t.id}">刪除</button></div></div>`).join("") : "<p>還沒有其他老師。</p>"}</div>`;
+    const cf = c => form(c ? "修改班級" : "新增班級", `<div class="g"><label class="fld">班級名稱<input name="name" value="${esc(c?.name)}" required maxlength="40"></label><label class="fld">帶班老師${sel("owner", own, c?.owner || 0)}</label></div>`, "存起來", async o => { const r = await call("/t/cls/set", { id: c?.id, ...o }); if (r.ok) { close(); load(); } return r; }, c ? '<button type="button" class="b line" id="cd">刪除班級</button>' : "");
+    $("#ac").onclick = () => cf(); $$("[data-c]", v).forEach(b => b.onclick = () => { const c = T.cls.find(x => x.id === +b.dataset.c); cf(c); $("#cd").onclick = () => sure(`刪除「${esc(c.name)}」？`, "班上的學生會移到「未分班」，帳號和紀錄都還在。", "刪除", () => call("/t/cls/del", { id: c.id })); });
+    $("#at").onclick = () => form("新增老師", '<div class="g"><label class="fld">姓名<input name="name" required maxlength="40"></label><label class="fld">EMAIL<input type="email" name="email" required></label></div>', "開帳號", async o => { const r = await call("/t/tchr/new", o); if (r.ok) { showPw(r, 1); load(); } return r; });
+    const by = b => T.tchr.find(t => t.id === +Object.values(b.dataset)[0]);
+    $$("[data-r]", v).forEach(b => b.onclick = () => { const t = by(b); sure("重設密碼？", `${esc(t.name)}原來的密碼會失效。`, "重設", async () => { const r = await call("/t/tchr/reset", { id: t.id }); if (r.ok) setTimeout(() => showPw(r, 1)); return r; }); });
+    $$("[data-o]", v).forEach(b => b.onclick = async () => { const t = by(b), r = await call("/t/tchr/set", { id: t.id, active: t.active ? 0 : 1 }); r.ok ? load() : alertBox(errText(r)); });
+    $$("[data-d]", v).forEach(b => b.onclick = () => { const t = by(b); sure(`刪除${esc(t.name)}的帳號？`, "他帶的班會改由你帶，學生不受影響。", "刪除", () => call("/t/tchr/del", { id: t.id })); });
+  }
+};
+async function up(f, lesson, kind, row) {
+  const C = 720000, n = Math.ceil(f.size / C), pg = $(".pg", row), bar = $("i", pg); if (n > 60) return alertBox("檔案超過 43 MB，請先壓小一點。");
+  $$("#v input,#v button").forEach(x => x.disabled = true); pg.hidden = false;
+  const r = await call("/t/file/new", { lesson, kind, name: f.name, mime: f.type, size: f.size, n }); let bad = r.ok ? null : r;
+  for (let i = 0; i < n && !bad; i++) { const u = new Uint8Array(await f.slice(i * C, i * C + C).arrayBuffer()); let s = ""; for (let k = 0; k < u.length; k += 32768) s += String.fromCharCode(...u.subarray(k, k + 32768)); const o = { id: r.id, i, b: btoa(s) }; let q = await call("/t/file/put", o); if (q.err === "net") q = await call("/t/file/put", o); if (!q.ok) bad = q; bar.style.width = (i + 1) / n * 100 + "%"; }
+  if (!bad) { const q = await call("/t/file/done", { id: r.id }); if (!q.ok) bad = q; } else if (r.id) await call("/t/file/del", { id: r.id });
+  if (bad?.err === "kick") return; await load(); if (bad) alertBox("沒有放上去。" + errText(bad));
+}
+LS.get("ttok") ? load() : login();
+</script>
+</body></html>
