@@ -1,7 +1,7 @@
 .lh .w{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}.lh h1{font-size:22px;margin-right:auto}.lh a{color:var(--gold)}.lh .sm{color:var(--pale)}
 .lr{max-width:1048px;display:flex;flex-direction:column;gap:16px;padding-top:20px;padding-bottom:56px}
 .sts{display:flex;flex-wrap:wrap;gap:8px;scroll-margin-top:12px}.sts button{flex:1 1 180px;min-height:58px;border:0;border-radius:6px;padding:6px 14px;text-align:left;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.sts button small{font-size:14px;font-weight:400}.sts button[aria-current=true]{background:var(--leaf);color:#fff}
-.mn{background:#fff;border-radius:10px;padding:36px 44px}.mn>.song{margin-bottom:44px}
+.mn{background:#fff;border-radius:10px;padding:36px 44px;min-height:78vh}.mn>.song{margin-bottom:44px}
 .it+.it{margin-top:44px}.it h2{font-size:25px}.it>p.do{margin:4px 0 14px}
 .pk{font-family:var(--kai);font-weight:700;color:var(--night);display:flex;flex-direction:column;gap:6px}.pk div{display:flex}.pk button,.pk span{width:48px;height:48px;padding:0;font:inherit;font-size:31px;line-height:1;display:flex;align-items:center;justify-content:center;border:3px solid transparent;border-radius:50%;background:none;flex:0 1 48px}.pk span{width:22px;flex-basis:22px;border:0}.pk button:hover{background:var(--mist)}.pk button[aria-pressed=true]{border-color:var(--lamp)}.pk.ok button[aria-pressed=true]{border-color:var(--leaf)}
 .tip{margin-top:14px;background:var(--glow);border-radius:8px;padding:10px 16px}.tip.ok{background:#D8E7DF}

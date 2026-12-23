@@ -89,11 +89,11 @@ const VIEW = {
 const cmax = (s, n) => (s.coin?.[n] || 0) + s.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0);
 function side() {
   $(".sts").innerHTML = sec.sts.map(([t, n], s) => { const I = sec.items.filter(i => i.st === s), a = I.filter(fin).length, g = GOT[`${id}:${sec.id}.${s}`]; return `<button data-s="${s}" aria-current="${s === st}"><span>${t}</span><small>${a === I.length ? "做完了" : a ? `${a}／${I.length}` : n}${!CN ? "" : `<br>${COINSVG}${g ? `得到 ${g}` : cmax(sec, s)}`}</small></button>`; }).join("");
-  $$("[data-s]").forEach(b => b.onclick = () => go(+b.dataset.s));
+  $$("[data-s]").forEach(b => b.onclick = () => go(+b.dataset.s, "stay"));
 }
 const name = s => `${s.n}：${bare(s.t)}`;
 function go(s, focus = true) {
-  st = s; side(); const M = $(".mn"), I = sec.items.filter(i => i.st === s), sn = sec.sts.length; M.innerHTML = "";
+  const y0 = $(".sts").getBoundingClientRect().top; st = s; side(); const M = $(".mn"), I = sec.items.filter(i => i.st === s), sn = sec.sts.length; M.innerHTML = "";
   const lock = I.find(i => i.after && !done({ id: i.after }) && !T), af = I.find(i => i.after)?.after, ak = af && (T ? full[af].key : W[af]?.key);
   if (lock) { const x = el('<section class="it"><h2>先寫完你的文章</h2><p class="do">你的文章交出去以後，這裡才會打開老師的範文。</p><button class="b">回去寫</button></section>'); $("button", x).onclick = () => go(s - 1); M.append(x); }
   else { if (ak) M.append(el(`<section class="it"><h2>${ak.h}</h2><div class="model">${ak.a.map(x => `<p>${x}</p>`).join("")}</div></section>`));
@@ -103,7 +103,10 @@ function go(s, focus = true) {
   const n = L.secs.indexOf(sec), to = L.secs[n + 1], pick = "lesson.html?id=" + id, nx = el(`<div class="nx">${s === sn - 1 ? `<a class="b line" href="${pick}">回去選一節</a>` : ""}${s < sn - 1 ? `<button class="b lamp">下一站：${sec.sts[s + 1][0]}</button>` : to && sec.id !== "0" ? `<button class="b lamp">接著做，${name(to)}</button>` : ""}</div>`); M.append(nx);
   if (s === sn - 1 && sec.id === "0") { const a = $("a", nx); a.className = "b lamp"; a.textContent = "選一節開始做"; }
   const nb = $("button", nx); if (nb) nb.onclick = () => s < sn - 1 ? go(s + 1) : open(to, 0);
-  if (focus) { mini(); ($(".mini") || $(".sts")).scrollIntoView(); }
+  /* 點分頁：畫面停在原處，只換內容；按「下一站」或影片播完：回到這一節的開頭 */
+  if (focus) mini();
+  if (focus === "stay") { scrollBy({ top: $(".sts").getBoundingClientRect().top - y0, behavior: "instant" }); $(`.sts [data-s="${s}"]`).focus({ preventScroll: true }); }
+  else if (focus) { if (innerWidth >= 860) scrollTo(0, 0); else ($(".mini") || $(".sts")).scrollIntoView(); }
 }
 /* 一節：影片在上，占滿整個寬度；看完或開始寫，影片就收成一條，四站接在下面 */
 function open(s, k, item) {
