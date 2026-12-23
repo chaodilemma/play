@@ -1,9 +1,10 @@
-/* Play經典！生活實驗室：帳號、使用時間、線上講義、批改、講義檔案、影片網址、每週實驗（第二版，2026/12/23）
+/* Play經典！生活實驗室：帳號、使用時間、線上講義、測驗、批改、金幣、學習歷程、講義檔案、影片網址、每週實驗（第三版，2026/12/23）
    資料庫 play-lab（D1，變數名 DB）。管理者密碼是 Cloudflare 的秘密變數 ADMIN_PW，由子蘇自己設定，程式裡沒有。
    學生用 EMAIL＋姓名＋6 位數密碼登入，一次一台裝置；其他老師用 EMAIL＋密碼；管理者只用密碼。
    密碼只存雜湊值（PBKDF2-SHA256）。所有請求都是 POST，內容是 JSON 文字。
    線上講義：內容加密後放在網站的 c/ 資料夾，只有這支小程式解得開。鑰匙由小程式自己產生，存在資料庫，
-   對外只公開「上鎖用」的那一半（/key）。學生拿到的講義沒有答案，交出那一題以後才給。 */
+   對外只公開「上鎖用」的那一半（/key）。學生拿到的講義沒有答案，交出那一題以後才給。
+   金幣：由這裡發，每一項只發一次（資料表 coin 的主鍵擋住重複）。歷程：每交一次就在 hist 多一筆，不覆蓋。 */
 const ORIGIN = "https://chaodilemma.github.io";
 const IT = 100000, MIN = 60000, DAY = 864e5, IDLE = 60 * MIN;
 const KIND = { stu: 0, tch: 1, stuw: 1, tchw: 1 };   // 檔案種類；1＝只有老師能下載
@@ -49,8 +50,15 @@ async function lessonOf(id, env, DB) {
   CC.set(id, { at: Date.now(), iv: f.iv, L }); return L;
 }
 /* 學生版：拿掉答案和教師說明 */
-const pubOf = L => ({ id: L.id, title: L.title, secs: L.secs.map(({ teach, items, ...s }) => ({ ...s, items: items.map(({ key, ...i }) => i) })) });
-const TEXT = { ask: 1, write: 1, med: 1 }, AUTO = { pick: 1, choice: 1 };
+const pubOf = L => ({ id: L.id, title: L.title, films: L.films, secs: L.secs.map(({ teach, items, ...s }) => ({ ...s, items: items.map(({ key, ...i }) => i) })) });
+const TEXT = { ask: 1, write: 1, med: 1 }, AUTO = { pick: 1, choice: 1, quiz: 1 };
+/* 金幣：登入每天 20 枚、一週最多 5 天；每週實驗 20 枚；每一站、測驗、影片的枚數寫在講義內容裡 */
+const COIN = { login: 20, week: 5, lab: 20, lot: 300 }, TW = 288e5;
+const day = t => new Date(t + TW).toISOString().slice(0, 10), monday = t => { const k = (new Date(t + TW).getUTCDay() + 6) % 7; return day(t - k * DAY); };
+/* 這一題算不算做完：選擇和圈字要答對，唸全篇要唸滿遍數，其他交出去就算 */
+const fin = (i, w) => !!w && w.v != null && (i.k === "pick" || i.k === "choice" ? w.ok === 1 : i.k === "leaf" ? +w.v >= i.n : true);
+/* 一站做完可以拿幾枚。w＝這個學生的作答（題號 → 列） */
+const stCoin = (L, s, n, w) => { const I = s.items.filter(i => i.st === n), c = s.coin?.[n] || 0; return c && I.length && I.every(i => fin(i, w[i.id])) ? { k: `${L.id}:${s.id}.${n}`, n: c + I.reduce((a, i) => a + (i.k === "quiz" ? (w[i.id].fok || 0) * (i.per || 0) : 0), 0), why: `${s.n}：${s.sts?.[n]?.[0] || ""}`, lesson: L.id } : null; };
 const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
 
 export default {
@@ -71,6 +79,13 @@ export default {
     const kick = why => json({ ok: false, err: why === "idle" ? "idle" : "kick" }, 401);
     const deny = () => json({ ok: false, err: "deny" }, 403);
     const endVisit = (vid, why, at) => Q("UPDATE visits SET ended=?2,why=?3 WHERE id=?1 AND ended IS NULL", vid || 0, at, why);
+
+    /* 發金幣：已經拿過的不會再發，回傳這次真的拿到的 */
+    const award = async (aid, list) => { const C = list.filter(c => c && c.n > 0); if (!C.length) return []; const r = await DB.batch(C.map(c => Q("INSERT INTO coin(aid,k,n,why,lesson,at) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(aid,k) DO NOTHING", aid, c.k, c.n, c.why, c.lesson || "", now))); return C.filter((c, i) => r[i].meta.changes).map(c => ({ n: c.n, why: c.why })); };
+    const purse = async aid => { const r = await one("SELECT COALESCE(SUM(CASE WHEN n>0 THEN n END),0) AS got,COALESCE(-SUM(CASE WHEN n<0 THEN n END),0) AS used FROM coin WHERE aid=?1", aid); return { got: r.got, used: r.used, left: r.got - r.used, lot: COIN.lot }; };
+    const hist = (aid, lesson, item, k, v, ok = null, lv = null, by = null) => Q("INSERT INTO hist(aid,lesson,item,k,v,ok,lv,by,at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)", aid, lesson, item, k, v, ok, lv, by, now);
+    const logOf = async aid => ({ purse: await purse(aid), coin: await all("SELECT k,n,why,lesson,by,at FROM coin WHERE aid=?1 ORDER BY at DESC", aid), hist: await all("SELECT id,lesson,item,k,ok,lv,by,at,CASE WHEN k IN ('leaf','re','lab') THEN v END AS v FROM hist WHERE aid=?1 ORDER BY at DESC,id DESC LIMIT 500", aid), coinSet: COIN });
+    const versions = (aid, lesson, item) => all("SELECT k,v,ok,lv,by,at FROM hist WHERE aid=?1 AND lesson=?2 AND item=?3 ORDER BY at DESC,id DESC LIMIT 100", aid, lesson, item).then(r => r.map(x => ({ ...x, v: parse(x.v) })));
 
     /* 不用登入：影片網址、每週實驗題 */
     if (p === "/key") return json({ ok: true, key: (await keys(DB)).e });
@@ -102,12 +117,16 @@ export default {
       await run("UPDATE acct SET sess=?2,sess_at=?3,seen=?3,hb=NULL,vid=?4,fails=0,lock_until=0,last_login=?3 WHERE id=?1", a.id, await sha(tok), now, vid);
       return json({ ok: true, tok, me: await meOf(a) });
     }
-    if (["/me", "/logout", "/hb", "/lab", "/c/get", "/c/draft", "/c/put", "/c/seen"].includes(p)) {
+    if (["/me", "/log", "/logout", "/hb", "/lab", "/c/get", "/c/draft", "/c/put", "/c/seen", "/c/hist", "/c/film"].includes(p)) {
       const a = await student();
       if (p === "/logout") { if (a && a !== "idle") { const idle = b.why === "idle"; await DB.batch([Q("UPDATE acct SET sess=NULL WHERE id=?1", a.id), endVisit(a.vid, idle ? "idle" : "logout", idle ? (a.seen || now) : now)]); } return json({ ok: true }); }
       if (!a || a === "idle") return kick(a);
-      if (p === "/me") return json({ ok: true, me: await meOf(a), lab: await all("SELECT wk,q,txt,at FROM lab WHERE aid=?1 ORDER BY at DESC LIMIT 60", a.id),
+      if (p === "/log") return json({ ok: true, ...(await logOf(a.id)) });
+      if (p === "/me") {
+        const wk = (await one("SELECT COUNT(*) AS c FROM coin WHERE aid=?1 AND k>=?2 AND k<'login:a'", a.id, "login:" + monday(now))).c, got = wk < COIN.week ? await award(a.id, [{ k: "login:" + day(now), n: COIN.login, why: "今天登入" }]) : [];
+        return json({ ok: true, coin: got, purse: await purse(a.id), me: await meOf(a), lab: await all("SELECT wk,q,txt,at FROM lab WHERE aid=?1 ORDER BY at DESC LIMIT 60", a.id),
         re: await all("SELECT lesson,item,lv,re,re_at,re_by FROM work WHERE aid=?1 AND seen=0 ORDER BY re_at DESC LIMIT 20", a.id), last: await one("SELECT lesson,item,at FROM work WHERE aid=?1 AND v IS NOT NULL ORDER BY at DESC LIMIT 1", a.id) });
+      }
       /* 有操作或正在看影片的那一分鐘才算使用時間，網頁每分鐘最多回報一次 */
       if (p === "/hb") {
         const add = now - (a.hb || 0) >= 45000 ? MIN : 0;
@@ -120,21 +139,33 @@ export default {
         if (p === "/c/get") {
           const W = await all("SELECT item,d,v,ok,fok,n,at,lv,re,re_at,re_by,need,seen FROM work WHERE aid=?1 AND lesson=?2", a.id, L.id), w = {};
           for (const x of W) { const i = L.ix[x.item]; if (i) w[x.item] = { ...x, item: undefined, d: parse(x.d), v: parse(x.v), key: x.v != null ? i.key : undefined }; }
-          await keep.run(); return json({ ok: true, L: pubOf(L), w });
+          const r = Object.fromEntries(W.map(x => [x.item, { ...x, v: parse(x.v) }]));      // 補發：做完了還沒拿到的（例如金幣上線以前做的）
+          const coin = await award(a.id, L.secs.flatMap(s => (s.coin || []).map((_, n) => stCoin(L, s, n, r))));
+          await keep.run(); return json({ ok: true, L: pubOf(L), w, coin, purse: await purse(a.id), got: (await all("SELECT k,n FROM coin WHERE aid=?1 AND lesson=?2", a.id, L.id)).reduce((o, c) => (o[c.k] = c.n, o), {}) });
+        }
+        if (p === "/c/film") {
+          const f = (L.films || []).find(x => x[0] === b.film), V = (await doc("video", {}))[L.id] || {}; if (!f || !(V[f[0]] || V[f[0] + "_v"])) return json({ ok: false, err: "item" }, 404);
+          await DB.batch([hist(a.id, L.id, f[0], "film", null), keep]); return json({ ok: true, coin: await award(a.id, [{ k: `${L.id}:film.${f[0]}`, n: f[2], why: f[1], lesson: L.id }]) });
         }
         const i = L.ix[String(b.item || "")]; if (!i) return json({ ok: false, err: "item" }, 404);
         if (p === "/c/seen") { await run("UPDATE work SET seen=1 WHERE aid=?1 AND lesson=?2 AND item=?3", a.id, L.id, i.id); return json({ ok: true }); }
+        if (p === "/c/hist") return json({ ok: true, list: await versions(a.id, L.id, i.id) });
         const v = JSON.stringify(b.v ?? null); if (v.length > 20000) return json({ ok: false, err: "big" });
         if (p === "/c/draft") { await DB.batch([Q("INSERT INTO work(aid,lesson,item,k,d) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(aid,lesson,item) DO UPDATE SET d=?5", a.id, L.id, i.id, i.k, v), keep]); return json({ ok: true }); }
         if (b.v == null) return json({ ok: false, err: "arg" }, 400);
-        /* 圈字、選擇題由這裡判對錯，另外記下第一次的答案；文字交給老師看 */
-        const ok = !AUTO[i.k] ? null : i.k === "choice" ? (b.v === i.key.a ? 1 : 0) : (Array.isArray(b.v) && [...new Set(b.v)].sort().join() === [...i.key.a].sort().join() ? 1 : 0), need = TEXT[i.k] ? 1 : 0;
-        await DB.batch([Q("INSERT INTO work(aid,lesson,item,k,v,ok,first,fok,n,at,t0,need) VALUES(?1,?2,?3,?4,?5,?6,?5,?6,1,?7,?7,?8) ON CONFLICT(aid,lesson,item) DO UPDATE SET v=?5,d=NULL,ok=?6,first=COALESCE(first,?5),fok=CASE WHEN first IS NULL THEN ?6 ELSE fok END,n=n+1,at=?7,t0=COALESCE(t0,?7),need=?8", a.id, L.id, i.id, i.k, v, ok, now, need), keep]);
-        return json({ ok: true, right: ok, key: i.key || {} });
+        /* 圈字、選擇題、測驗由這裡判對錯，另外記下第一次的答案；文字交給老師看；每交一次都在歷程多一筆 */
+        if (i.k === "quiz" && !(Array.isArray(b.v) && b.v.length === i.qs.length && b.v.every(x => Number.isInteger(x) && x >= 0 && x < 4))) return json({ ok: false, err: "arg" }, 400);
+        if (i.k === "leaf" && !(Number.isInteger(b.v) && b.v >= 0 && b.v <= i.n)) return json({ ok: false, err: "arg" }, 400);
+        if (TEXT[i.k] && String(b.v?.t ?? "").trim().length < (i.min || 2)) return json({ ok: false, err: "short" });
+        const ok = !AUTO[i.k] ? null : i.k === "quiz" ? b.v.reduce((n, x, j) => n + (x === i.key.a[j] ? 1 : 0), 0) : i.k === "choice" ? (b.v === i.key.a ? 1 : 0) : (Array.isArray(b.v) && [...new Set(b.v)].sort().join() === [...i.key.a].sort().join() ? 1 : 0), need = TEXT[i.k] ? 1 : 0;
+        await DB.batch([Q("INSERT INTO work(aid,lesson,item,k,v,ok,first,fok,n,at,t0,need) VALUES(?1,?2,?3,?4,?5,?6,?5,?6,1,?7,?7,?8) ON CONFLICT(aid,lesson,item) DO UPDATE SET v=?5,d=NULL,ok=?6,first=COALESCE(first,?5),fok=CASE WHEN first IS NULL THEN ?6 ELSE fok END,n=n+1,at=?7,t0=COALESCE(t0,?7),need=?8", a.id, L.id, i.id, i.k, v, ok, now, need), hist(a.id, L.id, i.id, i.k, v, ok), keep]);
+        const s = L.secs.find(x => x.id === i.sec), ids = s.items.filter(x => x.st === i.st).map(x => x.id), r = {};
+        for (const x of await all(`SELECT item,v,ok,fok FROM work WHERE aid=?1 AND lesson=?2 AND item IN (${ids.map((_, n) => "?" + (n + 3)).join()})`, a.id, L.id, ...ids)) r[x.item] = { ...x, v: parse(x.v) };
+        return json({ ok: true, right: ok, key: i.key || {}, coin: await award(a.id, [stCoin(L, s, i.st, r)]) });
       }
-      const txt = cut(b.txt, 600), wk = cut(b.wk, 20); if (!txt || !/^\d{4}-\d\d-\d\d$/.test(wk)) return json({ ok: false, err: "arg" }, 400);
-      await DB.batch([Q("INSERT INTO lab(aid,wk,q,txt,at) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(aid,wk) DO UPDATE SET q=?3,txt=?4,at=?5", a.id, wk, cut(b.q, 200), txt, now), Q("UPDATE acct SET seen=?2 WHERE id=?1", a.id, now)]);
-      return json({ ok: true });
+      const txt = cut(b.txt, 600), wk = cut(b.wk, 20); if (!txt || !/^\d{4}-\d\d-\d\d$/.test(wk) || Math.abs(Date.parse(wk) - now) > 8 * DAY) return json({ ok: false, err: "arg" }, 400);
+      await DB.batch([Q("INSERT INTO lab(aid,wk,q,txt,at) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(aid,wk) DO UPDATE SET q=?3,txt=?4,at=?5", a.id, wk, cut(b.q, 200), txt, now), hist(a.id, "lab", wk, "lab", JSON.stringify({ q: cut(b.q, 200), t: txt })), Q("UPDATE acct SET seen=?2 WHERE id=?1", a.id, now)]);
+      return json({ ok: true, coin: await award(a.id, [{ k: "lab:" + monday(now), n: COIN.lab, why: "這週的實驗" }]) });
     }
 
     /* ── 老師 ── tid 0＝管理者 */
@@ -184,7 +215,7 @@ export default {
       await DB.batch([Q("UPDATE visits SET ended=(SELECT COALESCE(seen,sess_at) FROM acct WHERE acct.vid=visits.id),why='idle' WHERE ended IS NULL AND id IN (SELECT vid FROM acct WHERE sess IS NOT NULL AND COALESCE(seen,sess_at)<?1)", now - IDLE), Q("UPDATE acct SET sess=NULL WHERE sess IS NOT NULL AND COALESCE(seen,sess_at)<?1", now - IDLE)]);
       const w = ME.admin ? "1=1 OR ?1<0" : "owner=?1", cls = await all(`SELECT id,name,owner FROM cls WHERE ${w} ORDER BY id`, ME.tid), ids = new Set(cls.map(c => c.id));
       const mine = a => ME.admin || ids.has(a.cls);
-      const stu = (await all("SELECT a.id,a.email,a.name,a.grade,a.cls,a.active,a.created,a.last_login,a.seen,(a.sess IS NOT NULL) AS online,(SELECT COALESCE(SUM(active),0) FROM visits WHERE aid=a.id AND start>?1) AS use7,(SELECT COALESCE(SUM(active),0) FROM visits WHERE aid=a.id) AS use FROM acct a ORDER BY a.cls,a.id", now - 7 * DAY)).filter(mine);
+      const stu = (await all("SELECT a.id,a.email,a.name,a.grade,a.cls,a.active,a.created,a.last_login,a.seen,(a.sess IS NOT NULL) AS online,(SELECT COALESCE(SUM(active),0) FROM visits WHERE aid=a.id AND start>?1) AS use7,(SELECT COALESCE(SUM(active),0) FROM visits WHERE aid=a.id) AS use,(SELECT COALESCE(SUM(n),0) FROM coin WHERE aid=a.id AND n>0) AS got,(SELECT COALESCE(SUM(n),0) FROM coin WHERE aid=a.id) AS coin FROM acct a ORDER BY a.cls,a.id", now - 7 * DAY)).filter(mine);
       const sid = new Set(stu.map(s => s.id));
       return json({ ok: true, admin: ME.admin, name: ME.name, cls, stu, lab: (await all("SELECT aid,wk,q,txt,at FROM lab ORDER BY at DESC LIMIT 300")).filter(l => sid.has(l.aid)),
         tchr: ME.admin ? await all("SELECT id,email,name,active,last_login FROM tchr ORDER BY id") : [], file: ME.admin ? await all("SELECT id,lesson,kind,name,size,at FROM file WHERE ok=1 ORDER BY lesson,id") : [], video: await doc("video", {}), labs: await doc("labs", null) });
@@ -209,6 +240,7 @@ export default {
       const a = await one("SELECT id,cls FROM acct WHERE id=?1", +b.aid || 0); if (!a) return json({ ok: false, err: "acct" }, 404); if (!(await ownCls(a.cls))) return deny();
       const lv = b.lv == null ? null : [0, 1, 2].includes(b.lv) ? b.lv : null, re = cut(b.re, 1000), say = lv != null || re ? 1 : 0;
       const q = await run("UPDATE work SET need=0,lv=?4,re=?5,re_at=?6,re_by=?7,seen=?8 WHERE aid=?1 AND lesson=?2 AND item=?3 AND v IS NOT NULL AND k IN ('ask','write','med')", a.id, cut(b.lesson, 40), cut(b.item, 40), lv, re || null, now, ME.name, say ? 0 : 1);
+      if (q.meta.changes && say) await hist(a.id, cut(b.lesson, 40), cut(b.item, 40), "re", JSON.stringify(re), null, lv, ME.name).run();
       return json(q.meta.changes ? { ok: true } : { ok: false, err: "item" });
     }
     if (p.startsWith("/t/stu/")) {
@@ -225,8 +257,16 @@ export default {
         if (!on) q.push(Q("UPDATE acct SET sess=NULL WHERE id=?1", a.id), end("off"));
         await DB.batch(q); return json({ ok: true });
       }
+      if (p === "/t/stu/log") return json({ ok: true, ...(await logOf(a.id)) });
+      if (p === "/t/stu/hist") return json({ ok: true, list: await versions(a.id, cut(b.lesson, 40), cut(b.item, 40)) });
+      /* 換掉金幣（例如換一次抽獎），換錯可以還回去 */
+      if (p === "/t/stu/spend") {
+        const n = Math.floor(+b.n || 0), w = await purse(a.id); if (n < 1 || n > w.left) return json({ ok: false, err: "coin" });
+        await run("INSERT INTO coin(aid,k,n,why,by,at) VALUES(?1,?2,?3,?4,?5,?6)", a.id, "use:" + now, -n, cut(b.why, 60) || "換抽獎", ME.name, now); return json({ ok: true, purse: await purse(a.id) });
+      }
+      if (p === "/t/stu/unspend") { await run("DELETE FROM coin WHERE aid=?1 AND k=?2 AND n<0", a.id, cut(b.k, 40)); return json({ ok: true, purse: await purse(a.id) }); }
       if (p === "/t/stu/visits") return json({ ok: true, list: await all("SELECT start,last,active,ended,why,ua FROM visits WHERE aid=?1 ORDER BY start DESC LIMIT 30", a.id) });
-      if (p === "/t/stu/del") { await DB.batch([Q("DELETE FROM visits WHERE aid=?1", a.id), Q("DELETE FROM lab WHERE aid=?1", a.id), Q("DELETE FROM work WHERE aid=?1", a.id), Q("DELETE FROM acct WHERE id=?1", a.id)]); return json({ ok: true }); }
+      if (p === "/t/stu/del") { await DB.batch([Q("DELETE FROM visits WHERE aid=?1", a.id), Q("DELETE FROM lab WHERE aid=?1", a.id), Q("DELETE FROM work WHERE aid=?1", a.id), Q("DELETE FROM hist WHERE aid=?1", a.id), Q("DELETE FROM coin WHERE aid=?1", a.id), Q("DELETE FROM acct WHERE id=?1", a.id)]); return json({ ok: true }); }
       return json({ ok: false, err: "path" }, 404);
     }
 
