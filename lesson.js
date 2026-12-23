@@ -25,7 +25,7 @@
 <section class="w" id="tz" style="padding-bottom:8px"></section><audio id="va"></audio>`;
   /* 影片 */
   const S = $("#scr"), poster = () => { S.className = "scr"; S.innerHTML = `<img src="${L.cover}" alt="影片封面：${esc(L.sub)}">` + (url(full) ? `<button class="pl" aria-label="播放影片">${PLAY}</button>` : '<p class="soon">影片上傳以後，會放在這裡。</p>'); const b = $("button", S); if (b) b.onclick = () => play(0); };
-  const play = i => { const f = L.films[i], y = url(f); if (!y) return; $$("audio").forEach(a => a.pause()); const vert = f.v || (phone && ytId(V[f.id + "_v"])); S.className = "scr" + (vert ? " v" : ""); S.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1" title="${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; $$("#films button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i)); S.scrollIntoView({ block: "center" }); $("iframe", S).focus(); };
+  const play = i => { const f = L.films[i], y = url(f); if (!y) return; $$("audio").forEach(a => a.pause()); const vert = f.v || (phone && ytId(V[f.id + "_v"])); S.className = "scr" + (vert ? " v" : ""); S.innerHTML = `<iframe src="${ytSrc(y)}" title="${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; $$("#films button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i)); S.scrollIntoView({ block: "center" }); $("iframe", S).focus(); film(id, f.id, $("iframe", S)); };
   poster(); $$("#films button").forEach(b => b.onclick = () => play(+b.dataset.i));
   /* 經文 */
   const va = $("#va"); let cur = 0;

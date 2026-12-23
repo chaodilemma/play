@@ -43,13 +43,13 @@ function mine(me, s) {
 (async () => {
   const [L, me] = await Promise.all([weekLab(), who() === "s" ? api("/me", auth()) : { ok: true, lab: [] }]);
   if (!me.ok && (me.err === "kick" || me.err === "idle")) return out(me.err === "idle" ? "idle" : "other");
-  mine(me, await site());
+  gotCoin(me); mine(me, await site());
   const old = (me.lab || []).find(x => x.wk === L.wk), D = $("#lab");
   D.innerHTML = `<div><h1>這週的實驗</h1><p class="kai">${L.l.map(esc).join("<br>")}</p><p class="sm" style="color:var(--pale);margin-top:6px">${esc(L.s)}，每週一換題</p><p class="do">${esc(L.a)}</p><div id="act"></div></div>${L.img ? `<img src="${esc(L.img)}" alt="">` : ""}`;
   const A = $("#act");
   if (who() === "t") return A.innerHTML = '<p style="color:var(--gold)">學生寫下的實驗紀錄，在老師後台看。</p>';
   const write = v => { A.innerHTML = `<form><label>${esc(L.q)}<textarea rows="3" maxlength="600" required></textarea></label><button class="b lamp">存進實驗紀錄</button><p class="msg bad" role="alert"></p></form>`; const f = $("form", A), t = $("textarea", f); t.value = v || ""; t.focus();
-    f.onsubmit = async e => { e.preventDefault(); const b = $("button", f); b.disabled = true; const r = await api("/lab", { ...auth(), wk: L.wk, q: L.q, txt: t.value }); b.disabled = false; if (r.ok) return done(t.value); if (r.err === "kick" || r.err === "idle") return $(".msg", f).textContent = "登入時間到了。先把這段字複製起來，再重新登入。"; $(".msg", f).textContent = errText(r); }; };
+    f.onsubmit = async e => { e.preventDefault(); const b = $("button", f); b.disabled = true; const r = await api("/lab", { ...auth(), wk: L.wk, q: L.q, txt: t.value }); b.disabled = false; if (r.ok) { gotCoin(r); return done(t.value); } if (r.err === "kick" || r.err === "idle") return $(".msg", f).textContent = "登入時間到了。先把這段字複製起來，再重新登入。"; $(".msg", f).textContent = errText(r); }; };
   const done = v => { A.innerHTML = '<p style="color:var(--gold);font-size:18px">存好了，老師會在後台看到這一段。</p><p style="white-space:pre-wrap;margin:6px 0 14px;max-width:32em"></p><button class="b line">改一改</button>'; $$("p", A)[1].textContent = v; $("button", A).onclick = () => write(v); };
   if (old) done(old.txt); else { A.innerHTML = '<button class="b lamp" style="min-height:50px;font-size:18px">我試過了，寫一段</button>'; $("button", A).onclick = () => write(""); }
 })();

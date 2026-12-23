@@ -24,6 +24,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hd .logo{font-family:var(--hun);font-size:22px;color:var(--night);text-decoration:none;margin-right:auto}
 .hd nav{display:flex;flex-wrap:wrap;gap:4px 24px}.hd nav a{padding:8px 0;color:var(--ink);text-decoration:none}.hd nav a:hover{text-decoration:underline}
 .ft{padding:56px 24px 36px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;font-size:15px;color:var(--mut)}.ft img{height:54px}
+.coin{width:1.25em;height:1.25em;vertical-align:-.25em;margin-right:6px;flex:none}
+#cpop{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none}#cpop div{display:flex;align-items:center;gap:8px;background:var(--night);color:#fff;border-radius:8px;padding:10px 20px 10px 14px;font-size:18px;box-shadow:0 0 0 3px var(--lamp);animation:cp .35s ease-out}#cpop b{color:var(--gold);font-size:22px}#cpop .coin{width:30px;height:30px;margin:0}@keyframes cp{from{transform:translateY(-14px);opacity:0}}
 /* 門口 */
 .door{display:flex;flex-wrap:wrap}
 .door .pic{flex:999 1 600px;min-height:min(56vw,540px);background:var(--night) url(img/hero.webp) 56% 50%/cover}
@@ -68,4 +70,4 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .song .now{font-family:var(--kai);font-size:30px;line-height:1.5;min-height:1.5em;margin:10px 0;color:var(--gold)}.song .bar{display:flex;align-items:center;gap:14px}.song input{flex:1;accent-color:var(--lamp);height:28px}
 .tch{border:2px dashed var(--plum);border-radius:10px;padding:24px 28px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;margin-top:24px}.tch>div:first-child{flex:1 1 340px}.tch h2{font-size:24px;color:var(--plum)}
 @media(max-width:640px){body{font-size:16.5px}.w{padding-left:16px;padding-right:16px}.sec{padding-top:44px}h2{font-size:25px}.door .in{padding:28px 20px 32px}.door .pic{min-height:62vw}.door h1{font-size:33px}.demo,.verse,.card{padding:22px 18px}.lab .kai,.verse .kai{font-size:29px}.hd .logo{font-size:20px}.tabs button{padding:0 14px}.ft{padding-left:16px;padding-right:16px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#cpop div{animation:none}}
