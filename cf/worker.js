@@ -1,4 +1,4 @@
-/* Play經典！生活實驗室：帳號、使用時間、線上講義、測驗、批改、金幣、學習歷程、講義檔案、影片網址、每週實驗（第三版，2026/12/23）
+/* Play經典！生活實驗室：帳號、使用時間、線上講義、測驗、批改、金幣、學習歷程、講義檔案、影片網址、每週實驗（第四版，2026/12/23）
    資料庫 play-lab（D1，變數名 DB）。管理者密碼是 Cloudflare 的秘密變數 ADMIN_PW，由子蘇自己設定，程式裡沒有。
    學生用 EMAIL＋姓名＋6 位數密碼登入，一次一台裝置；其他老師用 EMAIL＋密碼；管理者只用密碼。
    密碼只存雜湊值（PBKDF2-SHA256）。所有請求都是 POST，內容是 JSON 文字。
@@ -173,7 +173,7 @@ export default {
     const teacher = async () => {
       if (!b.ttok) return false; TH = await sha(String(b.ttok));
       const r = await one("SELECT s.at,s.tid,t.name,t.active FROM tsess s LEFT JOIN tchr t ON t.id=s.tid WHERE s.tok=?1", TH);
-      if (!r || r.at <= now - 60 * DAY || (r.tid && !r.active)) return false;
+      if (!r || (r.tid && (r.at <= now - 60 * DAY || !r.active))) return false;      // 管理員（tid 0）不會自動登出，只有按登出才會；其他老師 60 天
       ME = { tid: r.tid, admin: !r.tid, name: r.tid ? r.name : "管理者" }; return true;
     };
     /* 檔案：學生講義要登入，教師版和 Word 只給老師。內容是 base64 文字，一段一段拿 */
@@ -202,7 +202,7 @@ export default {
       if (M.tlock > now) return json({ ok: false, err: "lock", wait: Math.ceil((M.tlock - now) / MIN) });
       const set = (k, v) => Q("INSERT INTO meta(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2", k, String(v));
       if (!same(await sha(String(b.pw || "")), await sha(env.ADMIN_PW))) { const f = (M.tfails || 0) + 1, lock = f >= 5; await DB.batch([set("tfails", lock ? 0 : f), set("tlock", lock ? now + 15 * MIN : 0)]); await sleep(400); return json({ ok: false, err: lock ? "lock" : "bad", wait: 15 }); }
-      await DB.batch([Q("INSERT INTO tsess(tok,at,seen,ua,tid) VALUES(?1,?2,?2,?3,0)", th, now, ua), set("tfails", 0), Q("DELETE FROM tsess WHERE at<?1", now - 60 * DAY)]);
+      await DB.batch([Q("INSERT INTO tsess(tok,at,seen,ua,tid) VALUES(?1,?2,?2,?3,0)", th, now, ua), set("tfails", 0), Q("DELETE FROM tsess WHERE tid<>0 AND at<?1", now - 60 * DAY)]);
       return json({ ok: true, ttok: tok, admin: true, name: "管理者" });
     }
     if (!p.startsWith("/t/")) return json({ ok: false, err: "path" }, 404);
