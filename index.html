@@ -9,6 +9,7 @@
 <meta property="og:description" content="讓經典活起來，讓生活動起來。免登入，先讀詩篇第一篇。">
 <meta property="og:image" content="https://chaodilemma.github.io/play/img/og.jpg">
 <link rel="icon" href="img/icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -26,6 +27,7 @@
 <button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
 <p class="msg bad" role="alert" id="m" hidden></p>
 </form>
+<div id="a2"></div>
 <p class="sm" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
 </div>
 </section>
@@ -60,7 +62,7 @@
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
 if (who() && !why) location.replace("home.html");
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
-footer("文字與節目：子蘇&子謐");
+footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
 site().then(s => { $("#sp").src = s.spotify; $("#line").href = s.line; });
 $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");

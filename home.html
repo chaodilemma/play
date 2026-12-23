@@ -6,6 +6,7 @@
 <title>首頁｜Play經典！生活實驗室</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -14,6 +15,7 @@
 <main>
 <section class="night"><div class="w lab" id="lab"></div></section>
 <div class="w" id="mine"></div>
+<div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
 <div class="card pick"><form data-set="psalm"><label class="fld">聖經：詩篇<select></select></label><button class="b">打開</button></form><form data-set="classic"><label class="fld">古文<select></select></label><button class="b">打開</button></form></div>
 <h2 style="margin-top:44px">剛上架</h2><div class="new" id="new"></div></section>
@@ -23,7 +25,7 @@
 <script src="app.js"></script>
 <script>
 if (!who()) location.replace("index.html");
-header([["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat();
+header([["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
 (async () => {
   const s = await site(); $("#sp").src = s.spotify;
   /* 下拉選單只列做好的；詩篇照卷分組 */

@@ -75,3 +75,25 @@ function watchYT(f, done, end) {
 }
 const ytSrc = y => `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 const film = (lesson, k, f, end) => watchYT(f, who() === "s" ? async () => gotCoin(await api("/c/film", { ...auth(), lesson, film: k })) : null, end);
+/* 放到主畫面（手機、電腦）：瀏覽器給得出安裝視窗就直接用，給不出來就教他怎麼按。已經從主畫面打開的不顯示 */
+let BIP = null; const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); BIP = e; });
+addEventListener("appinstalled", () => { BIP = null; $("#a2")?.replaceChildren(); $("#a2f")?.remove(); });
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), MOB = IOS || /Android/.test(UA), SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin:0 2px" aria-label="分享的圖示"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+async function install() {
+  if (BIP) { const b = BIP; BIP = null; b.prompt(); await b.userChoice.catch(() => 0); return; }
+  const inApp = /Line\/|FBAN|FBAV|Instagram/i.test(UA), step = inApp ? [`這裡是 ${/Line\//i.test(UA) ? "LINE" : "社群 App"} 裡面的瀏覽器，放不了主畫面。`, `點畫面角落的選單，選「使用預設的瀏覽器開啟」，再按一次這個按鈕。`]
+    : IOS ? [`點瀏覽器的「分享」${SHARE}，藏在選單裡的話，先點「⋯」。`, "往下找「加入主畫面」。", "按「加入」，主畫面就會出現小沐的圖示。", "第一次從圖示打開，要再登入一次。"]
+    : MOB ? ["點瀏覽器右上角的選單「⋮」。", "選「加到主畫面」或「安裝應用程式」。", "按「安裝」，主畫面就會出現小沐的圖示。"]
+    : ["用 Chrome 或 Edge 打開這個網站。", "點網址列右邊的安裝圖示；找不到的話，打開右上角的選單，找「安裝」。", "按「安裝」，桌面就會出現小沐的圖示。"];
+  let d = $("#a2d"); if (!d) { d = document.createElement("dialog"); d.id = "a2d"; document.body.append(d); }
+  d.innerHTML = `<img src="img/app-192.png" alt="" width="84" height="84"><h2>${MOB ? "放到手機主畫面" : "放到電腦桌面"}</h2><ol>${step.map(x => `<li>${x}</li>`).join("")}</ol><form method="dialog"><button class="b">知道了</button></form>`; d.showModal();
+}
+function a2hs(box, where) {
+  if (standalone()) return; const t = MOB ? "放到手機主畫面" : "放到電腦桌面";
+  const link = () => { if ($("#a2f") || where === "door") return; const a = document.createElement("button"); a.id = "a2f"; a.className = "lnk"; a.textContent = t; a.onclick = install; $("#ft").append(a); };
+  if (where === "door") { box.innerHTML = `<button type="button" class="a2b"><img src="img/app-192.png" alt="" width="40" height="40"><span>${t}，以後點圖示就能讀</span></button>`; $("button", box).onclick = install; return; }
+  if (LS.get("a2")) return link();
+  box.innerHTML = `<div class="a2"><img src="img/app-192.png" alt="" width="60" height="60"><p>把 Play經典${t}，以後點小沐的圖示就能打開。</p><button class="b">放上去</button><button class="lnk" data-no>先不要</button></div>`;
+  $(".b", box).onclick = install; $("[data-no]", box).onclick = () => { LS.set("a2", 1); box.replaceChildren(); link(); };
+}
