@@ -14,6 +14,7 @@
 <header id="hd"></header>
 <main>
 <section class="night"><div class="w lab" id="lab"></div></section>
+<div class="w" id="ang"></div>
 <div class="w" id="mine"></div>
 <div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
@@ -36,10 +37,15 @@ header([["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]
   });
   $("#new").innerHTML = s.lessons.slice().sort((a, b) => b.at < a.at ? -1 : 1).slice(0, 6).map((l, i, A) => `<a class="nw" href="lesson.html?id=${l.id}"><img src="${esc(l.img)}" alt=""><span><b>${esc(l.t)}：${esc(l.sub)}</b><span class="sm mut">${l.at.slice(5).replace("-", " 月 ").replace(/^0/, "").replace(" 0", " ")} 日上架，${esc(l.grade)}</span></span></a>`).join("");
 })();
+/* 小天使與小主人：老師把他加進某一輪才出現 */
+(async () => {
+  if (who() !== "s") return; const r = await api("/a/get", auth()), R = r.ok && (r.rounds.find(x => x.ph === "guess" && !x.end) || r.rounds.find(x => x.ph !== "guess") || r.rounds[0]); if (!R) return; const n = R.box.filter(m => !m.open).length, md = d => `${+d.slice(5, 7)} 月 ${+d.slice(8)} 日`;
+  $("#ang").innerHTML = `<a class="ang" href="angel.html"><img src="img/mu1.png" alt=""><span><b>小天使與小主人</b><span>${n ? `窗台上有 ${n} 封信還沒拆。` : R.ph === "wait" ? `${md(R.start)}開始，先看看你要照顧誰。` : R.ph === "guess" ? R.end ? "看看大家寫的，還有謝卡。" : "今天揭曉，猜猜你的小天使是誰。" : R.care.some(k => k.sent.some(m => m.d === r.today && m.ok >= 0)) || !R.care.length ? "今天的信送出去了，看看有沒有回信。" : "今天還沒寫信給小主人。"}</span></span><em>打開</em></a>`;
+})();
 /* 接著上次學、老師的回信 */
 function mine(me, s) {
   const L = s.lessons.filter(l => l.learn); if (who() !== "s" || !L.length) return; const re = me.re || [], l = L.find(x => x.id === me.last?.lesson) || L[0];
-  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${esc(l.t)}：${esc(l.sub)}</p></div><a class="b" href="${me.last && !/^[at]/.test(me.last.item) ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a></div>${re.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
+  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${esc(l.t)}：${esc(l.sub)}</p></div><a class="b" href="${me.last && !/^(a|t|gt)\d|^tz/.test(me.last.item) ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a></div>${re.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
 }
 (async () => {
   const [L, me] = await Promise.all([weekLab(), who() === "s" ? api("/me", auth()) : { ok: true, lab: [] }]);

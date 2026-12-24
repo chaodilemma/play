@@ -21,7 +21,7 @@
 <h1>Play經典！<br>生活實驗室</h1>
 <p class="say">讓經典活起來，讓生活動起來。</p>
 <form id="f">
-<label class="fld">EMAIL<input type="email" name="email" autocomplete="username" placeholder="老師幫你登記的那一個" required></label>
+<label class="fld">EMAIL 或代號<input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="老師幫你登記的那一個" required></label>
 <label class="fld">姓名<input name="name" autocomplete="name" required></label>
 <label class="fld">密碼<input type="password" name="pw" autocomplete="current-password" inputmode="numeric" required></label>
 <button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
@@ -67,7 +67,7 @@ site().then(s => { $("#sp").src = s.spotify; $("#sp2").src = s.dawn; $("#line").
 $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
-  if (!r.ok) return say(r.err === "bad" ? "EMAIL、姓名或密碼有一個對不上。" + (r.left > 0 && r.left < 4 ? `再錯 ${r.left} 次，要等十五分鐘。` : "") : errText(r));
+  if (!r.ok) return say(r.err === "bad" ? "EMAIL（或代號）、姓名、密碼，有一個對不上。" + (r.left > 0 && r.left < 4 ? `再錯 ${r.left} 次，要等十五分鐘。` : "") : errText(r));
   clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); LS.set("acct", await acctKey(f.email.value)); location.href = "home.html";
 };
 </script>

@@ -43,6 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ask{background:var(--glow);border-radius:10px;padding:24px;display:flex;gap:16px;align-items:center}.ask img{width:76px;flex:none}
 .sp{display:block;width:100%;height:352px;border:0;border-radius:12px;background:var(--night)}
 .sp.sp2{height:152px;margin-top:12px}.dawn{margin-top:28px}.dawn h3{font-size:22px}
+.ang{display:flex;align-items:center;gap:8px 22px;margin-top:32px;padding:16px 26px;border-radius:10px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(16,41,61,.92) 30%,rgba(16,41,61,.25)),url(img/night.webp) 50% 18%/cover}.ang:hover{color:#fff;box-shadow:0 0 0 3px var(--lamp)}.ang img{width:62px}.ang>span{flex:1}.ang b{display:block;font:400 24px/1.4 var(--hun);color:var(--gold)}.ang em{font-style:normal;font-weight:700;background:var(--lamp);color:var(--night);border-radius:6px;padding:10px 22px;white-space:nowrap}
 /* 首頁 */
 .lab{padding-top:40px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:32px 44px;align-items:center}
 .lab>div{flex:1 1 400px}.lab h1{font-size:26px;color:var(--gold);margin-bottom:12px}.lab .kai{font-size:34px;line-height:1.55}.lab .do{font-size:19px;max-width:26em;margin:18px 0 20px}
