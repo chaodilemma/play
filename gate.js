@@ -35,11 +35,11 @@ function gate(again) {
   /* 第一關 */
   const one = () => {
     let k = 0, hit = false; const W = Q.w, M = [...W.map((w, i) => [w[1], i]), [Q.x, -1]].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), done = new Set();
-    frame(0, "這幾個字在經文裡是什麼意思？先點字，再點意思。", `<p class="vv kai"></p><div class="pair"><div class="dw">${W.map((w, i) => `<button data-w="${i}">${esc(w[0])}</button>`).join("")}</div><div class="dm">${M.map(([t, i]) => `<button data-m="${i}">${esc(t)}</button>`).join("")}</div></div>`);
+    frame(0, `這幾個字在${ONE() ? "原句" : "經文"}裡是什麼意思？先點字，再點意思。`, `<p class="vv kai"></p><div class="pair"><div class="dw">${W.map((w, i) => `<button data-w="${i}">${esc(w[0])}</button>`).join("")}</div><div class="dm">${M.map(([t, i]) => `<button data-m="${i}">${esc(t)}</button>`).join("")}</div></div>`);
     const sel = i => { k = i; $$("[data-w]", box).forEach((b, j) => b.setAttribute("aria-pressed", j === i)); const h = W[i]?.[2]; $(".vv", box).innerHTML = v().r.map(l => `<span>${h ? esc(l).split(h).join(`<mark>${h}</mark>`) : esc(l)}</span>`).join(""); }; sel(0);
     $$("[data-w]", box).forEach((b, i) => b.onclick = () => { Snd.on(); Snd.pop(); sel(i); });
     $$("[data-m]", box).forEach(b => b.onclick = () => {
-      Snd.on(); const m = +b.dataset.m, w = W[k]; if (m !== k) { E[0]++; const z = m < 0 && k === Q.xi; if (z) hit = true; wrong("w" + k, z ? Q.xy : `把「${esc(b.textContent)}」放回經文唸唸看，說不通。`, `子蘇的白話：${esc(v().b)}`, ".vv"); return; }
+      Snd.on(); const m = +b.dataset.m, w = W[k]; if (m !== k) { E[0]++; const z = m < 0 && k === Q.xi; if (z) hit = true; wrong("w" + k, z ? Q.xy : `把「${esc(b.textContent)}」放回${ONE() ? "原句" : "經文"}唸唸看，說不通。`, `子蘇的白話：${esc(v().b)}`, ".vv"); return; }
       const j = $(`[data-w="${k}"]`, box); j.innerHTML = `${esc(w[0])}<i>${esc(w[1])}</i>`; j.disabled = true; j.classList.add("ok"); b.classList.add("gone"); b.disabled = true; done.add(k); Snd.tone(523 + done.size * 90, .35, .12, "triangle"); say("");
       const nx = W.findIndex((_, i) => !done.has(i)); if (nx >= 0) { sel(nx); $(`[data-w="${nx}"]`, box).focus({ preventScroll: true }); return; }
       sel(-1); open(1); say(`四個字都認出來了，第一道門開了。${hit ? "" : `<br>多出來的是「${esc(Q.x)}」。${Q.xy}`}`, "yes"); $$("[data-m]", box).forEach(x => x.disabled = true); B({ t: "進第二關", c: "lamp", f: () => pickOne(1) }); $(".bt .b", box).focus({ preventScroll: true });
@@ -54,7 +54,7 @@ function gate(again) {
       $$("[data-o]", box).forEach(x => x.disabled = true); b.classList.add("ok"); open(n + 1); say(q.w[i], "yes"); if (n === 1) B({ t: "進第三關", c: "lamp", f: () => pickOne(2) }); else end(); $(".bt .b", box)?.focus({ preventScroll: true });
     });
   };
-  const after = () => B(Tree.star(SN) ? null : { t: "走星光大道", c: "lamp", f: () => star(SN, first()) }, Tree.star(SN) ? { t: "再走一次星光大道", f: () => star(SN, first()) } : null, { t: "再闖一次", f: () => gate(true) }, Tree.star(SN) && SN < D.verses.length ? { t: `玩${NAME(SN + 1)}`, c: "lamp", href: url(SN + 1) } : null);
+  const after = () => B(...(ONE() && Tree.star(SN) ? deep() : []), Tree.star(SN) ? null : { t: "走星光大道", c: "lamp", f: () => star(SN, first()) }, Tree.star(SN) ? { t: "再走一次星光大道", f: () => star(SN, first()) } : null, { t: "再闖一次", f: () => gate(true) }, Tree.star(SN) && SN < D.verses.length ? { t: `玩${NAME(SN + 1)}`, c: "lamp", href: url(SN + 1) } : null);
   const end = async () => {
     const w = E[0] + E[1] + E[2]; if (!Tree.G[SN]) { const r = await Tree.put("gt" + SN, Tree.G[SN] = { at: Date.now(), t: (w ? `闖過三關，中間選錯 ${w} 次` : "闖過三關，一次都沒選錯") + (pay && Tree.left(SN) < Tree.base ? `，扣 ${Tree.base - Tree.left(SN)} 枚` : ""), e: E }); if (!r.ok) { delete Tree.G[SN]; if (u.alive()) { say(`${Q.c[1].w[Q.c[1].a]}<br>${errText(r)}`, "yes"); B({ t: "再存一次", c: "lamp", f: end }); } return; } }
     nav(); if (!u.alive()) return; say(`${Q.c[1].w[Q.c[1].a]}<br><b>三道門都開了！</b>${w ? "" : "你一次都沒選錯。"}${pay ? `過關獎金 ${Tree.left(SN)} 枚，放進你的錢袋了。` : ""}${!who() ? "登入以後再闖，就有金幣。" : ""}`, "yes"); after(); $(".bt .b", box)?.focus({ preventScroll: true });

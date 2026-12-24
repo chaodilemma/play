@@ -84,7 +84,7 @@ const VIEW = {
   },
   ask(b, i) { VIEW.text(b, i, { head: i.M ? mats(i.M) : "", label: "我的想法", rows: 3, go: "交給老師", by: i.nk ? "老師讀完會回你。" : "交出去以後，才看得到參考答案。", ref: k => !k?.a ? "" : `<div class="ref"><h3>參考答案</h3><p>${k.a}</p></div>` }); },
   write(b, i) { VIEW.text(b, i, { head: "", label: i.label || "連成一段話", rows: i.rows || 6, note: i.note ? i.note.join("<br>") : `過關：${i.L[0]}<br>更上一層：${i.L[1]}`, go: "交給老師", by: "交出去以後，才看得到老師的示範。", ref: k => `<div class="ref"><h3>${k.h || "子蘇老師的示範"}</h3>${k.wa ? `<p class="mut">${k.wa.join("，")}</p>` : ""}${k.h ? k.a.map(x => `<p>${x}</p>`).join("") : `<p>${k.a.join("<br>")}</p>`}</div>` }); },
-  med(b, i) { VIEW.text(b, i, { head: "", label: "今天，我想這樣做", rows: 4, go: "寄給老師", by: "寄出以後老師會讀，也會回信，同學看不到。", foot: i.pr ? `<p class="pray">${i.pr}</p>` : "" }); }
+  med(b, i) { VIEW.text(b, i, { head: "", label: i.label || "今天，我想這樣做", rows: i.rows || 4, note: i.note, go: "寄給老師", by: "寄出以後老師會讀，也會回信，同學看不到。", foot: i.pr ? `<p class="pray">${i.pr}</p>` : "" }); }
 };
 const cmax = (s, n) => (s.coin?.[n] || 0) + s.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0);
 function side() {
@@ -100,7 +100,7 @@ function go(s, focus = true) {
     I.forEach(i => { const x = el(`<section class="it" id="i-${i.id}"><h2>${i.t}</h2>${i.k === "med" ? `<p class="med">${i.do}</p>` : i.do ? `<p class="do">${i.do}</p>` : ""}<div></div></section>`); M.append(x); VIEW[i.k]($(":scope>div", x), i); x.addEventListener("click", e => e.target.closest("[data-old]") && showOld(i)); const w = W[i.id]; if (w && w.seen === 0) { w.seen = 1; api("/c/seen", { ...auth(), lesson: id, item: i.id }); } }); }
   /* 第一站的最上面：原文；「開始以前」放歌 */
   if (s === 0 && AU) { const v = D.verses?.[+sec.id - 1], x = document.createElement("div"); if (sec.id === "0" && D.song) { M.prepend(x); song(x, D.song, AU); } else if (v) { const q = el('<section class="it"><h2>先讀原文</h2><p class="do">跟著朗讀唸一遍，再往下做。</p><div></div></section>'); M.prepend(q); verse($("div", q), v, AU); } }
-  const n = L.secs.indexOf(sec), to = L.secs[n + 1], pick = "lesson.html?id=" + id, nx = el(`<div class="nx">${s === sn - 1 ? `<a class="b line" href="${pick}">回去選一節</a>` : ""}${s < sn - 1 ? `<button class="b lamp">下一站：${sec.sts[s + 1][0]}</button>` : to && sec.id !== "0" ? `<button class="b lamp">接著做，${name(to)}</button>` : ""}</div>`); M.append(nx);
+  const n = L.secs.indexOf(sec), to = L.secs[n + 1], pick = "lesson.html?id=" + id, nx = el(`<div class="nx">${s === sn - 1 ? `<a class="b line" href="${pick}">${D.one ? "回到這一篇" : "回去選一節"}</a>` : ""}${s < sn - 1 ? `<button class="b lamp">下一站：${sec.sts[s + 1][0]}</button>` : to && sec.id !== "0" ? `<button class="b lamp">接著做，${name(to)}</button>` : ""}</div>`); M.append(nx);
   if (s === sn - 1 && sec.id === "0") { const a = $("a", nx); a.className = "b lamp"; a.textContent = "選一節開始做"; }
   const nb = $("button", nx); if (nb) nb.onclick = () => s < sn - 1 ? go(s + 1) : open(to, 0);
   /* 點分頁：畫面停在原處，只換內容；按「下一站」或影片播完：回到這一節的開頭 */
@@ -126,9 +126,9 @@ function open(s, k, item) {
 }
 (async () => {
   if (!who()) return location.replace("index.html"); beat(); $("#bk").href = "lesson.html?id=" + id;
-  const [r, p, d] = await Promise.all([api(T ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }), pub(), getJSON(`data/${id}.json`).catch(() => ({}))]); D = d; if (gone(r)) return;
+  const [r, p, d] = await Promise.all([api(T ? "/t/c/get" : "/c/get", { ...auth(), lesson: id }), pub(), getJSON(`data/${id}.json`).catch(() => ({}))]); D = d; if (D.one) $("#bk").textContent = "回到這一篇"; if (gone(r)) return;
   if (!r.ok) { A.innerHTML = `<main class="mn"><h2>這一篇的線上講義還沒放上來</h2><p style="margin:8px 0 18px">先去讀原文、聽歌。</p><a class="b" href="lesson.html?id=${esc(id)}">回到這一篇</a></main>`; return; }
-  L = r.L; L.secs = L.secs.filter(s => !s.play); V = (p.video || {})[id] || {}; if (T) full = Object.fromEntries(L.secs.flatMap(s => s.items).map(i => [i.id, i])); else { W = r.w; GOT = r.got || {}; CN = !!r.purse; }
+  L = r.L; L.secs = L.secs.filter(s => !s.play); V = vids(p, id, D); if (T) full = Object.fromEntries(L.secs.flatMap(s => s.items).map(i => [i.id, i])); else { W = r.w; GOT = r.got || {}; CN = !!r.purse; }
   const it = P.get("i"), I = L.secs.flatMap(s => s.items.map(i => [s, i])), hit = I.find(([, i]) => i.id === it), s0 = L.secs.find(s => s.id === P.get("s")), next = I.find(([s, i]) => (!s0 || s === s0) && !fin(i) && !(i.k === "leaf" && done(i)));
   if (hit) open(hit[0], hit[1].st, it); else if (s0) open(s0, next ? next[1].st : 0); else if (next) open(next[0], next[1].st); else open(L.secs[0], 0);
   if (!T) { sv.textContent = "寫的字會自動存"; gotCoin(r); }

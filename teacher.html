@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=9c28a407">
+<link rel="stylesheet" href="app.css?v=b8a6ef39">
 <style>
 body{background:#EFEDF3}a{color:var(--plum)}a:hover{color:#46274D}
 .th{background:var(--plum);color:#fff}.th .w{padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}.th h1{font-size:22px;margin-right:auto}.th a,.th button.t{color:#fff;padding:8px 0;background:none;border:0;border-bottom:3px solid transparent;text-decoration:none}.th button.t[aria-current=true]{border-color:var(--lamp)}.th a:hover{color:#fff;text-decoration:underline}
@@ -33,7 +33,7 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 </head>
 <body>
 <div id="app"></div><dialog id="d"></dialog>
-<script src="app.js?v=6ef5df90"></script>
+<script src="app.js?v=96e6b51e"></script>
 <script src="angel-admin.js?v=644ca822"></script>
 <script src="read-admin.js?v=56aaaee0"></script>
 <script>
@@ -95,7 +95,7 @@ const VIEW = {
   /* 班上的樹：學生想給同學看的句子，按過才打開 */
   async wall(v) {
     v.innerHTML = '<p class="mut">讀取中…</p>'; const r = await call("/t/w/list"); if (tab !== "wall") return; if (!r.ok) return r.err === "kick" ? 0 : v.innerHTML = `<h2>班上的樹</h2><div class="card" style="margin-top:16px"><p>${r.err === "path" ? "Cloudflare 的小程式還是第四版，換上第五版以後，這一頁就能用。" : esc(errText(r))}</p></div>`;
-    const Q = {}; for (const l of S.lessons.filter(l => l.learn)) { const d = await getJSON(`data/${l.id}.json`).catch(() => null); if (d) Q[l.id] = d; } const q = x => { const [n, j] = x.item.slice(1).split("-").map(Number), d = Q[x.lesson]; return `${d?.title || ""}第${"一二三四五六七八九十"[n - 1]}節：${j > 5 ? "自己出一題" : d?.ask?.[n - 1]?.[j - 1] || ""}`; }, W = r.list.filter(x => x.ok === 0), O = r.list.filter(x => x.ok === 1), N = r.list.filter(x => x.ok < 0), li = (x, b) => `<div class="note hl"><div><strong style="font-size:19px">${esc(x.t)}</strong><br><span class="sm mut">${esc(x.n)}（${esc(cname(x.cls))}，${esc(x.name)}的帳號）　${esc(q(x))}　${dt(x.at)}</span></div><div class="btns">${b}</div></div>`, bt = (i, ok, t, c = "line") => `<button class="b ${c} s" data-i="${i}" data-k="${ok}">${t}</button>`;
+    const Q = {}; for (const l of S.lessons.filter(l => l.learn)) { const d = await getJSON(`data/${l.id}.json`).catch(() => null); if (d) Q[l.id] = d; } const q = x => { const [n, j] = x.item.slice(1).split("-").map(Number), d = Q[x.lesson]; return `${d?.title || ""}${d?.one ? "　" : `第${"一二三四五六七八九十"[n - 1]}節：`}${j > 5 ? "自己出一題" : d?.ask?.[n - 1]?.[j - 1] || ""}`; }, W = r.list.filter(x => x.ok === 0), O = r.list.filter(x => x.ok === 1), N = r.list.filter(x => x.ok < 0), li = (x, b) => `<div class="note hl"><div><strong style="font-size:19px">${esc(x.t)}</strong><br><span class="sm mut">${esc(x.n)}（${esc(cname(x.cls))}，${esc(x.name)}的帳號）　${esc(q(x))}　${dt(x.at)}</span></div><div class="btns">${b}</div></div>`, bt = (i, ok, t, c = "line") => `<button class="b ${c} s" data-i="${i}" data-k="${ok}">${t}</button>`;
     v.innerHTML = `<div class="hl"><h2>班上的樹</h2><div class="btns">${T.cls.filter(c => T.stu.some(s => s.cls === c.id)).map(c => S.lessons.filter(l => l.learn).map(l => `<a class="b line s" href="play.html?id=${l.id}&s=c&cls=${c.id}">看${esc(c.name)}的樹</a>`).join("")).join("")}</div></div><p class="mut">學生想給同學看的句子會先到這裡。你按「打開」，花苞才會變成葉子，同學才看得到名字和句子。留意有沒有寫到別人的名字，或家裡的事。</p>
 <div class="card" style="margin-top:16px"><div class="hl"><h3 style="font-size:22px">等你看的，${W.length} 句</h3>${W.length > 1 ? '<button class="b s" id="all">都看過了，全部打開</button>' : ""}</div>${W.map(x => li(x, bt(x.id, 1, "打開", "") + bt(x.id, -1, "不放在班上"))).join("") || '<p class="mut">都看完了。</p>'}</div>
 ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.length} 句</summary>${O.map(x => li(x, bt(x.id, -1, "收回來"))).join("")}</details>` : ""}${N.length ? `<details style="margin-top:16px"><summary>不放在班上的，${N.length} 句（學生自己的樹上還在）</summary>${N.map(x => li(x, bt(x.id, 1, "打開"))).join("")}</details>` : ""}`;

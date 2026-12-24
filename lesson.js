@@ -3,8 +3,9 @@
   const M = $("#main"), Q = new URLSearchParams(location.search), id = Q.get("id") || "ps001", s = await site(), info = s.lessons.find(l => l.id === id), N = "一二三四五六七八九十", GO = ["喊「弗」，停住她的腳", "推太陽，唸到天黑", "種一棵樹，找到水", "把糠吹走", "找出沒有根的假樹", "走一條沒有人看見的路"];
   header(who() ? [["home.html#find", "選別篇"]] : [["index.html", "回大門"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
   let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回去選別篇。</p><a class="b" href="' + (who() ? "home.html#find" : "index.html") + '">回去</a></div>'; return; }
-  const V = ((await pub()).video || {})[id] || {}, inn = info.learn && who(), url = n => inn ? `learn.html?id=${id}&s=${n}` : `lesson.html?id=${id}&v=${n}`, r = Q.get("v");
-  document.title = `${L.title}：${L.sub}｜Play經典！生活實驗室`;
+  const V = vids(await pub(), id, L), inn = info.learn && who(), url = n => inn ? `learn.html?id=${id}&s=${n}` : `lesson.html?id=${id}&v=${n}`, r = Q.get("v");
+  document.title = `${L.title}　${L.sub}｜Play經典！生活實驗室`;
+  if (L.one) return onePage(M, L, id, inn);
   const F = Object.fromEntries(L.films.map(f => [f.id, f])), im = (src, y) => `<span class="im"><img src="${src}" alt="">${y ? `<span class="pl">${PLAY}</span>` : ""}</span>`;
 
   /* 試讀頁 */
@@ -50,3 +51,13 @@ ${info.learn && !who() ? '<section class="w sec"><div class="ask" style="flex-wr
     [["tch", "教師版講義"], ["stuw", "學生版 Word"], ["tchw", "教師版 Word"]].forEach(([k, t]) => H[k] && z.append(btn(H[k], t, "plum"))); const a = document.createElement("a"); a.className = "b plum line"; a.href = "teacher.html"; a.textContent = "打開老師後台"; z.append(a);
   }
 })();
+
+/* 一篇一段的文章：上面是封面和「開始」，下面是這一篇的六步，做到哪裡看得出來 */
+async function onePage(M, L, id, inn) {
+  footer(L.foot || ""); Tree.N = L.verses.length; await Tree.load(id); const u = g => `play.html?id=${id}&s=1${g > 1 ? "&g=" + g : ""}`, T = Tree, x = T.todo(), g = who() === "t" || !x ? 1 : x.g === 3 && !T.X.st1 ? 2 : Math.min(x.g, 4), began = T.played(1) || T.X.st1;
+  const S = [["猜一猜", "三個小謎題，猜出一句古文", u(1), T.played(1)], ["看故事", "看廣播劇，或讀子蘇的文章", u(2), !!T.X.st1], ["問一問", "寫一句，再做一次生活實驗", u(3), T.asked(1)], ["闖三關", "認字、讀懂、活用，走星光大道", u(4), !!T.G[1]]], E = [["閱讀思考十題", "由淺到深，選完馬上知道為什麼", "q"], ["再想深一點", "寫一段自己的經驗，老師會回信", "d"]];
+  M.innerHTML = `<section class="night"><div class="w on1"><img src="${L.cover}" alt="子蘇走在黃昏的河堤步道上"><div><h1>${esc(L.title)}</h1><p class="kai">${L.verses[0].r.map(r => `<span class="nb">${esc(r)}</span>`).join("")}</p><p class="sub">${esc(L.by)}</p><div class="btns"><a class="b lamp" href="${u(g)}">${!began ? "開始猜一猜" : x ? "接著做" : "再走一次"}</a><a class="b line" href="${u(2)}">直接讀文章</a></div></div></div></section>
+<section class="w sec"><h2>這一篇怎麼走</h2><ol class="st6">${S.map(([t, d, h, k]) => `<li class="${k ? "ok" : ""}"><a href="${h}"><b>${t}</b><span>${d}</span><em>${k ? "做過了" : ""}</em></a></li>`).join("")}</ol></section>
+<section class="w sec"><h2>還想再挑戰</h2><div class="xt">${E.map(([t, d, k]) => `<a href="${inn ? `learn.html?id=${id}&s=${k}` : "index.html"}"><b>${t}</b><span class="mut">${d}${inn ? "" : "，登入以後才有"}</span><span class="pg" data-p="${k}"></span></a>`).join("")}<a href="play.html?id=${id}&s=t"><b>我的樹</b><span class="mut">看看掛上去的葉子和星</span></a></div></section>`;
+  if (who() !== "s") return; const c = await api("/c/get", { ...auth(), lesson: id }); if (!c.ok) return; c.L.secs.filter(s => !s.play).forEach(s => { const w = c.w[s.items[0].id], e = $(`[data-p="${s.id}"]`); if (e) e.innerHTML = `<em>${w?.v == null ? w?.d ? "寫到一半" : "" : s.id === "q" ? `答對 ${w.ok} 題` : w.re_at ? "老師回信了" : "交給老師了"}</em>`; });
+}

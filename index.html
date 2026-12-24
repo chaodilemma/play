@@ -11,7 +11,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=9c28a407">
+<link rel="stylesheet" href="app.css?v=b8a6ef39">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
@@ -19,7 +19,7 @@
 <div class="pic" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></div>
 <div class="in">
 <h1>Play經典！<br>生活實驗室</h1>
-<p class="say">讓經典活起來，讓生活動起來。</p>
+<p class="say">讓經典活起來，讓生活動起來。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
 <form id="f">
 <label class="fld">EMAIL 或代號<input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="老師幫你登記的那一個" required></label>
 <label class="fld">姓名<input name="name" autocomplete="name" required></label>
@@ -48,17 +48,18 @@
 <section class="w sec row" style="gap:32px">
 <div style="flex:3 1 480px">
 <h2 style="margin-bottom:16px"><span class="gst">免登入，</span>先讀一篇</h2>
-<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上至國中適用</span></span><span class="b">開始<span class="gst">試</span>讀</span></span></a>
-<div class="ask gst" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
+<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上到大人都適合</span></span><span class="b">開始<span class="gst">試</span>讀</span></span></a>
+<div class="ask gst" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上年級；大人也可以申請。</p><a class="b" id="line">加 LINE 申請</a></div></div>
 </div>
 <div style="flex:2 1 320px">
 <h2 style="margin-bottom:16px">聽節目</h2>
 <iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。<span class="gst">登入以後，裡面每天放一章。</span></p><p style="margin-top:8px"><a class="inn" href="home.html#day" style="margin-right:1em">聽今天的一章</a><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div>
 </div>
 </section>
+<section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=6ef5df90"></script>
+<script src="app.js?v=96e6b51e"></script>
 <script>
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
 /* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */

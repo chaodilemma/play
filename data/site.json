@@ -73,7 +73,19 @@
    "open": true,
    "img": "img/cover.webp",
    "at": "2026-12-23",
-   "grade": "小三以上至國中適用",
+   "grade": "小三以上到大人都適合",
+   "learn": true
+  },
+  {
+   "id": "zs001",
+   "set": "classic",
+   "n": 1,
+   "t": "走，一萬步！",
+   "sub": "流水不腐，戶樞不螻",
+   "open": true,
+   "img": "img/g10.webp",
+   "at": "2026-12-24",
+   "grade": "小三以上到大人都適合",
    "learn": true
   }
  ]

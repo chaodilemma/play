@@ -7,8 +7,9 @@ function stage(box, o) {
   };
   const play = () => {
     $$("audio").forEach(a => a.pause()); const s = $(".scr", box); s.className = "scr" + (o.v ? " v" : "");
+    const over = () => { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); o.onEnd?.(); }; if (o.y.f) return void lockedPlay(s, o.y, { t: o.t, done: seen(o.lesson, o.k), end: over });
     s.innerHTML = `<iframe src="${ytSrc(o.y)}" title="${esc(o.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; const f = $("iframe", s); f.focus();
-    film(o.lesson, o.k, f, () => { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); o.onEnd?.(); });
+    film(o.lesson, o.k, f, over);
   };
   poster();
   if (!o.y && o.audio) {
@@ -21,9 +22,9 @@ function stage(box, o) {
 /* 原文：點畫線的字看讀音和意思。full＝連白話、《和合本》一起放（試讀頁用） */
 function verse(box, v, audio, full) {
   const keys = v.w.map(x => x[0]), re = new RegExp("(" + keys.slice().sort((a, b) => b.length - a.length).join("|") + ")");
-  box.className = "vs"; box.innerHTML = `<div class="kai">${v.r.map(r => `<div>${r.split(re).filter(Boolean).map(x => keys.includes(x) ? `<button data-k="${keys.indexOf(x)}">${esc(x)}</button>` : esc(x)).join("")}</div>`).join("")}</div><div class="sd2"><div class="word" aria-live="polite"></div><p class="sm mut">點一點畫線的字，看讀音和意思。</p><button class="b line s" data-hear>聽這一節</button></div>${full ? `<div class="wh"><div><h4>子蘇的白話</h4><p>${esc(v.b)}</p></div><div><h4>《和合本》</h4><p>${esc(v.h)}</p></div></div>` : ""}`;
+  box.className = "vs"; box.innerHTML = `<div class="kai">${v.r.map(r => `<div>${r.split(re).filter(Boolean).map(x => keys.includes(x) ? `<button data-k="${keys.indexOf(x)}">${esc(x)}</button>` : esc(x)).join("")}</div>`).join("")}</div><div class="sd2"><div class="word" aria-live="polite"></div><p class="sm mut">點一點畫線的字，看讀音和意思。</p>${audio ? '<button class="b line s" data-hear>聽這一節</button>' : ""}</div>${full ? `<div class="wh"><div><h4>子蘇的白話</h4><p>${esc(v.b)}</p></div><div><h4>《和合本》</h4><p>${esc(v.h)}</p></div></div>` : ""}`;
   const word = k => { const w = v.w[k]; $(".word", box).innerHTML = `<b>${esc(w[0])}</b><span>${esc(w[1])}</span><span>${esc(w[2])}</span>`; $$(".kai button", box).forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === k)); };
-  $$(".kai button", box).forEach(b => b.onclick = () => word(+b.dataset.k)); word(0); hearBtn($("[data-hear]", box), audio, "聽這一節");
+  $$(".kai button", box).forEach(b => b.onclick = () => word(+b.dataset.k)); word(0); if (audio) hearBtn($("[data-hear]", box), audio, "聽這一節");
 }
 function hearBtn(b, a, t) { b.onclick = () => a.paused ? a.play() : a.pause(); const s = p => { if (b.isConnected) b.textContent = p ? "停下來" : t; }; a.addEventListener("play", () => s(true)); a.addEventListener("pause", () => s(false)); a.addEventListener("ended", () => s(false)); if (!a.paused) s(true); }
 /* 歌：歌詞跟著走 */
@@ -36,4 +37,6 @@ function song(box, S, a) {
 }
 const phoneUp = matchMedia("(max-width:640px) and (orientation:portrait)").matches;
 /* 這支影片的代號：手機直拿、又有直式版，就用直式 */
-const vid = (V, k) => { const p = phoneUp && ytId(V[k + "_v"]); return p ? { y: p, v: true } : { y: ytId(V[k]), v: false }; };
+const vid = (V, k) => { const g = k => V[k]?.f ? V[k] : ytId(V[k]), p = phoneUp && g(k + "_v"); return p ? { y: p, v: true } : g(k) ? { y: g(k), v: false } : { y: g(k + "_v"), v: !!g(k + "_v") }; };
+/* 後台登記的 YouTube 網址，加上上鎖放在網站裡的影片；兩邊都有就用上鎖的 */
+const vids = (p, id, D) => ({ ...(p.video || {})[id], ...D?.mv });

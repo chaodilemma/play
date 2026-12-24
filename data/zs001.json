@@ -1,0 +1,114 @@
+{
+ "id": "zs001",
+ "one": 1,
+ "title": "走，一萬步！",
+ "sub": "流水不腐，戶樞不螻",
+ "by": "文　子蘇",
+ "src": "《呂氏春秋．盡數》",
+ "cover": "img/g10.webp",
+ "coverv": "img/g10v.webp",
+ "unit": "篇",
+ "foot": "古文：《呂氏春秋．盡數》　文章：子蘇，沐林文章館",
+ "verses": [
+  {
+   "t": "水和門，哪裡一樣",
+   "r": [
+    "流水不腐，",
+    "戶樞不螻，",
+    "動也。"
+   ],
+   "b": "流動的水不會發臭，常常轉動的門軸不會被蟲蛀，因為它們都在動。",
+   "w": [
+    [
+     "腐",
+     "ㄈㄨˇ",
+     "發臭、壞掉"
+    ],
+    [
+     "戶樞",
+     "ㄏㄨˋ ㄕㄨ",
+     "門轉動的軸"
+    ],
+    [
+     "螻",
+     "ㄌㄡˊ",
+     "螻蛄，一種蟲；這裡指被蟲蛀"
+    ]
+   ],
+   "img": "img/g10.webp"
+  }
+ ],
+ "films": [
+  {
+   "id": "s1",
+   "t": "走，一萬步！",
+   "d": "廣播劇，7 分鐘",
+   "img": "img/g10.webp"
+  }
+ ],
+ "read": "/mulin/read/g10/",
+ "au": "/mulin/read/g10/a.mp3",
+ "mark": "流水不腐，戶樞不螻",
+ "guess": [
+  {
+   "q": "一杯水放在桶子裡，一杯水在溪裡流，過了一個月，哪一杯會先發臭？",
+   "o": [
+    "桶子裡的水",
+    "溪裡的水"
+   ],
+   "a": 0,
+   "say": "沒有流動的水會壞掉，一直在流的不會，古人寫成四個字：「流水不腐」。"
+  },
+  {
+   "q": "推一推教室的門，哪一個地方每天都在轉？",
+   "o": [
+    "門把",
+    "門板",
+    "門軸",
+    "門檻"
+   ],
+   "a": 2,
+   "say": "門軸古人叫「戶樞」。它天天轉，蟲子來不及住進去，所以說「戶樞不螻」。"
+  },
+  {
+   "q": "流水和門軸，哪裡一樣？",
+   "o": [
+    "都很乾淨",
+    "都一直在動",
+    "都是新的"
+   ],
+   "a": 1,
+   "say": "最後兩個字說出答案：「動也」，因為它們都在動。那麼，人呢？去看子蘇的故事。"
+  }
+ ],
+ "ask": [
+  [
+   "子蘇躺在床上，需要什麼就叫孩子去拿。如果你是那個孩子，會對他說什麼？",
+   "家裡有什麼東西，越用越好用，放著不用反而壞掉？",
+   "第二天腳就痛了，子蘇想的還是一萬步。換成你，會繼續走，還是先停一天？為什麼？",
+   "王維走到水的盡頭，就坐下來看雲。你走到走不下去的地方，會做什麼？",
+   "哪一件事，我停了很久，想再動起來？"
+  ]
+ ],
+ "lab": {
+  "t": "多走一段路",
+  "do": "今天放學或下班，選一段平常不走的路，多走五分鐘，回來寫下你看見的一樣東西。",
+  "frame": "我多走了＿＿，看見了＿＿。",
+  "care": "孩子出門前先跟大人說一聲。腳痛就停下來休息，明天再走。"
+ },
+ "gate": "W3sidyI6IFtbIuiFkCIsICLnmbzoh63lo57mjokiLCAi6IWQIl0sIFsi5oi2IiwgIumWgCIsICLmiLYiXSwgWyLmqJ4iLCAi6L2J5YuV55qE6Lu4IiwgIuaoniJdLCBbIuieuyIsICLooqvon7Lom4AiLCAi6J67Il1dLCAieCI6ICLkuIDlrrbkuroiLCAieGkiOiAxLCAieHkiOiAi44CM5oi244CN5LuK5aSp5bi46Kqq44CM5LiA5oi25Lq65a6244CN77yM44CM5oi25qie44CN55qE44CM5oi244CN5piv6ZaA44CCIiwgImMiOiBbeyJtIjogW1siIiwgIua1geawtOS4jeiFkO+8jOaItuaonuS4jeieu++8jOWLleS5n+OAgjxicj7vvIjjgIrlkYLmsI/mmKXnp4vvvI7nm6HmlbjjgIvvvIkiXV0sICJudCI6ICIiLCAidXNlIjogIiIsICJxIjogIuaWh+S4reOAjOWLleS5n+OAjeS6jOWtl++8jOaYr+eUqOS+huiqquaYjuS7gOm6vO+8nyIsICJvIjogWyLmsLTlkozploDou7jnp7vli5XnmoTmlrnlkJEiLCAi5rC05ZKM6ZaA6Lu45LiN5aOe55qE5Y6f5ZugIiwgIuawtOWSjOmWgOi7uOeZvOaYjueahOmBjueoiyIsICLmsLTlkozploDou7jmkI3lo57nmoTntZDmnpwiXSwgImEiOiAxLCAidyI6IFsi5paH5Lit5rKS5pyJ5a+r5b6A5ZOq5LiA5YCL5pa55ZCR77yM44CM5YuV44CN6Kqq55qE5piv5pyJ5rKS5pyJ5Zyo5YuV44CCIiwgIuWJjeWFqeWPpeiqquawtOS4jeacg+iHreOAgemWgOi7uOS4jeacg+iiq+ifsuibgO+8jOacgOW+jOeUqOOAjOWLleS5n+OAjeS6pOS7o+WOn+WboO+8muWboOeCuuS4gOebtOWcqOWLleOAgiIsICLmlofkuK3mspLmnInlr6vploDou7jmmK/mgI7purzlgZrlh7rkvobnmoTjgIIiLCAi44CM5LiN6IWQ44CN44CB44CM5LiN6J6744CN6YO96Kqq5rKS5pyJ5aOe77yM57WQ5p6c5Ymb5aW955u45Y+N44CCIl19LCB7Im0iOiBbWyIiLCAi5Lq66auU5qyy5b6X5Yue5YuV77yM5L2G5LiN55W25L2/5qW154i+44CC5YuV5pCW5YmH56mA5rCj5b6X5raI77yM6KGA6ISI5rWB6YCa77yM55eF5LiN5b6X55Sf77yM6K2s54y25oi25qie5LiN5py95piv5Lmf44CCPGJyPu+8iOOAiuS4ieWci+W/l++8jumtj+abuO+8juaWueaKgOWCs+OAi++8iSJdXSwgIm50IjogIumAmeaYrzx1PuiPr+S9lzwvdT7lsI3lrbjnlJ88dT7lkLPmma48L3U+6Kqq55qE6Kmx44CC5qyy5b6X77ya6ZyA6KaB44CC5Yue5YuV77ya5rS75YuV6Lqr6auU44CC5qW177ya6YGO5bqm44CC56mA5rCj77ya6aOf54mp55qE6aSK5YiG44CC6K2s54y277ya5aW95q+U44CCIiwgInVzZSI6ICLjgIzmiLbmqJ7jgI3vvJrliZvmiY3lrbjpgY7vvIzmmK/ploDovYnli5XnmoTou7jjgIIiLCAicSI6ICLkuIvliJflk6rkuIDnqK7lgZrms5XvvIzmnIDnrKblkIg8dT7oj6/kvZc8L3U+55qE5oSP5oCd77yfIiwgIm8iOiBbIuS4gOWkqei3keWujOS4gOWAi+aciOeahOS7vemHjyIsICLmlbTlpKnourrokZfnrYnouqvpq5TororlvLflo68iLCAi5q+P5aSp5pWj5q2l5b6u5b6u5Ye65rGX5bCx5YGcIiwgIuWPqueci+WIpeS6uumBi+WLleWwseeul+WLlemBjiJdLCAiYSI6IDIsICJ3IjogWyLkuIDmrKHlgZrlrozkuIDlgIvmnIjnmoTku73ph4/vvIzmraPmmK/jgIzkvb/mpbXjgI3jgIIiLCAi44CM5qyy5b6X5Yue5YuV44CN5piv6ZyA6KaB5rS75YuV77yM6Lq66JGX5LiN5YuV5Ymb5aW955u45Y+N44CCIiwgIjx1PuiPr+S9lzwvdT7oqqrouqvpq5TopoHli5XvvIzlj4jmj5DphpLjgIzkuI3nlbbkvb/mpbXjgI3vvIzkuI3opoHpgY7luqbvvIzmiYDku6XlpKnlpKnli5XjgIHpganlj6/ogIzmraLmnIDlkIjku5bnmoTmhI/mgJ3jgIIiLCAi5paH5Lit6Kqq55qE5piv6Ieq5bex55qE6Lqr6auU6KaB5YuV77yM5rKS5pyJ5a+r55yL5Yil5Lq65YuV5Lmf566X44CCIl19XX1d",
+ "mv": {
+  "s1": {
+   "f": "zs001-s1-5e3899",
+   "n": 32063127,
+   "q": "q0Lw4dgnMvaa5wboVDd9TA",
+   "d": 426.0
+  },
+  "s1_v": {
+   "f": "zs001-s1-v-66c6da",
+   "n": 19856701,
+   "q": "3_h6T-aCNz8EcqtZgtwzdw",
+   "d": 426.0
+  }
+ }
+}

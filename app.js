@@ -44,7 +44,7 @@ function beat() {
   let last = Date.now(), sent = 0, put = 0; const act = () => { last = Date.now(); if (last - put > 1e4) LS.set("act", put = last); }, any = () => Math.max(last, +LS.get("act") || 0); act();
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => addEventListener(e, act, { passive: true }));
   const tick = async () => {
-    const now = Date.now(), f = document.activeElement, watching = (f && f.tagName === "IFRAME") || $$("audio").some(a => !a.paused);
+    const now = Date.now(), f = document.activeElement, watching = (f && f.tagName === "IFRAME") || $$("audio,video").some(a => !a.paused);
     const on = now - last < 6e4 || (watching && now - last < 72e5);
     if (on && now - sent > 55e3) { sent = now; const r = await api("/hb", auth()); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); }
     if (watching && on) LS.set("act", now);   /* 開兩個分頁時，別頁還在用，這一頁就不登出 */
@@ -78,7 +78,9 @@ function watchYT(f, done, end) {
   addEventListener("message", on); f.addEventListener("load", say);
 }
 const ytSrc = y => `https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-const film = (lesson, k, f, end) => watchYT(f, who() === "s" ? async () => gotCoin(await api("/c/film", { ...auth(), lesson, film: k })) : null, end);
+/* 篇名和副題接在一起；篇名自己有驚嘆號、問號，就不再加冒號 */
+const ttl = l => esc(l.t ?? l.title) + (/[！？]$/.test(l.t ?? l.title) ? "　" : "：") + esc(l.sub);
+const seen = (lesson, k) => who() === "s" ? async () => gotCoin(await api("/c/film", { ...auth(), lesson, film: k })) : null, film = (lesson, k, f, end) => watchYT(f, seen(lesson, k), end);
 /* 放到主畫面（手機、電腦）：瀏覽器給得出安裝視窗就直接用，給不出來就教他怎麼按。已經從主畫面打開的不顯示 */
 let BIP = null; const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); BIP = e; });

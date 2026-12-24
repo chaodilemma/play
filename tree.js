@@ -1,16 +1,16 @@
 /* 樹：畫法、葉子存哪裡、自己錄的聲音。登入的學生存到自己的帳號；沒登入的存在這台裝置 */
 const DAY3 = 3, cnN = "一二三四五六七八九十", tw = t => Math.floor((t + 288e5) / 864e5), md = t => { const d = new Date(t + 288e5); return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`; };
 const Tree = {
-  id: "", D: {}, A: {}, G: {}, Z: 0, M: {}, fine: null, base: 40, wall: null, local: true,      // D 每一節玩過沒有、A 每一題的回答（"節-題"）、G 闖過三關的紀錄、Z 走完星光大道的時間、M 每一節闖關連錯幾次、fine 扣金幣的規則、wall 班上的樹
+  id: "", D: {}, A: {}, G: {}, Z: 0, M: {}, X: {}, N: 6, fine: null, base: 40, wall: null, local: true,      // D 每一節玩過沒有、A 每一題的回答（"節-題"）、G 闖過三關的紀錄、Z 走完星光大道的時間、M 每一節闖關連錯幾次、X 看完故事和生活實驗（只有一篇一段的文章才有）、N 一篇有幾節、fine 扣金幣的規則、wall 班上的樹
   async load(id) {
-    this.id = id; this.D = {}; this.A = {}; this.G = {}; this.Z = 0; this.M = {}; this.fine = null; this.wall = null; this.local = who() !== "s"; if (who() === "t") return;
-    if (this.local) { try { const o = JSON.parse(LS.get("tree-" + id) || "{}") || {}; if (o.D) { this.D = o.D; this.A = o.A || {}; this.G = o.G || {}; this.Z = o.Z || 0; } else this.D = o; } catch (e) { } return; }
+    this.id = id; this.D = {}; this.A = {}; this.G = {}; this.Z = 0; this.M = {}; this.X = {}; this.fine = null; this.wall = null; this.local = who() !== "s"; if (who() === "t") return;
+    if (this.local) { try { const o = JSON.parse(LS.get("tree-" + id) || "{}") || {}; if (o.D) { this.D = o.D; this.A = o.A || {}; this.G = o.G || {}; this.Z = o.Z || 0; this.X = o.X || {}; } else this.D = o; } catch (e) { } return; }
     const r = await api("/c/get", { ...auth(), lesson: id }); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other");
-    if (r.ok) { gotCoin(r); this.fine = r.fine || null; { const s = r.L.secs.find(s => s.items.some(i => i.id === "gt1")), i = s?.items.find(i => i.id === "gt1"); this.base = s?.coin?.[i.st] || 40; } for (const k in r.w) { const v = r.w[k].v; if (!v) { if (/^gt\d+$/.test(k)) this.M[k.slice(2)] = r.w[k].d?.miss || 0; continue; } if (/^t\d+$/.test(k)) this.D[k.slice(1)] = v; else if (/^a\d+-\d$/.test(k)) this.A[k.slice(1)] = v; else if (/^gt\d+$/.test(k)) this.G[k.slice(2)] = v; else if (k === "tz") this.Z = v.at || 1; } }
+    if (r.ok) { gotCoin(r); this.fine = r.fine || null; { const s = r.L.secs.find(s => s.items.some(i => i.id === "gt1")), i = s?.items.find(i => i.id === "gt1"); this.base = s?.coin?.[i.st] || 40; } for (const k in r.w) { const v = r.w[k].v; if (!v) { if (/^gt\d+$/.test(k)) this.M[k.slice(2)] = r.w[k].d?.miss || 0; continue; } if (/^t\d+$/.test(k)) this.D[k.slice(1)] = v; else if (/^a\d+-\d$/.test(k)) this.A[k.slice(1)] = v; else if (/^gt\d+$/.test(k)) this.G[k.slice(2)] = v; else if (k === "tz") this.Z = v.at || 1; else if (/^(st|lab)1$/.test(k)) this.X[k] = v; } }
   },
   at(n) { return this.D[n] ??= {}; },
   async put(item, v) {
-    if (who() === "t") return { ok: true }; if (this.local) { LS.set("tree-" + this.id, JSON.stringify({ D: this.D, A: this.A, G: this.G, Z: this.Z })); return { ok: true }; }
+    if (who() === "t") return { ok: true }; if (this.local) { LS.set("tree-" + this.id, JSON.stringify({ D: this.D, A: this.A, G: this.G, Z: this.Z, X: this.X })); return { ok: true }; }
     const r = await api("/c/put", { ...auth(), lesson: this.id, item, v }); if (r.err === "kick" || r.err === "idle") out(r.err === "idle" ? "idle" : "other"); if (r.ok) gotCoin(r); return r;
   },
   save(n) { const x = this.at(n); x.t = "玩過了"; return this.put("t" + n, x); },
@@ -27,13 +27,14 @@ const Tree = {
   /* 一節一扇門：前一節拿到星，這一節才打開；玩過的不收回，老師全部打開 */
   open(n) { return who() === "t" || n === 1 || this.played(n) || !!this.G[n] || !!this.star(n - 1); },
   asked(n) { return [1, 2, 3, 4, 5, 6].some(j => this.ans(n, j).length); }, ready(n) { return who() === "t" || !!this.G[n] || (this.played(n) && this.asked(n)); },
-  /* 接下來該做哪一步：g 1 玩、3 問一問、4 闖關、5 星光大道；六顆星都有了就沒有 */
-  todo() { const n = [1, 2, 3, 4, 5, 6].find(n => !this.star(n)); return n && { n, g: this.G[n] ? 5 : !this.played(n) ? 1 : !this.asked(n) ? 3 : 4 }; },
+  /* 接下來該做哪一步：g 1 玩、3 問一問、4 闖關、5 星光大道；星都有了就沒有 */
+  ns() { return Array.from({ length: this.N }, (_, i) => i + 1); },
+  todo() { const n = this.ns().find(n => !this.star(n)); return n && { n, g: this.G[n] ? 5 : !this.played(n) ? 1 : !this.asked(n) ? 3 : 4 }; },
   /* 過關獎金還剩幾枚；同一題連錯兩次起，每錯一次少一點 */
   left(n) { return Math.max(this.fine.keep, this.base - this.fine.miss * (this.M[n] || 0)); },
   miss(n) { this.M[n] = (this.M[n] || 0) + 1; api("/c/miss", { ...auth(), lesson: this.id, item: "gt" + n }).then(r => { if (r.ok) this.M[n] = Math.max(this.M[n], r.miss); }); },
   /* 一節一顆星：過了三關，也走過星光大道 */
-  star(n) { return this.G[n]?.star || 0; }, stars() { return [1, 2, 3, 4, 5, 6].map(n => this.star(n) ? 1 : 0); },
+  star(n) { return this.G[n]?.star || 0; }, stars() { return this.ns().map(n => this.star(n) ? 1 : 0); },
   wait() { const p = this.D[3]?.at; return p ? Math.max(0, DAY3 - (tw(Date.now()) - tw(p))) : null; },
   async getWall(cls) { const r = who() === "s" ? await api("/w/get", { ...auth(), lesson: this.id }) : who() === "t" && cls ? await api("/t/w/get", { ...auth(), lesson: this.id, cls }) : {}; return this.wall = r.ok && r.cls ? r : null; }
 };
@@ -77,7 +78,7 @@ function drawTree(c, x, y, s, o = {}) {
   for (let i = 0; i < Math.min(fr, FR.length); i++) { const [p, q] = FR[i]; circ(c, p * k + sw * (-q / 150), q * k, 14, "#8E2B14"); circ(c, p * k + sw * (-q / 150), q * k, 12, "#E2532F"); circ(c, p * k + sw * (-q / 150) - 4, q * k - 4, 3.4, "#F7B49C"); }
   L.forEach((l, i) => { const r = Math.floor(i / LFP.length), [p, q] = LFP[i % LFP.length], X = p * k * (1 - r * .16) + sw * (-q / 150), Y = q * k + r * 13, z = l.z ?? 1; c.save(); c.translate(X, Y); c.rotate((i % 2 ? .5 : -.5) + Math.sin(t * 1.6 + i) * .08); c.scale(z * 1.45, z * 1.45); l.bud ? budShape(c) : leafShape(c, ["#F6D35E", "#F4B04A", "#CDE07A", "#F59A7C", "#9ED8C0", "#F2E29A"][(l.s - 1) % 6]); c.restore(); });
   /* 六節六顆星：得到的亮，還沒得到的留一個淡淡的位子 */
-  if (o.st) o.st.forEach((on, i) => { const X = STP[i][0] * k + sw * (-STP[i][1] / 150), Y = STP[i][1] * k; if (on) { circ(c, X, Y, 27, "rgba(255,236,150,.5)"); star5(c, X, Y, 23, "#8A5A00", Math.sin(t * 1.5 + i) * .12); star5(c, X, Y, 18.5, "#FFD83D", Math.sin(t * 1.5 + i) * .12); } else star5(c, X, Y, 15, "rgba(255,255,255,.3)"); });
+  if (o.st) o.st.forEach((on, i, A) => { if (A.length === 1) i = 1; const X = STP[i][0] * k + sw * (-STP[i][1] / 150), Y = STP[i][1] * k; if (on) { circ(c, X, Y, 27, "rgba(255,236,150,.5)"); star5(c, X, Y, 23, "#8A5A00", Math.sin(t * 1.5 + i) * .12); star5(c, X, Y, 18.5, "#FFD83D", Math.sin(t * 1.5 + i) * .12); } else star5(c, X, Y, 15, "rgba(255,255,255,.3)"); });
   if (o.fl) for (let i = 0; i < o.fl; i++) { const [p, q] = LFP[(i * 7 + 3) % LFP.length], X = p * .82 + sw * (-q / 150) + (i % 3 - 1) * 16, Y = q * .94 + (i % 2) * 14; for (let j = 0; j < 5; j++) circ(c, X + Math.cos(j * 1.257 + i) * 9, Y + Math.sin(j * 1.257 + i) * 9, 8, i % 2 ? "#FBD3DE" : "#F7B6C9"); circ(c, X, Y, 5, "#F6C843"); }
   c.restore();
 }
