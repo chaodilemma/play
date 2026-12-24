@@ -1,0 +1,56 @@
+/* 每天一則古文。兩種走法：先看動畫再答（小朋友）、直接讀原文（國中以上） */
+const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMedia("(prefers-reduced-motion:reduce)").matches;
+(async () => {
+  const A = await getJSON("data/daily.json"), D = A.find(x => x.id === cd.q) || A[0], main = $("#main"); document.title = `${D.t}｜每天一則古文`;
+  header([["index.html", "大門"], ["home.html", "首頁"]]); footer("每天一則古文"); beat();
+  main.innerHTML = `<section class="w dp"><div class="dt"><h1>${esc(D.t)}</h1><span class="mut">每天一則古文，選自${esc(D.src)}</span></div>
+<div class="tn"><div class="sc"><div class="go"><button class="b lamp" data-g="a">先看動畫再答<small>小朋友從這裡開始</small></button><button class="b wh" data-g="r">直接讀原文<small>國中、高中和大人</small></button></div></div><div class="pg"><i></i></div><div class="cp" aria-live="off"><div><p>點一個按鈕開始。</p></div></div></div>
+<div class="dc" hidden><button class="b line" data-c="pp">暫停</button><button class="b line" data-c="re">從頭再看</button><button class="b line" data-c="sk">跳到題目</button></div><div id="af"></div></section>
+<section class="w dp mo"><h2>其他幾則</h2><div class="btns">${A.filter(x => x !== D).map(x => `<a class="b line" href="daily.html?d=${x.id}">${esc(x.t)}</a>`).join("")}</div></section>`;
+  const sc = $(".sc"), cp = $(".cp"), bar = $(".pg i"), draw = TOON(sc, D.id), au = new Audio(); au.preload = "auto"; let ac, m = 0;
+  /* 播放：原文一段一段唸，字跟著亮；唸完小沐用白話再說一遍 */
+  const L = [...D.seg.map((s, i) => ({ s: i, w: s.w, x: s.x, tm: s.tm, ev: s.ev, f: `a/${D.id}_w${i}.mp3`, wy: 1 })), ...D.bai.map((b, i) => ({ s: b.s, w: "小沐", x: b.x, ev: b.ev, f: `a/${D.id}_b${i}.mp3` }))], N = D.seg.length;
+  let i = -1, p = 0, on = false, gap = 0, T = 0, last = 0, k = 0, tk = 0, ended = false, dur = 1;
+  const name = w => w === "子蘇" ? "" : w, len = l => l.x.length * (l.wy ? .42 : .24) + .5;
+  const show = l => { cp.className = "cp" + (l.wy ? "" : " bb"); cp.innerHTML = l.wy ? `<div><span class="nm">${esc(name(l.w))}</span><p>${[...l.x].map(c => `<i>${esc(c)}</i>`).join("")}</p></div>` : `<img src="img/mu1.png" alt="小沐"><div><p>${esc(l.x)}</p></div>`; };
+  /* 音效：用程式合成，比人聲輕 */
+  const wire = () => { try { ac ??= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) { } };
+  const tone = (f, d, v, ty = "sine", f2 = f, at = 0) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = ty; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); };
+  const FX = { thud: () => tone(130, .22, .12, "sine", 55), ding: () => { tone(1568, .5, .035); tone(2350, .4, .02, "sine", 2350, .03); }, pop: () => tone(330, .13, .06, "sine", 760), rattle: () => [0, .09, .18, .3, .39].forEach((a, n) => tone(n % 2 ? 240 : 190, .06, .05, "triangle", 120, a)), chime: () => [784, 988, 1319].forEach((f, n) => tone(f, .7, .035, "sine", f, n * .12)) };
+  const CUE = { taofu: [[1.05, "rattle"], [3.16, "thud"], [3.32, "thud"], [3.48, "thud"], [3.64, "thud"], [4.1, "rattle"], [4.45, "rattle"], [4.8, "rattle"], [5.15, "pop"]], qiezi: [[2.48, "thud"], [2.62, "thud"], [2.76, "thud"], [2.82, "pop"], [2.92, "pop"], [3.05, "pop"], [4.45, "ding"], [4.52, "ding"], [4.68, "ding"]], lin: [[.05, "pop"], [3.03, "pop"], [5.05, "rattle"], [7.31, "pop"], [7.49, "pop"], [7.67, "pop"], [7.87, "pop"], [8.1, "chime"]] }[D.id] || []; let pk = 0;
+  const go = n => { i = n; p = 0; gap = 0; if (n >= L.length) { on = false; ended = true; i = L.length - 1; p = 1; bar.style.width = "100%"; $("[data-c=pp]").hidden = true; return after(true); } show(L[n]); dur = len(L[n]); if (D.snd) { au.src = L[n].f; au.play().catch(() => { }); } };
+  const play = v => { on = v; $("[data-c=pp]").textContent = v ? "暫停" : "繼續"; if (!D.snd) return; if (v) { ac?.resume(); if (!gap) au.play().catch(() => { }); } else au.pause(); };
+  const start = () => { ended = false; $(".go").hidden = true; $(".dc").hidden = false; $("[data-c=pp]").hidden = false; wire(); go(0); play(true); if (innerHeight < 800) $(".tn").scrollIntoView({ block: "start" }); };
+  /* 現在唸到第幾個字（標點跟著前一個字亮） */
+  const at = l => { const t = au.ended || p >= 1 ? 1e9 : au.currentTime; let n = l.tm.findIndex(x => x > t); if (n < 0) return t > l.tm.at(-1) + .5 ? 1e9 : (n = l.tm.length, pos(l, n - 1)); return n ? pos(l, n - 1) : -1; }, pos = (l, n) => { let c = -1; for (let j = 0; j < l.x.length; j++) if (/[\u4e00-\u9fff]/.test(l.x[j]) && ++c === n) return j; };
+  const frame = now => {
+    requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1e3 || 0); last = now; if (on || !slow) T += dt;
+    let sp = ""; if (on && i >= 0) {
+      const l = L[i];
+      if (gap) { gap -= dt; if (gap <= 0) go(i + 1); }
+      else if (D.snd) { if (au.duration) { dur = au.duration; p = au.currentTime / dur; } if (au.ended) { p = 1; gap = l.wy && i === N - 1 ? 1.2 : .45; } else if (!au.paused) sp = l.s < 0 ? "" : D.seg[l.s].w; }
+      else { p += dt / dur; sp = l.s < 0 ? "" : D.seg[l.s].w; if (p >= 1) { p = 1; gap = i === N - 1 ? 1.2 : .45; } }
+      if (i < L.length) { const c = $$("p i", cp), a = l.tm && D.snd ? at(l) : Math.floor(p * 1.04 * c.length); c.forEach((e, j) => e.className = j < a ? "l" : j === a ? "n" : ""); bar.style.width = (i + p) / L.length * 100 + "%"; }
+    }
+    let v = 0; if (sp) { const e = L[i].ev, t = au.currentTime; v = D.snd && e ? (e[Math.min(e.length - 1, Math.floor(t * 15))] || 0) / 9 : Math.abs(Math.sin(T * 9)) * .9; } m += (v - m) * Math.min(1, dt * 24);
+    /* 白話那一輪：這一句說的是第 s 段到下一句之前，動畫跟著走完 */
+    if (i >= 0) { const l = L[i]; if (l.wy) tk = l.s + Math.min(.999, p); else { const nx = L[i + 1], e = nx ? nx.s : N, s = Math.max(0, l.s); tk = l.s < 0 ? 0 : p < .92 ? s + p / .92 * .999 : Math.min(e - .001, s + .999); if (sp && l.s < 0) sp = ""; } k = tk; if (on) for (const [c, f] of CUE) if (pk < c && k >= c && k - pk < 2) FX[f](); pk = k; }
+    draw(k, T, m, sp);
+  };
+  requestAnimationFrame(frame); document.addEventListener("visibilitychange", () => document.hidden && on && play(false));
+  $$("[data-g]").forEach(b => b.onclick = () => { if (b.dataset.g === "a") return start(); $(".go").innerHTML = '<button class="b lamp" data-g="a">看動畫</button>'; $("[data-g]").onclick = start; cp.innerHTML = "<div><p>讀完原文，答完再看動畫。</p></div>"; after(false); });
+  $("[data-c=pp]").onclick = () => play(!on); $("[data-c=re]").onclick = () => { au.pause(); start(); if (innerHeight >= 800) $(".tn").scrollIntoView({ block: "center" }); }; $("[data-c=sk]").onclick = () => { play(false); after(true); };
+  /* 原文、注釋、題目、解析。看過動畫的，注釋先打開；直接讀的，答完才給白話 */
+  function after(seen) {
+    const af = $("#af"); if (af.innerHTML) return af.scrollIntoView({ block: "start" });
+    let h = "", r = D.seg.map(s => s.w === "子蘇" ? s.x : `「${s.x}」`).join(""), used = new Set(); while (r) { const n = D.note.filter(n => r.startsWith(n.w) && !used.has(n.w)).sort((a, b) => b.w.length - a.w.length)[0]; if (n) { used.add(n.w); h += `<button data-n="${D.note.indexOf(n)}">${n.w}</button>`; r = r.slice(n.w.length); } else { h += r[0]; r = r.slice(1); } }
+    const nt = n => `<b>${n.w}</b><span>${n.y}</span>${esc(n.m)}`;
+    af.innerHTML = `<div class="card or"><h2>原文</h2><p class="kai">${h}</p><div class="nb" aria-live="polite">點一點有虛線的字，看它的意思。</div><details ${seen ? "open" : ""}><summary>全部注釋</summary><ul class="nl">${D.note.map(n => `<li><b>${n.w}</b><span>${n.y}</span><i style="font-style:normal">${esc(n.m)}</i></li>`).join("")}</ul></details></div>
+<div class="card dq"><h2>${esc(D.q.q)}</h2><div class="op">${D.q.o.map((o, j) => `<div><button data-o="${j}"><b>${"甲乙丙丁"[j]}</b><span>${esc(o)}</span></button></div>`).join("")}</div><p class="msg" role="status"></p></div><div class="card wy" id="wy" ${seen ? "" : "hidden"}><h2>白話</h2><p>${D.bai.map(b => esc(b.x)).join("")}</p></div>`;
+    $$("[data-n]", af).forEach(b => b.onclick = () => { $$("[data-n]", af).forEach(x => x.classList.toggle("on", x === b)); $(".nb", af).innerHTML = nt(D.note[b.dataset.n]); });
+    let miss = 0; const why = j => { const d = $(`[data-o="${j}"]`).parentNode; if (!$("p", d)) d.insertAdjacentHTML("beforeend", `<p>${esc(D.q.x[j])}</p>`); return d; };
+    $$("[data-o]", af).forEach(b => b.onclick = () => { const j = +b.dataset.o; if (j !== D.q.a) { miss++; why(j).className = "x"; b.disabled = true; $(".dq .msg").textContent = "這個不對。看看下面的說明，再選一次。"; return; } D.q.o.forEach((_, n) => { why(n).className = n === j ? "y" : $(`[data-o="${n}"]`).parentNode.className; $(`[data-o="${n}"]`).disabled = true; }); $(".dq .msg").textContent = miss ? "找到了！每個選項的說明都打開了，再看一遍。" : "一次就答對！每個選項的說明都打開了。"; $("#wy").hidden = false; });
+    af.scrollIntoView({ block: "start" });
+  }
+  window.DY = { go: (n, q) => { $(".go").hidden = true; on = false; i = n; p = q; show(L[n]); }, L };
+})();
