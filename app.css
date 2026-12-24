@@ -115,3 +115,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ot a{display:flex;gap:18px;align-items:center}.ot img{flex:none;width:92px;height:64px;object-fit:contain}
 @media(max-width:640px){.on1{padding-top:0;padding-bottom:24px;gap:18px}.on1 img{flex:1 1 100%;margin:0 -16px;width:calc(100% + 32px);max-width:none;border-radius:0}.on1 h1{font-size:32px}.on1 .kai{font-size:23px}}
 .xt .mt img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:8px;display:block}
+
+/* 橫的螢幕：影片放大，按鈕放右邊 */
+@media(min-width:800px) and (min-aspect-ratio:13/10){.stg{padding:12px 0 16px}.stg>.w:has(>.btns){display:grid;grid-template-columns:min(100% - 206px,calc((100vh - 150px)*16/9)) 190px;gap:16px;justify-content:center;align-items:center;max-width:1360px}.stg>.w:has(>.btns) .scr:not(.v){width:100%}.stg>.w:has(>.btns) .btns{flex-direction:column;align-items:stretch;margin:0}.stg>.w:has(>.btns) .btns .b{justify-content:center;text-align:center}}
