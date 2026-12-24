@@ -50,7 +50,7 @@ ${Y.n ? `<section class="w dp mo" id="old"><h2>前幾天的古文</h2><p class="
     $$("[data-n]", af).forEach(b => b.onclick = () => { $$("[data-n]", af).forEach(x => x.classList.toggle("on", x === b)); $(".nb", af).innerHTML = nt(D.note[b.dataset.n]); });
     let miss = 0; const why = j => { const d = $(`[data-o="${j}"]`).parentNode; if (!$("p", d)) d.insertAdjacentHTML("beforeend", `<p>${esc(D.q.x[j])}</p>`); return d; };
     $$("[data-o]", af).forEach(b => b.onclick = () => { const j = +b.dataset.o; if (j !== D.q.a) { miss++; why(j).className = "x"; b.disabled = true; $(".dq .msg").textContent = "這個不對。看看下面的說明，再選一次。"; return; } D.q.o.forEach((_, n) => { why(n).className = n === j ? "y" : $(`[data-o="${n}"]`).parentNode.className; $(`[data-o="${n}"]`).disabled = true; }); $(".dq .msg").textContent = miss ? "找到了！每個選項的說明都打開了，再看一遍。" : "一次就答對！每個選項的說明都打開了。"; $("#wy").hidden = false; fin(miss); });
-    af.scrollIntoView({ block: "start" });
+    MARK.on(af, "day:" + D.id, `每天一則古文　${D.t}`); af.scrollIntoView({ block: "start" });
   }
   /* 答對：當天那一則發金幣，一天一次；補看的只記在學習紀錄 */
   async function fin(miss) {

@@ -40,3 +40,6 @@ const phoneUp = matchMedia("(max-width:640px) and (orientation:portrait)").match
 const vid = (V, k) => { const g = k => V[k]?.f ? V[k] : ytId(V[k]), p = phoneUp && g(k + "_v"); return p ? { y: p, v: true } : g(k) ? { y: g(k), v: false } : { y: g(k + "_v"), v: !!g(k + "_v") }; };
 /* 後台登記的 YouTube 網址，加上上鎖放在網站裡的影片；兩邊都有就用上鎖的 */
 const vids = (p, id, D) => ({ ...(p.video || {})[id], ...D?.mv });
+/* 題目的選文、表格 */
+const bare = h => String(h).replace(/<[^>]*>/g, "");
+const mats = (M, note) => `<div class="mt">${M.map(([a, t]) => a === "表" ? `<div class="ct" style="margin:0"><table><thead><tr>${t[0].map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p class="${a === "白" || (a === "乙" && M.length > 1 && bare(t).length > 40) || bare(t).length > 200 ? "" : "k"}${bare(t).length > 200 ? " lg" : ""}">${a && a !== "文" && a !== "白" ? `<b>${a}</b><br>` : ""}${t}</p>`).join("")}</div>${note ? `<p class="sm mut">${note}</p>` : ""}`;

@@ -34,6 +34,7 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 <body>
 <div id="app"></div><dialog id="d"></dialog>
 <script src="app.js?v=a61400ab"></script>
+<script src="mark.js?v=c5aced4d"></script>
 <script src="angel-admin.js?v=644ca822"></script>
 <script src="read-admin.js?v=56aaaee0"></script>
 <script>
@@ -55,7 +56,7 @@ function login(m = "") {
     clearLogin(); LS.set("ttok", r.ttok); LS.set("me", r.name); load(); };
 }
 async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); (await daily().catch(() => ({ L: [] }))).L.forEach(x => DYT[x.id] = x.t); draw(); }
-const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
+const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["note", "筆記"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
 function draw() {
   A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
   $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
@@ -139,6 +140,14 @@ ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.le
       $("#dl").onclick = () => sure(`刪除${esc(s.name)}的帳號？`, "使用紀錄、金幣、實驗紀錄和寫過的講義會一起刪掉，不能復原。只是暫時不上課的話，用「停用帳號」就好。", "刪除", () => call("/t/stu/del", { id: s.id }));
       $("#vs").onclick = async () => { const r = await call("/t/stu/visits", { id: s.id }), W = { idle: "閒置登出", logout: "自己登出", other: "換裝置", reset: "重設密碼", off: "停用" }; if (r.ok) box(`<h2>${esc(s.name)}的使用紀錄</h2>${r.list.length ? r.list.map(x => `<p class="note">${dt(x.start)}　用了 ${mins(x.active)}<span class="mut">　${x.ended ? W[x.why] || "" : "使用中"}，${/Mobi|Android|iPhone|iPad/.test(x.ua) ? "手機或平板" : "電腦"}</span></p>`).join("") : "<p>還沒有登入過。</p>"}<div class="btns" style="margin-top:12px"><button class="b line" data-x>關掉</button></div>`); };
     });
+  },
+  /* 學生的筆記：先看「看不懂」，上課就知道要講哪裡；再看每個人寫了什麼 */
+  async note(v) {
+    v.innerHTML = "<h2>學生的筆記</h2><p>讀取中…</p>"; const r = await api("/t/n/all", auth()); if (tab !== "note") return; if (!r.ok) return v.innerHTML = `<h2>學生的筆記</h2><p style="margin-top:12px">${esc(r.err === "path" ? "小程式還沒換成新版，貼上以後就會打開。" : errText(r))}</p>`;
+    const N = r.list.filter(n => !n.doc.endsWith(":x") && ((n.v.m || []).length || n.v.ink)), P = {}, S = {}, tag = m => m.t === "h" ? `<b style="background:${MARK.HC[m.c][0]};border-radius:5px;padding:1px 8px;font-size:14px;margin-right:10px">${MARK.HC[m.c][1]}</b>${esc(m.x)}` : `<b style="background:#E3E9E7;border-radius:5px;padding:1px 8px;font-size:14px;margin-right:10px">自己寫的</b>${esc(m.s)}`;
+    N.forEach(n => { (S[n.aid] ??= []).push(n); n.v.m.filter(m => m.t === "h" && m.c === "p").forEach(m => { const g = P[n.doc] ??= { t: n.t, L: {} }; (g.L[m.x] ??= new Set()).add(n.name); }); });
+    v.innerHTML = `<h2>學生的筆記</h2><p class="mut">學生知道老師看得到。你自己上課畫的筆跡另外存，<a href="notes.html">在這裡</a>，學生看不到。</p><h3 style="margin-top:26px;font-size:21px">看不懂的地方</h3>${Object.keys(P).length ? Object.entries(P).map(([d, g]) => `<div class="card" style="margin-top:12px"><p><a href="${noteUrl(d)}">${esc(g.t)}</a></p>${Object.entries(g.L).sort((a, b) => b[1].size - a[1].size).map(([x, w]) => `<div class="note"><span style="font:700 20px/1.7 var(--kai)">${esc(x)}</span><span class="sm mut">　${w.size} 位：${[...w].map(esc).join("、")}</span></div>`).join("")}</div>`).join("") : '<p style="margin-top:10px">目前沒有人標「看不懂」。</p>'}
+<h3 style="margin-top:30px;font-size:21px">每個人的筆記</h3>${Object.keys(S).length ? Object.values(S).map(L => `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${esc(L[0].name)}　<span class="sm mut">${L.reduce((a, n) => a + n.v.m.length, 0)} 處，最近 ${dt(L[0].at)}</span></summary>${L.map(n => `<div class="note"><a href="${noteUrl(n.doc)}">${esc(n.t)}</a><span class="sm mut">　${dt(n.at)}${n.v.ink ? `　手寫 ${n.v.ink} 筆` : ""}</span>${n.v.m.map(m => `<p style="margin-top:6px">${tag(m)}</p>`).join("")}</div>`).join("")}</details>`).join("") : '<p style="margin-top:10px">還沒有人做筆記。學生在文章右下角按「畫重點」，畫過的就會出現在這裡。</p>'}`;
   },
   lab(v) { v.innerHTML = `<h2>實驗紀錄</h2><div class="card" style="margin-top:16px">${T.lab.length ? T.lab.map(l => `<div class="note"><strong>${esc(sname(l.aid))}</strong><span class="sm mut">　${dt(l.at)}　${esc(l.q)}</span><p>${esc(l.txt)}</p></div>`).join("") : "<p>還沒有人寫。學生在首頁按「我試過了，寫一段」，就會出現在這裡。</p>"}</div>`; },
   file(v) {

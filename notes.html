@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的筆記｜Play經典！生活實驗室</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="app.css?v=7c67381c">
+
+<link rel="stylesheet" href="learn.css?v=4ada2865"><link rel="stylesheet" href="mark.css?v=770dee5f"></head>
+<body>
+<header id="hd"></header>
+<main class="w" style="padding-top:34px;padding-bottom:60px" id="m"><h1>我的筆記</h1><p class="mut" id="tip"></p><div class="fl3" hidden></div><div id="l"><p class="mut" style="margin-top:20px">讀取中…</p></div></main>
+<footer id="ft"></footer>
+<script src="app.js?v=a61400ab"></script>
+<script src="parts.js?v=1ee5cd4e"></script>
+<script src="mark.js?v=c5aced4d"></script>
+<script>
+header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : [])]); footer("學習紀錄只有老師看得到"); beat(); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin"));
+$("#tip").textContent = who() === "s" ? "你畫過的重點、寫下的想法都在這裡。子蘇老師也看得到，會從「看不懂」的句子知道上課要講什麼。" : who() === "t" ? "這是你自己畫的，學生看不到。學生的筆記在老師後台。" : "沒有登入，筆記只存在這台裝置。登入以後，換裝置也看得到。";
+(async () => {
+  const r = await noteList(); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); if (!Array.isArray(r)) return $("#l").innerHTML = `<p style="margin-top:20px">${esc(r.err === "path" ? "筆記還沒開張，再等一下。" : errText(r))}</p>`;
+  const N = r.filter(n => !n.doc.endsWith(":x") && ((n.v.m || []).length || n.v.ink)), F = $(".fl3"), K = { "": "全部", ...Object.fromEntries(Object.entries(MARK.HC).map(([k, x]) => [k, x[1]])), n: "我寫的" }; let f = new URLSearchParams(location.search).get("c") || "";
+  if (!N.length) return $("#l").innerHTML = '<p style="margin-top:20px">還沒有筆記。打開一篇文章，按右下角的「畫重點」，就可以開始畫。</p>';
+  const draw = () => { F.innerHTML = Object.entries(K).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === f}">${t} ${N.reduce((a, n) => a + n.v.m.filter(m => !k || (k === "n" ? m.t === "n" : m.c === k && m.t === "h")).length, 0)}</button>`).join(""); $$("button", F).forEach(b => b.onclick = () => { f = b.dataset.k; draw(); });
+    const h = N.map(n => { const M = n.v.m.filter(m => !f || (f === "n" ? m.t === "n" : m.c === f && m.t === "h")); if (!M.length && (f || !n.v.ink)) return ""; return `<section><h2>${esc(n.t)}<a href="${noteUrl(n.doc)}">回到那一頁</a></h2><ul>${M.map(m => m.t === "h" ? `<li><b style="background:${MARK.HC[m.c][0]}">${MARK.HC[m.c][1]}</b><span class="kai">${esc(m.x)}</span></li>` : `<li><b style="background:#E3E9E7">我寫的</b><span>${esc(m.s)}</span></li>`).join("")}${!f && n.v.ink ? `<li class="mut">另外有 ${n.v.ink} 筆手寫，回到那一頁就看得到。</li>` : ""}</ul></section>`; }).join(""); $("#l").innerHTML = h ? `<div class="nl1">${h}</div>` : '<p style="margin-top:20px">這一種還沒有。</p>'; }; F.hidden = false; draw();
+})();
+</script>
+</body></html>
