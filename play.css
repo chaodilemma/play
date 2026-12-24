@@ -24,3 +24,9 @@
 .rd .mk{font-size:24px;line-height:1.7}.rd .mk span{display:inline-block;margin-right:.3em}.rd mark{background:none;color:var(--red);border-bottom:3px solid var(--red);font-weight:700}
 .rh{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;padding-top:18px;padding-bottom:22px;color:#fff}.rh img{width:62px}.rh p{flex:1 1 260px;font-size:19px;line-height:1.6}.rh .btns{margin:0}
 #af .card[id^=r]{scroll-margin-top:12px}
+/* 一節一扇門、答錯倒數 */
+.gn button.lk{opacity:.75}.gn button.lk::before{content:"";display:inline-block;width:12px;height:14px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}
+.gq .bag{margin-left:auto;display:inline-flex;gap:6px;align-items:center;color:#fff;position:relative;white-space:nowrap}.gq .bag b{font:700 22px/1.2 var(--hun);color:var(--gold)}.gq .bag i{position:absolute;right:calc(100% + 10px);top:0;font:700 24px/1 var(--hun);color:#FFB39E;animation:bagi 1.5s forwards;pointer-events:none}@keyframes bagi{to{transform:translateY(14px);opacity:0}}
+.gq .lit{border-radius:8px;animation:lit 1s infinite alternate}@keyframes lit{from{box-shadow:0 0 0 4px var(--lamp)}to{box-shadow:0 0 0 4px var(--glow),0 0 26px var(--lamp)}}.gq .vv.lit{background:#10293D;padding:4px 12px}
+.dw button:disabled:not(.ok){opacity:.5}.gq .qq{scroll-margin-top:8px}.gq .cd{display:flex;gap:12px;align-items:center;margin:12px 0;color:#fff;font-weight:700}.gq .cd b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--lamp);color:var(--night);font:400 28px/1 var(--hun);flex:none}
+@media(prefers-reduced-motion:reduce){.gq .lit{animation:none;box-shadow:0 0 0 4px var(--lamp)}.gq .bag i{animation-duration:.01s}}

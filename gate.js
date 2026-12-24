@@ -20,10 +20,18 @@ function gateScene(u, o) {
 }
 const gates = () => D.G ??= JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(D.gate), c => c.charCodeAt(0))));
 function gate(again) {
-  const Q = gates()[SN - 1], old = Tree.G[SN], o = { n: old && !again ? 3 : 0 }, E = [0, 0, 0], u = board(null, u => gateScene(u, o), P => P ? 250 : 262), box = $(".gc", gm), bt = $(".bt", box); box.classList.add("gq");
+  if (!Tree.ready(SN)) return gateWait();
+  const Q = gates()[SN - 1], old = Tree.G[SN], pay = !old && !!Tree.fine && who() === "s", cnt = {}, o = { n: old && !again ? 3 : 0 }, E = [0, 0, 0], u = board(null, u => gateScene(u, o), P => P ? 250 : 262), box = $(".gc", gm), bt = $(".bt", box); box.classList.add("gq");
   const S = () => $(".sy", box), B = (...b) => u.btn(...b), top = () => { const y = $(".gs", gm).getBoundingClientRect().top; if (y < 0) $(".gs", gm).scrollIntoView({ block: "start" }); }, open = n => { o.n = n; n < 3 ? Snd.horn([[523, .12], [659, .12], [784, .4]]) : (Snd.horn([[523, .14], [659, .14], [784, .14], [1047, .7]]), setTimeout(() => u.alive() && Snd.clap(2.4), 500)); };
-  const frame = (n, q, h) => { box.innerHTML = `<p class="qq"><b>第${cnN[n]}關　${GN[n]}</b>${q ? `<span>${q}</span>` : ""}</p>${h}<p class="sy" role="status"></p>`; bt.replaceChildren(); box.append(bt); };
+  const frame = (n, q, h) => { box.innerHTML = `<p class="qq"><b>第${cnN[n]}關　${GN[n]}</b>${q ? `<span>${q}</span>` : ""}${pay ? `<span class="bag">${COINSVG}過關獎金 <b>${Tree.left(SN)}</b></span>` : ""}</p>${h}<p class="sy" role="status"></p>`; bt.replaceChildren(); box.append(bt); };
   const say = (x, c = "") => { S().className = "sy " + c; S().innerHTML = x; if (u.P && x) S().scrollIntoView({ block: "nearest" }); };
+  /* 答錯：亮出經文再讀一次，數完五秒才能再選；同一題連續錯兩次起，每錯一次扣過關獎金 */
+  const wrong = (key, x, more, lit) => {
+    const k = cnt[key] = (cnt[key] || 0) + 1; Snd.thud(); if (k > 1 && more) x += `<br>${more}`;
+    if (k > 1 && pay) { const a = Tree.left(SN); Tree.miss(SN); const b = Tree.left(SN), g = $(".bag", box); $("b", g).textContent = b; if (a > b) { x += `<br><b>這一題連續錯了 ${k} 次，過關獎金扣 ${a - b} 枚。</b>`; const f = document.createElement("i"); f.textContent = `－${a - b}`; g.append(f); setTimeout(() => f.remove(), 1600); Snd.tone(620, .4, .14, "triangle", 210); } else x += `<br>過關獎金剩最後 ${b} 枚，不會再扣了。`; }
+    const L = $$("[data-w],[data-m],[data-o]", box).filter(b => !b.disabled); L.forEach(b => b.disabled = true); const v = $(lit, box); v.classList.add("lit"); box.classList.add("hold"); let s = 5; $(".cd", box)?.remove(); v.insertAdjacentHTML("afterend", `<p class="cd"><b>${s}</b><span>把亮起來的地方再讀一次</span></p>`); say(x, "no"); if (u.P) (v.previousElementSibling || v).scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    const T = setInterval(() => { if (!u.alive()) return clearInterval(T); if (--s) { $(".cd b", box).textContent = s; Snd.tone(440, .06, .04); return; } clearInterval(T); L.forEach(b => b.disabled = false); v.classList.remove("lit"); box.classList.remove("hold"); $(".cd", box).textContent = "可以再選了。"; }, 1000);
+  };
   /* 第一關 */
   const one = () => {
     let k = 0, hit = false; const W = Q.w, M = [...W.map((w, i) => [w[1], i]), [Q.x, -1]].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), done = new Set();
@@ -31,7 +39,7 @@ function gate(again) {
     const sel = i => { k = i; $$("[data-w]", box).forEach((b, j) => b.setAttribute("aria-pressed", j === i)); const h = W[i]?.[2]; $(".vv", box).innerHTML = v().r.map(l => `<span>${h ? esc(l).split(h).join(`<mark>${h}</mark>`) : esc(l)}</span>`).join(""); }; sel(0);
     $$("[data-w]", box).forEach((b, i) => b.onclick = () => { Snd.on(); Snd.pop(); sel(i); });
     $$("[data-m]", box).forEach(b => b.onclick = () => {
-      Snd.on(); const m = +b.dataset.m, w = W[k]; if (m !== k) { E[0]++; Snd.thud(); if (m < 0 && k === Q.xi) { hit = true; say(Q.xy, "no"); } else say(`把「${esc(b.textContent)}」放回經文唸唸看，說不通。再選一次。`, "no"); return; }
+      Snd.on(); const m = +b.dataset.m, w = W[k]; if (m !== k) { E[0]++; const z = m < 0 && k === Q.xi; if (z) hit = true; wrong("w" + k, z ? Q.xy : `把「${esc(b.textContent)}」放回經文唸唸看，說不通。`, `子蘇的白話：${esc(v().b)}`, ".vv"); return; }
       const j = $(`[data-w="${k}"]`, box); j.innerHTML = `${esc(w[0])}<i>${esc(w[1])}</i>`; j.disabled = true; j.classList.add("ok"); b.classList.add("gone"); b.disabled = true; done.add(k); Snd.tone(523 + done.size * 90, .35, .12, "triangle"); say("");
       const nx = W.findIndex((_, i) => !done.has(i)); if (nx >= 0) { sel(nx); $(`[data-w="${nx}"]`, box).focus({ preventScroll: true }); return; }
       sel(-1); open(1); say(`四個字都認出來了，第一道門開了。${hit ? "" : `<br>多出來的是「${esc(Q.x)}」。${Q.xy}`}`, "yes"); $$("[data-m]", box).forEach(x => x.disabled = true); B({ t: "進第二關", c: "lamp", f: () => pickOne(1) }); $(".bt .b", box).focus({ preventScroll: true });
@@ -42,14 +50,19 @@ function gate(again) {
     const q = Q.c[n - 1]; frame(n, "", `<div class="mat">${q.m.map(([k, t]) => { const [a, s] = t.split("<br>"); return `<p>${k ? `<b>${k}</b>` : ""}<span class="kai">${a}</span>${s ? `<small>${s}</small>` : ""}</p>`; }).join("")}${q.nt ? `<p class="nt">注釋　${q.nt}</p>` : ""}</div><p class="q">${q.q}</p><div class="op">${q.o.map((x, i) => `<button data-o="${i}"><b>${CN4[i]}</b><span>${x}</span></button>`).join("")}</div>`); top();
     if (q.use) B({ t: "給我提示", f: () => { say(q.use.replace("」：", "」"), ""); B(); } });
     $$("[data-o]", box).forEach((b, i) => b.onclick = () => {
-      Snd.on(); if (i !== q.a) { E[n]++; Snd.thud(); b.disabled = true; b.classList.add("no"); say(`（${CN4[i]}）${q.w[i]}再選一次。`, "no"); return; }
+      Snd.on(); if (i !== q.a) { E[n]++; b.disabled = true; b.classList.add("no"); wrong("c" + n, `（${CN4[i]}）${q.w[i]}`, q.use ? q.use.replace("」：", "」") : "", ".mat"); return; }
       $$("[data-o]", box).forEach(x => x.disabled = true); b.classList.add("ok"); open(n + 1); say(q.w[i], "yes"); if (n === 1) B({ t: "進第三關", c: "lamp", f: () => pickOne(2) }); else end(); $(".bt .b", box)?.focus({ preventScroll: true });
     });
   };
   const after = () => B(Tree.star(SN) ? null : { t: "走星光大道", c: "lamp", f: () => star(SN, first()) }, Tree.star(SN) ? { t: "再走一次星光大道", f: () => star(SN, first()) } : null, { t: "再闖一次", f: () => gate(true) }, Tree.star(SN) && SN < D.verses.length ? { t: `玩${NAME(SN + 1)}`, c: "lamp", href: url(SN + 1) } : null);
   const end = async () => {
-    const w = E[0] + E[1] + E[2]; if (!Tree.G[SN]) { const r = await Tree.put("gt" + SN, Tree.G[SN] = { at: Date.now(), t: w ? `闖過三關，中間選錯 ${w} 次` : "闖過三關，一次都沒選錯", e: E }); if (!r.ok) { delete Tree.G[SN]; if (u.alive()) { say(`${Q.c[1].w[Q.c[1].a]}<br>${errText(r)}`, "yes"); B({ t: "再存一次", c: "lamp", f: end }); } return; } }
-    nav(); if (!u.alive()) return; say(`${Q.c[1].w[Q.c[1].a]}<br><b>三道門都開了！</b>${w ? "" : "你一次都沒選錯。"}${!who() ? "登入以後再闖，就有金幣。" : ""}`, "yes"); after(); $(".bt .b", box)?.focus({ preventScroll: true });
+    const w = E[0] + E[1] + E[2]; if (!Tree.G[SN]) { const r = await Tree.put("gt" + SN, Tree.G[SN] = { at: Date.now(), t: (w ? `闖過三關，中間選錯 ${w} 次` : "闖過三關，一次都沒選錯") + (pay && Tree.left(SN) < Tree.base ? `，扣 ${Tree.base - Tree.left(SN)} 枚` : ""), e: E }); if (!r.ok) { delete Tree.G[SN]; if (u.alive()) { say(`${Q.c[1].w[Q.c[1].a]}<br>${errText(r)}`, "yes"); B({ t: "再存一次", c: "lamp", f: end }); } return; } }
+    nav(); if (!u.alive()) return; say(`${Q.c[1].w[Q.c[1].a]}<br><b>三道門都開了！</b>${w ? "" : "你一次都沒選錯。"}${pay ? `過關獎金 ${Tree.left(SN)} 枚，放進你的錢袋了。` : ""}${!who() ? "登入以後再闖，就有金幣。" : ""}`, "yes"); after(); $(".bt .b", box)?.focus({ preventScroll: true });
   };
   if (old && !again) { box.innerHTML = `<p class="sy" role="status">${NAME(SN)}的三道門，你都打開了。</p>`; box.append(bt); after(); } else one();
+}
+
+/* 三道門還沒亮：先玩一玩，再答一題 */
+function gateWait() {
+  const p = Tree.played(SN), u = board(null, u => gateScene(u, { n: 0 }), P => P ? 250 : 262); u.say(p ? "三道門就在前面。先到「問一問」答一題，門才會讓你進去。" : "三道門就在前面。先玩一玩，再答一題，門才會讓你進去。"); u.btn(p ? { t: "去答一題", c: "lamp", f: () => go(3) } : { t: "先玩一玩", c: "lamp", f: () => go(1) });
 }

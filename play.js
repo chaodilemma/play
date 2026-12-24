@@ -19,7 +19,7 @@ function board(lines, make, hh) {
 }
 /* 上面四步 */
 function nav() {
-  const N = $(".gn"); if (!(SN > 0)) { N.hidden = true; return; } const x = Tree.D[SN] || {}; N.innerHTML = [["玩一玩", x.done], [vid(V, "s" + SN).y ? "看影片" : "聽朗讀", 0], ["問一問", Tree.verse(SN).length], ["闖關", Tree.G[SN]]].map(([t, k], i) => `<button data-g="${i + 1}" class="${k ? "ok" : ""}" aria-current="${step === i + 1}">${t}</button>`).join(""); $$("[data-g]", N).forEach(b => b.onclick = () => go(+b.dataset.g));
+  const N = $(".gn"); if (!(SN > 0)) { N.hidden = true; return; } const x = Tree.D[SN] || {}; N.innerHTML = [["玩一玩", x.done], [vid(V, "s" + SN).y ? "看影片" : "聽朗讀", 0], ["問一問", Tree.verse(SN).length], ["闖關", Tree.G[SN]]].map(([t, k], i) => `<button data-g="${i + 1}" class="${k ? "ok" : i === 3 && !Tree.ready(SN) ? "lk" : ""}" aria-current="${step === i + 1}">${t}</button>`).join(""); $$("[data-g]", N).forEach(b => b.onclick = () => go(+b.dataset.g));
 }
 function go(n) { step = n; AU?.pause(); nav(); $("#af").hidden = !played && n === 1; [play, watch, leaf, gate][n - 1](); history.replaceState(null, "", url(SN, n > 1 ? n : 0)); }
 const v = () => D.verses[SN - 1];
@@ -56,23 +56,25 @@ function star(n, name) {
   form.onsubmit = e => { e.preventDefault(); const x = M.value.trim(); if (!x) { $(".msg", form).textContent = "先寫名字，等一下會出現在大螢幕上。"; M.focus(); return; } keep(x); Snd.on(); march(n, x, o.k); };
 }
 function march(n, name, look) {
-  const x = n ? D.verses[n - 1] : null; let S, saved = false; const got = starred(), had = n && Tree.star(n), done = async () => {
+  const x = n ? D.verses[n - 1] : null; let S, saved = false; const got = starred(), had = n && Tree.star(n), first1 = n && !had && who() !== "t", done = async () => {
     const all = !n; if (!saved && who() !== "t") { saved = true; let r; if (all) { Tree.Z ||= Date.now(); r = await Tree.put("tz", { at: Tree.Z, t: `${name}走完了六節` }); } else { const g = Tree.G[n]; if (g) { g.star ||= Date.now(); r = await Tree.put("gt" + n, g); } else r = { ok: true }; } if (!r.ok) u.say(errText(r)); }
     if (!u.alive()) return; const nx = D.verses.findIndex((_, i) => !Tree.star(i + 1)) + 1; u.say(all ? `${name}，恭喜你走完〈${D.title}〉！六顆星連成一棵樹，每一片葉子都是你寫的。` : who() === "t" ? `${name}走完了。老師的帳號不記星星。` : `${name}，${had ? `${NAME(n)}的星早就得到了` : `你得到${NAME(n)}的星`}，樹上現在有 ${starred().length} 顆。${nx ? "" : "六顆都到齊了！"}`);
-    u.btn(all ? { t: "看證書", c: "lamp", f: () => certificate(name) } : nx ? { t: `${Tree.played(nx) ? "闖" : "玩"}${NAME(nx)}`, c: "lamp", href: url(nx, Tree.played(nx) ? 4 : 0) } : { t: "最後的星光大道", c: "lamp", f: () => star(0, name) }, all ? { t: "放我的〈詩篇第一篇〉", f: movie } : null, { t: "再看一次", f: () => march(n, name, look) }, { t: "我的樹", href: url("t") });
+    u.btn(all ? { t: "看證書", c: "lamp", f: () => certificate(name) } : nx ? { t: first1 && nx === n + 1 && !Tree.played(nx) ? `打開${NAME(nx)}的門` : `${Tree.played(nx) ? "闖" : "玩"}${NAME(nx)}`, c: "lamp", ...(first1 && nx === n + 1 && !Tree.played(nx) ? { f: () => unlock(nx) } : { href: url(nx, Tree.played(nx) ? 4 : 0) }) } : { t: "最後的星光大道", c: "lamp", f: () => star(0, name) }, all ? { t: "放我的〈詩篇第一篇〉", f: movie } : null, { t: "再看一次", f: () => march(n, name, look) }, { t: "我的樹", href: url("t") });
   }, u = board(null, u => S = starScene(u, { n, name, look, lines: x ? x.r : D.verses[2].r, img: (x ? x.img : D.cover).replace("img/", ""), got: n ? [...new Set([...got, n])] : got, L: Tree.leaves(), end: done })); u.say(n ? `現在走上星光大道的是，${name}！` : `最後一次星光大道，歡迎${name}！`); u.btn({ t: "跳過", f: () => S.skip() }); if (u.P) $(".gs", gm).scrollIntoView({ block: "start" });
 }
 /* 下面：原文點字、錄音、想多學一點 */
 function below() {
   af.innerHTML = `<div class="card"><h2>${NAME(SN)}原文</h2><div data-v></div><div class="rb"></div><p class="sm" style="margin-top:12px"><a href="${url("r")}">六節的朗讀放在一起</a></p></div><p style="margin-top:22px">${who() ? `<a href="learn.html?id=${pid}&s=${SN}">想多學一點：讀懂、閱讀思考、寫作、默想</a>` : `<a href="lesson.html?id=${pid}&v=${SN}">讀這一節的白話和《和合本》</a>`}</p>`; verse($("[data-v]", af), v(), AU); reader($(".rb", af), SN);
 }
+/* 接下來該做的那一步，做成一個按鈕 */
+function next() { const x = Tree.todo(); if (!x) return null; const m = NAME(x.n); return x.g === 5 ? { t: `${m}的星光大道`, c: "lamp", f: () => star(x.n, first()) } : { t: x.g === 1 ? `玩${m}` : x.g === 3 ? `回答${m}的一題` : `闖${m}的三關`, c: "lamp", href: url(x.n, x.g) }; }
 /* 我的樹 */
 function tree() {
   $("#ti").textContent = `${D.title}　我的樹`; const o = { star: 1 }, u = board(null, u => { const s = treeScene(u, o); s.down = (x, y) => { const k = o.S * (.55 + o.g * .45), q = STP.findIndex(([a, b]) => Math.hypot(o.x + a * k - x, o.y + b * k - y) < 26 * o.S); if (q >= 0) { const on = Tree.star(q + 1); on ? Snd.chime() : Snd.pop(); u.say(on ? `這是${NAME(q + 1)}的星，${md(on)}得到的。` : `${NAME(q + 1)}的星還沒亮。過了三關，走完星光大道，它就會亮。`); return; } const b = hitLeaf(o, x, y); if (b) { Snd.pop(); u.say(`${NAME(b.s)}${qn(b.j)}：${QT(b.s, b.j)}　${b.n}寫：「${b.t}」`); } else if (Tree.wait() === 0 && Math.hypot(x - o.x, y - (o.y - 210 * o.S)) < 170 * o.S) { Snd.chime(); u.say("時候到了，才結果。你等到了。"); new Audio(D.verses[2].audio).play().catch(() => { }); } }; return s; });
-  const L = Tree.leaves(), w = Tree.wait(), n = grown(), S = starred(), nx = D.verses.findIndex((_, i) => !Tree.played(i + 1)) + 1, sn = D.verses.findIndex((_, i) => Tree.can(i + 1) && !Tree.star(i + 1)) + 1, gx = D.verses.findIndex((_, i) => !Tree.G[i + 1]) + 1;
+  const L = Tree.leaves(), w = Tree.wait(), n = grown(), S = starred();
   u.say(!n ? "這裡還是一棵小苗。玩一節，它就會長大一點。" : `玩過 ${n} 節，掛了 ${L.length} 片葉子，亮了 ${S.length} 顆星。${w == null ? "到第三節把小沐種下去，等三天，就會結果。" : w ? `再等 ${w} 天，果子就長出來了。` : "果子熟了，點點看。"}${L.length ? "點一片葉子，看上面寫了什麼。" : ""}`);
-  u.btn(SN0() ? { t: "最後的星光大道", c: "lamp", f: () => star(0, first()) } : sn ? { t: `${NAME(sn)}的星光大道`, c: "lamp", f: () => star(sn, first()) } : nx ? { t: `玩${NAME(nx)}`, c: "lamp", href: url(nx) } : gx ? { t: `闖${NAME(gx)}的三關`, c: "lamp", href: url(gx, 4) } : null, Tree.Z ? { t: "看證書", c: "lamp", f: () => certificate(first() || "小作家") } : null, n ? { t: "我的朗讀", href: url("r") } : null, Tree.wall ? { t: "班上的樹", href: url("c") } : null);
-  af.innerHTML = `<h2 style="margin-top:36px">葉子上寫的</h2><div class="lvz">${D.verses.map((x, i) => { const n = i + 1, Q = [1, 2, 3, 4, 5, 6].filter(j => Tree.ans(n, j).length); return `<div><small>${NAME(n)}${Tree.star(n) ? "　★" : ""}</small>${Q.map(j => `<p><b>${esc(QT(n, j))}</b>${Tree.ans(n, j).slice().reverse().map(y => `<br>${esc(y.t)}<span class="sm mut">　${esc(y.n)}，${md(y.at)}</span>`).join("")}</p>`).join("")}<p class="mut">${Q.length ? "" : "還沒有葉子。"}<a href="${url(n, Tree.played(n) ? 3 : 0)}">${Tree.played(n) ? "回答一題" : "去玩"}</a></p></div>`; }).join("")}</div>${Tree.local && who() !== "t" ? `<p class="mut" style="margin-top:20px">你還沒登入，這棵樹只存在這台裝置。登入以後，會有自己的樹和金幣。</p>` : ""}`; af.hidden = false;
+  u.btn(SN0() ? { t: "最後的星光大道", c: "lamp", f: () => star(0, first()) } : next(), Tree.Z ? { t: "看證書", c: "lamp", f: () => certificate(first() || "小作家") } : null, n ? { t: "我的朗讀", href: url("r") } : null, Tree.wall ? { t: "班上的樹", href: url("c") } : null);
+  af.innerHTML = `<h2 style="margin-top:36px">葉子上寫的</h2><div class="lvz">${D.verses.map((x, i) => { const n = i + 1, Q = [1, 2, 3, 4, 5, 6].filter(j => Tree.ans(n, j).length); return `<div><small>${NAME(n)}${Tree.star(n) ? "　★" : ""}</small>${Q.map(j => `<p><b>${esc(QT(n, j))}</b>${Tree.ans(n, j).slice().reverse().map(y => `<br>${esc(y.t)}<span class="sm mut">　${esc(y.n)}，${md(y.at)}</span>`).join("")}</p>`).join("")}<p class="mut">${Q.length ? "" : "還沒有葉子。"}${Tree.open(n) ? `<a href="${url(n, Tree.played(n) ? 3 : 0)}">${Tree.played(n) ? "回答一題" : "去玩"}</a>` : "門還沒開。"}</p></div>`; }).join("")}</div>${Tree.local && who() !== "t" ? `<p class="mut" style="margin-top:20px">你還沒登入，這棵樹只存在這台裝置。登入以後，會有自己的樹和金幣。</p>` : ""}`; af.hidden = false;
 }
 /* 班上的樹：還沒打開的是花苞 */
 async function wallPage() {
@@ -84,6 +86,7 @@ async function wallPage() {
 (async () => {
   beat(); footer("經文：《委辦譯本》"); $("#bk").href = "lesson.html?id=" + pid; const mu = $("#mu"), sm = () => { mu.textContent = Snd.mute ? "開音效" : "關音效"; mu.setAttribute("aria-pressed", Snd.mute); }; mu.onclick = () => { Snd.set(!Snd.mute); sm(); }; sm();
   try { D = await getJSON(`data/${pid}.json`); } catch (e) { af.innerHTML = '<p style="padding:40px 0">這一篇還沒做好。</p>'; return; } const [p] = await Promise.all([pub(), Tree.load(pid)]); V = (p.video || {})[pid] || {}; ["p1.webp", "p3.webp", "soil.webp", "girl.webp", "mu1.png", "mu2.png", "wgf.webp", "wgb.webp", "wbf.webp", "wbb.webp", "logo.png"].forEach(pic);
-  SN = ["t", "c", "r"].includes(PQ.get("s")) ? PQ.get("s") : clamp(+PQ.get("s") || 1, 1, D.verses.length); nav(); if (SN === "c") return wallPage(); if (who() === "s") await Tree.getWall(); await RD.load(); if (SN === "t") return tree(); if (SN === "r") return readPage();
-  $("#ti").innerHTML = `<span class="nb">${esc(D.title)}</span>　<span class="nb">${NAME(SN)}：${esc(v().t)}</span>`; document.title = `${D.title}${NAME(SN)}｜玩一玩`; AU = new Audio(v().audio); AU.preload = "none"; document.body.append(AU); played = Tree.played(SN); below(); go(clamp(+PQ.get("g") || 1, 1, 4));
+  SN = ["t", "c", "r"].includes(PQ.get("s")) ? PQ.get("s") : clamp(+PQ.get("s") || 1, 1, D.verses.length); if (SN === "c") return wallPage(); if (who() === "s") await Tree.getWall(); await RD.load(); if (SN === "t") return tree(); if (SN === "r") return readPage();
+  if (!Tree.open(SN)) return lockPage();
+  $("#ti").innerHTML = `<span class="nb">${esc(D.title)}</span>　<span class="nb">${NAME(SN)}：${esc(v().t)}</span>`; document.title = `${D.title}${NAME(SN)}｜玩一玩`; AU = new Audio(v().audio); AU.preload = "none"; document.body.append(AU); played = Tree.played(SN); nav(); below(); go(clamp(+PQ.get("g") || 1, 1, 4));
 })();

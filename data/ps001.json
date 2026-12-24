@@ -74,7 +74,8 @@
     ]
    ],
    "img": "img/v2.webp",
-   "audio": "audio/v2.mp3"
+   "audio": "audio/v2.mp3",
+   "hk": "他從早到晚都在想一件事，是什麼？"
   },
   {
    "t": "時候到了，才結果",
@@ -113,7 +114,8 @@
     ]
    ],
    "img": "img/v3.webp",
-   "audio": "audio/v3.mp3"
+   "audio": "audio/v3.mp3",
+   "hk": "有一棵樹，從來不急。它在等什麼？"
   },
   {
    "t": "風一吹，就飛走了",
@@ -156,7 +158,8 @@
     ]
    ],
    "img": "img/v4.webp",
-   "audio": "audio/v4.mp3"
+   "audio": "audio/v4.mp3",
+   "hk": "有一種東西，風一吹就不見了。會是什麼？"
   },
   {
    "t": "被問到的時候，站得住嗎？",
@@ -194,7 +197,8 @@
     ]
    ],
    "img": "img/v5.webp",
-   "audio": "audio/v5.mp3"
+   "audio": "audio/v5.mp3",
+   "hk": "有人被叫去問話，卻站不住。發生了什麼事？"
   },
   {
    "t": "沒有人看見，祂看見",
@@ -233,7 +237,8 @@
     ]
    ],
    "img": "img/v6.webp",
-   "audio": "audio/v6.mp3"
+   "audio": "audio/v6.mp3",
+   "hk": "沒有人看見的時候，你做的事算不算數？"
   }
  ],
  "films": [
