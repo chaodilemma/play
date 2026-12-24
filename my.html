@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7c67381c">
+<link rel="stylesheet" href="app.css?v=b34e5e39">
 <style>
 .sum{padding-top:34px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:16px 56px;align-items:center}.sum .big{display:flex;align-items:center;gap:16px}.sum .big .coin{width:72px;height:72px;margin:0}.sum .big b{font:400 64px/1 var(--hun);color:var(--gold)}.sum div>span{display:block;font-size:16px;color:var(--pale)}.sum b{font:400 34px/1.2 var(--hun)}.sum p{flex:1 1 280px;font-size:18px}
 .pr{height:14px;border-radius:7px;background:#D5E0DE;overflow:hidden;margin:10px 0 22px}.pr i{display:block;height:100%;background:var(--lamp)}
@@ -35,7 +35,7 @@ header([["home.html", "首頁"]]); footer("學習紀錄只有老師看得到"); 
     const q = await api("/c/get", { ...auth(), lesson: l.id }); if (!q.ok) continue; const L = q.L, V = (p.video || {})[l.id] || {}, row = (n, x, a, b) => `<tr><th scope="row">${n}</th><td><div class="st">${x}</div></td><td>${COINSVG}${a}／${b}</td></tr>`, F = (L.films || []).filter(f => V[f[0]] || V[f[0] + "_v"]);
     if (q.coin?.length) return location.reload();
     let all = 0, got = 0, nS = 0, dS = 0; L.secs.forEach(x => x.items.forEach(i => G[l.id + "|" + i.id] = [x, i]));
-    L.secs.sort((a, b) => (b.play || 0) - (a.play || 0)); const R = L.secs.map(x => { let a = 0, b = 0; const t = x.sts.map(([t], n) => { const m = (x.coin?.[n] || 0) + x.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0), c = C[`${l.id}:${x.id}.${n}`]; if (!m) return ""; b += m; nS++; if (c) { a += c.n; dS++; } return `<span class="${c ? "ok" : ""}">${c ? "✓ " : ""}${t} ${c ? c.n : m}</span>`; }).join(""); all += b; got += a; return row(`<a href="${x.play ? `play.html?id=${l.id}&s=${x.id === "pz" ? "t" : x.id.slice(1)}` : `learn.html?id=${l.id}&s=${x.id}`}">${x.n}</a>`, t, a, b); }).join("");
+    L.secs.sort((a, b) => (b.play || 0) - (a.play || 0)); const R = L.secs.map(x => { let a = 0, b = 0; const t = x.sts.map(([t], n) => { const m = (x.coin?.[n] || 0) + x.items.filter(i => i.st === n && i.k === "quiz").reduce((a, i) => a + i.per * i.qs.length, 0), c = C[`${l.id}:${x.id}.${n}`]; if (!m) return ""; b += m; nS++; if (c) { a += c.n; dS++; } return `<span class="${c ? "ok" : ""}">${c ? "✓ " : ""}${t} ${c ? c.n : m}</span>`; }).join(""); all += b; got += a; return row(`<a href="${x.seg ? `walk.html?id=${l.id}&n=${x.id.slice(1)}` : x.play ? `play.html?id=${l.id}&s=${x.id === "pz" ? "t" : x.id.slice(1)}` : `learn.html?id=${l.id}&s=${x.id}`}">${x.n}</a>`, t, a, b); }).join("");
     let fa = 0, fb = 0; const f = F.map(x => { const c = C[`${l.id}:film.${x[0]}`]; fb += x[2]; if (c) fa += c.n; return `<span class="${c ? "ok" : ""}">${c ? "✓ " : ""}${x[1]} ${x[2]}</span>`; }).join("");
     h += `<section class="sec"><h2>${ttl(l)}</h2><p>完成 ${dS}／${nS} 站，拿到 ${got + fa}／${all + fb} 枚</p><div class="pr"><i style="width:${(got + fa) / (all + fb) * 100}%"></i></div><div class="card"><table class="ct">${R}${F.length ? row("看影片", f, fa, fb) : ""}</table></div></section>`;
   }

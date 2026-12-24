@@ -118,3 +118,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 /* 橫的螢幕：影片放大，按鈕放右邊 */
 @media(min-width:800px) and (min-aspect-ratio:13/10){.stg{padding:12px 0 16px}.stg>.w:has(>.btns){display:grid;grid-template-columns:min(100% - 206px,calc((100vh - 150px)*16/9)) 190px;gap:16px;justify-content:center;align-items:center;max-width:1360px}.stg>.w:has(>.btns) .scr:not(.v){width:100%}.stg>.w:has(>.btns) .btns{flex-direction:column;align-items:stretch;margin:0}.stg>.w:has(>.btns) .btns .b{justify-content:center;text-align:center}}
+
+/* 細細走的五扇門 */
+.sg5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px}.sg5>*{background:#fff;border-radius:10px;overflow:hidden;color:var(--ink);text-decoration:none;display:block;padding-bottom:12px}.sg5 img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.sg5 b,.sg5 span{display:block;padding:0 16px}.sg5 b{font:400 20px/1.4 var(--hun);margin-top:12px}.sg5 span{color:var(--mut);font-size:15px}.sg5 div{background:#DCE6E4;color:#4A5F6C;padding-top:4px}
