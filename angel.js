@@ -1,6 +1,6 @@
 /* 小天使與小主人：我的信（當小主人）、當小天使（寫信、夜裡送信）、猜小天使。誰照顧誰，網站只告訴你自己照顧誰 */
 const gs = $(".gs"), cv = $("canvas"), c = cv.getContext("2d"), af = $("#af"), sy = $(".gc .sy"), bt = $(".gc .bt"), N7 = "一二三四五六七八九十";
-let A = null, S = null, R = null, tab = 1, CI = 0, seen = false, SC = null, W = 960, H = 430, P = false, last = 0, T = 0;
+let A = null, S = null, R = null, tab = 1, CI = 0, peek = false, SC = null, W = 960, H = 430, P = false, last = 0, T = 0;
 const say = x => { sy.innerHTML = x; }, mdd = d => `${+d.slice(5, 7)} 月 ${+d.slice(8)} 日`, addD = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), care = () => R.care[CI] || null;
 const btn = (...B) => bt.replaceChildren(...B.filter(Boolean).map(b => { const e = document.createElement(b.href ? "a" : "button"); e.className = "b " + (b.c || "line"); e.textContent = b.t; if (b.href) e.href = b.href; else e.onclick = () => { Snd.on(); b.f(); }; return e; }));
 const DK = () => `angel-${scope()}-${R.id}-${care()?.aid}`, bad = r => { if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); return ({ angel: "小主人換了，請重新整理網頁。", over: "這一輪已經揭曉了。", clue: "今天的第一封，要附一條線索。", many: "今天寫了很多封了，明天再寫。", self: "寫到自己的名字了，小主人一看就知道，換一句吧。", early: "還沒到揭曉的時候。", short: "再多寫一點，然後再送。" })[r.err] || errText(r); };
@@ -56,7 +56,7 @@ function nav() {
 }
 function go(n) { tab = n; nav(); [mine, give, guess][n - 1](); }
 const pickRound = () => A.rounds.length > 1 ? `<div class="pick2">${A.rounds.map((r, i) => `<button class="b s ${r === R ? "" : "line"}" data-r="${i}">${esc(r.name)}</button>`).join("")}</div>` : "";
-const bindRound = () => $$("[data-r]", af).forEach(b => b.onclick = () => { R = A.rounds[+b.dataset.r]; CI = 0; seen = false; go(R.ph === "guess" ? 3 : 1); });
+const bindRound = () => $$("[data-r]", af).forEach(b => b.onclick = () => { R = A.rounds[+b.dataset.r]; CI = 0; peek = false; go(R.ph === "guess" ? 3 : 1); });
 const left = () => R.day < 1 ? `${mdd(R.start)}開始` : R.ph === "guess" ? "揭曉的時候到了" : R.day === R.days ? "今天晚上七點揭曉" : `第 ${R.day} 天，再 ${R.days - R.day} 天揭曉`;
 /* 我的信 */
 function mine() {
@@ -73,7 +73,7 @@ function env(b, m) {
 /* 當小天使 */
 function give() {
   const K = care(); if (!K) { scene(homeScene()); say("這一輪你沒有小主人，好好收信就好。"); btn({ t: "看我的信", c: "lamp", f: () => go(1) }); af.innerHTML = pickRound(); bindRound(); return; }
-  if (!seen) { scene({ draw() { bg(); angel(W / 2, H * .8, H * .5); } }); say("這一頁寫著你的小主人是誰，旁邊沒有人的時候再打開。"); btn({ t: "只有我，打開", c: "lamp", f: () => { seen = true; give(); } }); af.innerHTML = pickRound(); bindRound(); return; }
+  if (!peek) { scene({ draw() { bg(); angel(W / 2, H * .8, H * .5); } }); say("這一頁寫著你的小主人是誰，旁邊沒有人的時候再打開。"); btn({ t: "只有我，打開", c: "lamp", f: () => { peek = true; give(); } }); af.innerHTML = pickRound(); bindRound(); return; }
   scene(careScene()); const today = K.sent.filter(m => m.d === A.today && m.ok >= 0), firstOne = !today.some(m => m.clue), wait = R.day < 1;
   say(wait ? `你的小主人是 <b>${esc(K.name)}</b>，別說出去。${mdd(R.start)}開始寫信。` : K.done ? `${esc(K.name)}${K.done.right ? "猜到是你了！" : "沒有猜到是你。"}` : `你的小主人是 <b>${esc(K.name)}</b>，別說出去。${today.length ? `今天送了 ${today.length} 封，還想寫就再寫一封。` : "今天還沒送信。"}`); btn(K.done ? { t: "看我的信", f: () => go(1) } : null);
   const st = m => m.ok === 0 ? "等老師看過再送" : m.ok < 0 ? `老師請你改一改${m.note ? `：${esc(m.note)}` : ""}` : m.open ? "他拆開了" : "還沒拆";
