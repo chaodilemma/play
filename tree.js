@@ -1,16 +1,16 @@
 /* 樹：畫法、葉子存哪裡、自己錄的聲音。登入的學生存到自己的帳號；沒登入的存在這台裝置 */
 const DAY3 = 3, cnN = "一二三四五六七八九十", tw = t => Math.floor((t + 288e5) / 864e5), md = t => { const d = new Date(t + 288e5); return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`; };
 const Tree = {
-  id: "", D: {}, A: {}, Z: 0, wall: null, local: true,      // D 每一節玩過沒有、A 每一題的回答（"節-題"）、Z 走完星光大道的時間、wall 班上的樹
+  id: "", D: {}, A: {}, G: {}, Z: 0, wall: null, local: true,      // D 每一節玩過沒有、A 每一題的回答（"節-題"）、G 闖過三關的紀錄、Z 走完星光大道的時間、wall 班上的樹
   async load(id) {
-    this.id = id; this.D = {}; this.A = {}; this.Z = 0; this.wall = null; this.local = who() !== "s"; if (who() === "t") return;
-    if (this.local) { try { const o = JSON.parse(LS.get("tree-" + id) || "{}") || {}; if (o.D) { this.D = o.D; this.A = o.A || {}; this.Z = o.Z || 0; } else this.D = o; } catch (e) { } return; }
+    this.id = id; this.D = {}; this.A = {}; this.G = {}; this.Z = 0; this.wall = null; this.local = who() !== "s"; if (who() === "t") return;
+    if (this.local) { try { const o = JSON.parse(LS.get("tree-" + id) || "{}") || {}; if (o.D) { this.D = o.D; this.A = o.A || {}; this.G = o.G || {}; this.Z = o.Z || 0; } else this.D = o; } catch (e) { } return; }
     const r = await api("/c/get", { ...auth(), lesson: id }); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other");
-    if (r.ok) { gotCoin(r); for (const k in r.w) { const v = r.w[k].v; if (!v) continue; if (/^t\d+$/.test(k)) this.D[k.slice(1)] = v; else if (/^a\d+-\d$/.test(k)) this.A[k.slice(1)] = v; else if (k === "tz") this.Z = v.at || 1; } }
+    if (r.ok) { gotCoin(r); for (const k in r.w) { const v = r.w[k].v; if (!v) continue; if (/^t\d+$/.test(k)) this.D[k.slice(1)] = v; else if (/^a\d+-\d$/.test(k)) this.A[k.slice(1)] = v; else if (/^gt\d+$/.test(k)) this.G[k.slice(2)] = v; else if (k === "tz") this.Z = v.at || 1; } }
   },
   at(n) { return this.D[n] ??= {}; },
   async put(item, v) {
-    if (who() === "t") return { ok: true }; if (this.local) { LS.set("tree-" + this.id, JSON.stringify({ D: this.D, A: this.A, Z: this.Z })); return { ok: true }; }
+    if (who() === "t") return { ok: true }; if (this.local) { LS.set("tree-" + this.id, JSON.stringify({ D: this.D, A: this.A, G: this.G, Z: this.Z })); return { ok: true }; }
     const r = await api("/c/put", { ...auth(), lesson: this.id, item, v }); if (r.err === "kick" || r.err === "idle") out(r.err === "idle" ? "idle" : "other"); if (r.ok) gotCoin(r); return r;
   },
   save(n) { const x = this.at(n); x.t = "玩過了"; return this.put("t" + n, x); },
@@ -22,8 +22,10 @@ const Tree = {
   verse(n) { return [1, 2, 3, 4, 5, 6].flatMap(j => this.ans(n, j).map(l => ({ ...l, s: +n, j }))); },
   leaves() { return [...new Set([...Object.keys(this.D), ...Object.keys(this.A).map(k => k.split("-")[0])])].flatMap(n => this.verse(n)).sort((a, b) => a.at - b.at); },
   played(n) { return !!this.D[n]?.done; },
-  /* 可以走星光大道：玩過，也答過一題 */
-  can(n) { return this.played(n) && this.verse(n).length > 0; },
+  /* 可以走星光大道：過了三關 */
+  can(n) { return !!this.G[n]; },
+  /* 走過星光大道。早先的星記在 D，現在記在闖關紀錄 */
+  star(n) { return this.G[n]?.star || this.D[n]?.star || 0; },
   wait() { const p = this.D[3]?.at; return p ? Math.max(0, DAY3 - (tw(Date.now()) - tw(p))) : null; },
   async getWall(cls) { const r = who() === "s" ? await api("/w/get", { ...auth(), lesson: this.id }) : who() === "t" && cls ? await api("/t/w/get", { ...auth(), lesson: this.id, cls }) : {}; return this.wall = r.ok && r.cls ? r : null; }
 };
