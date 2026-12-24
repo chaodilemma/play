@@ -28,5 +28,5 @@ const TOON = (() => {
   const SC = {}, K = { INK, cl, ez, sp, mix, g, P, S, O, R, T, face, man, HAT, coin, cloud, note, table, hills, arc };
   /* 把場景放進框裡，回傳 draw(k,t,m,w)；場景檔在 t/{篇}.js */
   const run = (box, id) => { const s = SC[id]; box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="動畫">${s.svg()}</svg>`); const v = box.querySelector("svg"), u = mk(v); s.init?.(u); const fit = () => v.setAttribute("viewBox", box.clientWidth / box.clientHeight > 1.5 ? "0 0 1600 900" : `${s.off ?? 330} 0 958 900`); fit(); addEventListener("resize", fit); return (k, t, m, w) => s.tick(u, k, t, m, w); };
-  run.add = (id, f) => SC[id] = f(K); run.cue = id => SC[id].cue || []; return run;
+  run.add = (id, f) => SC[id] = f(K); run.cue = id => SC[id].cue || []; run.get = id => SC[id]; run.mk = mk; return run;
 })();

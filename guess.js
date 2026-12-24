@@ -1,5 +1,5 @@
 /* 〈走，一萬步！〉的猜一猜：水、門、兩樣東西哪裡一樣。答對一題，亮一句原文 */
-function GUESS(u) {
+function GUESS1(u) {
   const { W, H, P } = u, Q = D.guess, F = '"Noto Sans TC",sans-serif', gy = H * (P ? .8 : .82); let k = 0, open = false, green = 0, spots = {}, sel = -1, glow = 0, fl = Array.from({ length: 5 }, (_, i) => i * 1.7), lv = Array.from({ length: 7 }, (_, i) => i / 7);
   const plate = (c, t, x, y, on) => { c.font = `700 ${P ? 27 : 24}px ${F}`; const w = c.measureText(t).width + 30; c.fillStyle = on ? "#FFE07A" : "rgba(255,255,255,.94)"; c.strokeStyle = on ? "#A8650A" : "#6B4522"; c.lineWidth = 3; c.beginPath(); c.roundRect(x - w / 2, y - 22, w, 44, 22); c.fill(); c.stroke(); c.fillStyle = "#3A2410"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, x, y + 1); c.textBaseline = "alphabetic"; };
   /* 水桶：不動的水，答對以後慢慢變綠、冒泡 */
@@ -23,3 +23,12 @@ function GUESS(u) {
       else { const r = P ? { x: W * .12, y: H * .3, w: W * .3, h: H * .42 } : { x: W * .15, y: H * .2, w: W * .2, h: H * .56 }; door(c, r, t, open); plate(c, "門軸", r.x + r.w / 2, r.y - 42, false); plate(c, "流水", W * (P ? .74 : .72), H * .42, false); if (glow) { const z = ez(glow); c.save(); c.translate(W * .52, H * .34); c.scale(z, z); circ(c, 0, 0, 74, "#A3263A"); circ(c, 0, 0, 64, "#C2394C"); c.fillStyle = "#FFF3C9"; c.font = '700 88px "LXGW WenKai TC",serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("動", 0, 4); c.textBaseline = "alphabetic"; c.restore(); } }
     } };
 }
+
+/* 其他篇共用的猜一猜：一題一張故事裡的圖，選錯給提示，答對亮一句原文 */
+function GUESS2(u) {
+  const { W, H, P } = u, Q = D.guess; let k = 0, z = 0, open = false; const im = D.gimg.map(s => pic(s.replace("img/", "")));
+  const ask = () => { open = false; u.say(Q[k].q); u.btn(...Q[k].o.map((o, i) => ({ t: o, f: () => pick(i) }))); }, pick = i => { if (open) return; if (i !== Q[k].a) { Snd.thud(); u.say(Q[k].h[i] || "再想一想。"); return; } open = true; z = 0; Snd.chime(); u.line(k); u.say(Q[k].say); u.btn(k < Q.length - 1 ? { t: "下一題", c: "lamp", f: () => { k++; ask(); } } : { t: "猜完了", c: "lamp", f: () => u.over(D.gend) }); if (u.P) $(".gc", gm).scrollIntoView({ block: "nearest" }); };
+  setTimeout(() => u.alive() && ask(), 0);
+  return { label: `猜一猜：${Q.length} 個和${NAME(1)}有關的謎題`, draw(c, dt, t) { const m = im[k]; c.fillStyle = "#F4E7C8"; c.fillRect(0, 0, W, H); if (rdy(m)) cover(c, m, 0, 0, W, H, .5, .5, calm ? 1 : 1.02 + Math.sin(t * .4) * .012); if (!open) { c.fillStyle = "rgba(16,41,61,.62)"; circ(c, W * .5, H * .5, H * .17, "rgba(16,41,61,.62)"); c.fillStyle = "#FFE07A"; c.font = `400 ${H * .24}px Huninn,"Noto Sans TC",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("？", W * .5, H * .51); c.textBaseline = "alphabetic"; } else { z = Math.min(1, z + dt * 1.4); if (z < 1 && !calm) { c.strokeStyle = `rgba(255,224,122,${1 - z})`; c.lineWidth = 12; c.beginPath(); c.arc(W * .5, H * .5, H * (.17 + z * .7), 0, 6.3); c.stroke(); } } } };
+}
+const GUESS = u => D.gimg ? GUESS2(u) : GUESS1(u);

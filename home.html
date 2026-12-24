@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=22251829">
+<link rel="stylesheet" href="app.css?v=a7cdeb0f">
 </head>
 <body>
 <header id="hd"></header>
@@ -37,7 +37,7 @@ header([["index.html", "大門"], ["#daily", "每天一則"], ["#day", "今天�
   /* 下拉選單只列做好的，最後放一個「建構中」 */
   $$(".pick form").forEach(f => {
     const L = s.lessons.filter(l => l.set === f.dataset.set).sort((a, b) => a.n - b.n), q = $("select", f);
-    q.innerHTML = L.map(l => `<option value="${l.id}">${esc(l.t)}</option>`).join("") + `<option value="" disabled ${L.length ? "" : "selected"}>建構中</option>`;
+    q.innerHTML = L.map(l => `<option value="${l.id}">${esc(l.lb || l.t)}</option>`).join("") + `<option value="" disabled ${L.length ? "" : "selected"}>建構中</option>`;
     q.disabled = $("button", f).disabled = !L.length; f.onsubmit = e => { e.preventDefault(); location.href = "lesson.html?id=" + q.value; };
   });
   $("#new").innerHTML = s.lessons.slice().sort((a, b) => b.at < a.at ? -1 : 1).slice(0, 6).map((l, i, A) => `<a class="nw" href="lesson.html?id=${l.id}"><img src="${esc(l.img)}" alt=""><span><b>${ttl(l)}</b><span class="sm mut">${l.at.slice(5).replace("-", " 月 ").replace(/^0/, "").replace(" 0", " ")} 日上架，${esc(l.grade)}</span></span></a>`).join("");
