@@ -34,20 +34,21 @@ async function logout() { await api(who() === "t" ? "/t/logout" : "/logout", aut
 function header(links) {
   const w = who(), name = LS.get("me") || "";
   $("#hd").className = "hd";
-  $("#hd").innerHTML = `<div class="w"><a class="logo" href="${w ? "home.html" : "index.html"}">Play經典！生活實驗室</a><nav>${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}${w === "t" ? '<a href="teacher.html">老師後台</a>' : w === "s" ? `<a href="my.html" id="cc" ${LS.get("coin") == null ? "hidden" : ""}>${COINSVG}${LS.get("coin")} 枚</a>` : ""}</nav>${w ? `<span class="sm mut">${esc(name)}　<a href="#" id="lo">登出</a></span>` : '<a href="index.html" class="b">登入</a>'}</div>`;
+  $("#hd").innerHTML = `<div class="w"><a class="logo" href="index.html" title="回大門">Play經典！生活實驗室</a><nav>${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}${w === "t" ? '<a href="teacher.html">老師後台</a>' : w === "s" ? `<a href="my.html" id="cc" ${LS.get("coin") == null ? "hidden" : ""}>${COINSVG}${LS.get("coin")} 枚</a>` : ""}</nav>${w ? `<span class="sm mut">${esc(name)}　<a href="#" id="lo">登出</a></span>` : '<a href="index.html" class="b">登入</a>'}</div>`;
   const lo = $("#lo"); if (lo) lo.onclick = e => { e.preventDefault(); logout(); };
 }
 const footer = t => { $("#ft").className = "w ft"; $("#ft").innerHTML = `<img src="img/logo.png" alt="沐林√國語文"><span>${t}</span>`; };
 /* 使用時間：有操作的那一分鐘才算；正在看影片、聽節目也算（最多連續兩小時）。一小時沒動就登出 */
 function beat() {
   if (who() !== "s") return;
-  let last = Date.now(), sent = 0; const act = () => { last = Date.now(); };
+  let last = Date.now(), sent = 0, put = 0; const act = () => { last = Date.now(); if (last - put > 1e4) LS.set("act", put = last); }, any = () => Math.max(last, +LS.get("act") || 0); act();
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => addEventListener(e, act, { passive: true }));
   const tick = async () => {
     const now = Date.now(), f = document.activeElement, watching = (f && f.tagName === "IFRAME") || $$("audio").some(a => !a.paused);
     const on = now - last < 6e4 || (watching && now - last < 72e5);
     if (on && now - sent > 55e3) { sent = now; const r = await api("/hb", auth()); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); }
-    if (!on && now - last > 36e5 && !watching) { await api("/logout", { ...auth(), why: "idle" }); return out("idle"); }
+    if (watching && on) LS.set("act", now);   /* 開兩個分頁時，別頁還在用，這一頁就不登出 */
+    if (!on && now - any() > 36e5 && !watching) { await api("/logout", { ...auth(), why: "idle" }); return out("idle"); }
   };
   tick(); setInterval(tick, 2e4);
 }

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7a774f76">
+<link rel="stylesheet" href="app.css?v=9c28a407">
 <style>
 body{background:#EFEDF3}a{color:var(--plum)}a:hover{color:#46274D}
 .th{background:var(--plum);color:#fff}.th .w{padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}.th h1{font-size:22px;margin-right:auto}.th a,.th button.t{color:#fff;padding:8px 0;background:none;border:0;border-bottom:3px solid transparent;text-decoration:none}.th button.t[aria-current=true]{border-color:var(--lamp)}.th a:hover{color:#fff;text-decoration:underline}
@@ -33,7 +33,7 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 </head>
 <body>
 <div id="app"></div><dialog id="d"></dialog>
-<script src="app.js?v=546e5d26"></script>
+<script src="app.js?v=6ef5df90"></script>
 <script src="angel-admin.js?v=644ca822"></script>
 <script src="read-admin.js?v=56aaaee0"></script>
 <script>
@@ -49,7 +49,7 @@ const cname = id => T.cls.find(c => c.id === id)?.name || "未分班", sname = i
 const sel = (n, L, v) => `<select name="${n}">${L.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 const clsL = () => [...(T.admin ? [[0, "未分班"]] : []), ...T.cls.map(c => [c.id, c.name])], grL = GR.map(g => [g, g || "不填"]);
 function login(m = "") {
-  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1><a href="index.html">回門口</a></div></header><form class="lg"><div class="card"><h2>老師登入</h2><label class="fld" style="margin-top:14px">EMAIL<input type="email" name="email" autocomplete="username" placeholder="管理者不用填"></label><label class="fld" style="margin-top:12px">密碼<input type="password" name="pw" autocomplete="current-password" required></label><p class="msg bad" role="alert">${esc(m)}</p><button class="b" style="width:100%">登入</button></div></form>`;
+  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1><a href="index.html">回大門</a></div></header><form class="lg"><div class="card"><h2>老師登入</h2><label class="fld" style="margin-top:14px">EMAIL<input type="email" name="email" autocomplete="username" placeholder="管理者不用填"></label><label class="fld" style="margin-top:12px">密碼<input type="password" name="pw" autocomplete="current-password" required></label><p class="msg bad" role="alert">${esc(m)}</p><button class="b" style="width:100%">登入</button></div></form>`;
   $("form", A).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; const r = await api("/t/login", { email: f.email.value, pw: f.pw.value.trim() }); b.disabled = false;
     if (!r.ok) return $(".msg", f).textContent = r.err === "bad" ? "EMAIL 或密碼對不上。" : r.err === "setup" ? "還沒設定管理者密碼（Cloudflare 的 ADMIN_PW，至少 8 個字）。" : errText(r);
     clearLogin(); LS.set("ttok", r.ttok); LS.set("me", r.name); load(); };

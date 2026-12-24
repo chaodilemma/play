@@ -1,7 +1,7 @@
 /* 一篇：先選「看全篇」或一節。登入的人點了就進線上講義；沒登入的人（和還沒做線上講義的篇）進試讀頁 */
 (async () => {
   const M = $("#main"), Q = new URLSearchParams(location.search), id = Q.get("id") || "ps001", s = await site(), info = s.lessons.find(l => l.id === id), N = "一二三四五六七八九十", GO = ["喊「弗」，停住她的腳", "推太陽，唸到天黑", "種一棵樹，找到水", "把糠吹走", "找出沒有根的假樹", "走一條沒有人看見的路"];
-  header(who() ? [["home.html#find", "選別篇"]] : [["index.html", "回門口"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
+  header(who() ? [["home.html#find", "選別篇"]] : [["index.html", "回大門"]]); footer("經文：《委辦譯本》、《和合本》"); beat();
   let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回去選別篇。</p><a class="b" href="' + (who() ? "home.html#find" : "index.html") + '">回去</a></div>'; return; }
   const V = ((await pub()).video || {})[id] || {}, inn = info.learn && who(), url = n => inn ? `learn.html?id=${id}&s=${n}` : `lesson.html?id=${id}&v=${n}`, r = Q.get("v");
   document.title = `${L.title}：${L.sub}｜Play經典！生活實驗室`;

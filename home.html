@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7a774f76">
+<link rel="stylesheet" href="app.css?v=9c28a407">
 </head>
 <body>
 <header id="hd"></header>
@@ -24,11 +24,11 @@
 <section class="w sec" id="listen"><h2>聽節目</h2><p class="mut" style="margin-bottom:20px">子蘇和子謐聊經典，適合和爸媽一起聽。</p><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=546e5d26"></script>
+<script src="app.js?v=6ef5df90"></script>
 <script src="dawn.js?v=0c15e239"></script>
 <script>
 if (!who()) location.replace("index.html");
-header([["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
+header([["index.html", "大門"], ["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
 (async () => {
   const s = await site(); $("#sp").src = s.spotify;
   /* 下拉選單只列做好的，最後放一個「建構中」 */

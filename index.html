@@ -11,8 +11,8 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7a774f76">
-</head>
+<link rel="stylesheet" href="app.css?v=9c28a407">
+<script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
 <section class="door night">
@@ -27,8 +27,9 @@
 <button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
 <p class="msg bad" role="alert" id="m" hidden></p>
 </form>
+<div class="inn"><p class="hi"></p><a class="b lamp" href="home.html">進去</a><a class="b" id="tb" href="teacher.html" hidden>老師後台</a><p class="sm"><a href="#" id="lo">登出</a></p></div>
 <div id="a2"></div>
-<p class="sm" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
+<p class="sm gst" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
 </div>
 </section>
 <section class="w sec">
@@ -46,21 +47,23 @@
 </section>
 <section class="w sec row" style="gap:32px">
 <div style="flex:3 1 480px">
-<h2 style="margin-bottom:16px">免登入，先讀一篇</h2>
-<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上至國中適用</span></span><span class="b">開始試讀</span></span></a>
-<div class="ask" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
+<h2 style="margin-bottom:16px"><span class="gst">免登入，</span>先讀一篇</h2>
+<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上至國中適用</span></span><span class="b">開始<span class="gst">試</span>讀</span></span></a>
+<div class="ask gst" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上孩子的年級。</p><a class="b" id="line">加 LINE 申請</a></div></div>
 </div>
 <div style="flex:2 1 320px">
 <h2 style="margin-bottom:16px">聽節目</h2>
-<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。登入以後，首頁每天放一章。</p><p style="margin-top:8px"><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div>
+<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。<span class="gst">登入以後，裡面每天放一章。</span></p><p style="margin-top:8px"><a class="inn" href="home.html#day" style="margin-right:1em">聽今天的一章</a><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div>
 </div>
 </section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=546e5d26"></script>
+<script src="app.js?v=6ef5df90"></script>
 <script>
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
-if (who() && !why) location.replace("home.html");
+/* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */
+const door = () => { document.documentElement.classList.toggle("on", !!who()); $(".hi").innerHTML = who() ? `${esc(LS.get("me") || "")}，歡迎回來。` : ""; $("#tb").hidden = who() !== "t"; };
+door(); addEventListener("pageshow", door); addEventListener("storage", door); $("#lo").onclick = e => { e.preventDefault(); logout(); };
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
 footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
 site().then(s => { $("#sp").src = s.spotify; $("#sp2").href = s.dawn.replace("/embed", "").split("?")[0]; $("#line").href = s.line; });
