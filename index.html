@@ -11,7 +11,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=ff5d1f6f">
+<link rel="stylesheet" href="app.css?v=1ece6f05">
 </head>
 <body>
 <main>
@@ -52,7 +52,7 @@
 </div>
 <div style="flex:2 1 320px">
 <h2 style="margin-bottom:16px">聽節目</h2>
-<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀新約一章、舊約一章，安靜想一想，再一起禱告。</p><iframe class="sp sp2" id="sp2" title="筆下晨曦 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。登入以後，首頁每天放一章。</p><p style="margin-top:8px"><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div>
 </div>
 </section>
 </main>
@@ -63,7 +63,7 @@ const why = new URLSearchParams(location.search).get("why"), say = (t, bad = tru
 if (who() && !why) location.replace("home.html");
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
 footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
-site().then(s => { $("#sp").src = s.spotify; $("#sp2").src = s.dawn; $("#line").href = s.line; });
+site().then(s => { $("#sp").src = s.spotify; $("#sp2").href = s.dawn.replace("/embed", "").split("?")[0]; $("#line").href = s.line; });
 $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
