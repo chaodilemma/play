@@ -97,12 +97,14 @@ function side() {
   $$("[data-s]").forEach(b => b.onclick = () => go(+b.dataset.s, "stay"));
 }
 const name = s => `${s.n}：${bare(s.t)}`;
+/* 寫作的旁邊放原文，寫到一半不用捲回去找 */
+const orig = () => { const v = D.verses?.[+sec.id - 1], P = D.text || (v ? [v.r.join("")] : D.one && D.verses ? [D.verses[0].r.join("")] : null); return P ? `<details class="fd og" ${innerWidth >= 860 || P.join("").length < 60 ? "open" : ""}><summary>看原文</summary>${P.map(p => `<p class="kai">${esc(p)}</p>`).join("")}</details>` : ""; };
 function go(s, focus = true) {
   const y0 = $(".sts").getBoundingClientRect().top; st = s; side(); const M = $(".mn"), I = sec.items.filter(i => i.st === s), sn = sec.sts.length; M.innerHTML = "";
   const lock = I.find(i => i.after && !done({ id: i.after }) && !T), af = I.find(i => i.after)?.after, ak = af && (T ? full[af].key : W[af]?.key);
   if (lock) { const x = el('<section class="it"><h2>先寫完你的文章</h2><p class="do">你的文章交出去以後，這裡才會打開老師的範文。</p><button class="b">回去寫</button></section>'); $("button", x).onclick = () => go(s - 1); M.append(x); }
   else { if (ak) M.append(el(`<section class="it"><h2>${ak.h}</h2><div class="model">${ak.a.map(x => `<p>${x}</p>`).join("")}</div></section>`));
-    I.forEach(i => { const x = el(`<section class="it" id="i-${i.id}"><h2>${i.t}</h2>${i.k === "med" ? `<p class="med">${i.do}</p>` : i.do ? `<p class="do">${i.do}</p>` : ""}<div></div></section>`); M.append(x); VIEW[i.k]($(":scope>div", x), i); x.addEventListener("click", e => e.target.closest("[data-old]") && showOld(i)); const w = W[i.id]; if (w && w.seen === 0) { w.seen = 1; api("/c/seen", { ...auth(), lesson: id, item: i.id }); } }); }
+    I.forEach(i => { const wr = i.k === "write" || i.k === "med", x = el(`<section class="it${wr ? " wr" : ""}" id="i-${i.id}">${wr ? "<header>" : ""}<h2>${i.t}</h2>${i.k === "med" ? `<p class="med">${i.do}</p>` : i.do ? `<p class="do">${i.do}</p>` : ""}${wr ? orig() + "</header>" : ""}<div></div></section>`); M.append(x); VIEW[i.k]($(":scope>div", x), i); x.addEventListener("click", e => e.target.closest("[data-old]") && showOld(i)); const w = W[i.id]; if (w && w.seen === 0) { w.seen = 1; api("/c/seen", { ...auth(), lesson: id, item: i.id }); } }); }
   /* 第一站的最上面：原文；「開始以前」放歌 */
   if (s === 0 && AU) { const v = D.verses?.[+sec.id - 1], x = document.createElement("div"); if (sec.id === "0" && D.song) { M.prepend(x); song(x, D.song, AU); } else if (v) { const q = el('<section class="it"><h2>先讀原文</h2><p class="do">跟著朗讀唸一遍，再往下做。</p><div></div></section>'); M.prepend(q); verse($("div", q), v, AU); } }
   const n = L.secs.indexOf(sec), to = L.secs[n + 1], pick = "lesson.html?id=" + id, nx = el(`<div class="nx">${s === sn - 1 ? `<a class="b line" href="${pick}">${D.one ? "回到這一篇" : "回去選一節"}</a>` : ""}${s < sn - 1 ? `<button class="b lamp">下一站：${sec.sts[s + 1][0]}</button>` : to && sec.id !== "0" ? `<button class="b lamp">接著做，${name(to)}</button>` : ""}</div>`); M.append(nx);

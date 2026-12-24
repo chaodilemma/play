@@ -63,7 +63,7 @@ const MARK = (() => {
   }
   function undo() { if (!U.length) return; M = JSON.parse(U.pop()); save(); notes(); draw(); tools(); }
   /* ── 手指、滑鼠、觸控筆：用過觸控筆以後，手指就只負責捲動 ── */
-  const P = new Map(); let pan = null, isPen = false, erased = 0, typing = false; const scr = y => big ? sh.scrollBy(0, y) : scrollBy(0, y);
+  const P = new Map(); let pan = null, isPen = false, erased = 0, typing = false, hop = 0; const scr = y => big ? sh.scrollBy(0, y) : scrollBy(0, y);
   const seg = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = x * x + y * y, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / l)) : 0; return Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); };
   function erase(p) {
     const o = O0(), keep = M.filter(m => { if (m.t === "h") { const b = find(m); return !b || !rects(b, m.a, m.b).some(q => { const x = q.left - o[0], y = q.top - o[1]; return p[0] > x - 3 && p[0] < x + q.width + 3 && p[1] > y - 2 && p[1] < y + q.height + 2; }); }
@@ -71,8 +71,10 @@ const MARK = (() => {
     if (keep.length < M.length) { if (!erased) { snap(); erased = 1; } const n = M.some(m => m.t === "n" && !keep.includes(m)); set(keep); if (n) notes(); }
   }
   function wire() {
-    pad.onpointerdown = e => {
-      typing = document.activeElement?.tagName === "TEXTAREA"; if (tool === "n" || e.button) return; e.preventDefault(); if (typing) document.activeElement.blur(); if (e.pointerType === "pen") isPen = true; if (live?.pen) return; P.set(e.pointerId, e.clientY); try { pad.setPointerCapture(e.pointerId); } catch (x) { }
+    /* 點到作答框：工具先放下，讓他直接在框裡打字 */
+    const field = e => { pad.style.pointerEvents = "none"; const f = document.elementFromPoint(e.clientX, e.clientY)?.closest("textarea,input,select"); pad.style.pointerEvents = ""; return f && !ox.contains(f) ? f : null; };
+    pad.onpointerdown = e => { const f = !P.size && field(e); if (f) { e.preventDefault(); hop = 1; pick("sel"); say("作答直接打在框裡。要畫的時候，再選一枝筆。"); f.focus({ preventScroll: true }); return; } hop = 0;
+      typing = nts.contains(document.activeElement); if (!typing) document.activeElement?.blur?.(); if (tool === "n" || e.button) return; e.preventDefault(); if (typing) document.activeElement.blur(); if (e.pointerType === "pen") isPen = true; if (live?.pen) return; P.set(e.pointerId, e.clientY); try { pad.setPointerCapture(e.pointerId); } catch (x) { }
       if (P.size > 1 || isPen && e.pointerType === "touch") { live = null; pan = e.pointerId; draw(); return; } const q = here(e);
       if (tool === "e") { erased = 0; erase(q); } else if (HC[tool]) { const c = charAt(...q, 26); live = c ? { h: 1, a: c, b: c, q, mv: false, pen: e.pointerType === "pen" } : null; } else { live = { p: [q], c: tool[1], pen: e.pointerType === "pen" }; draw(); }
     };
@@ -86,7 +88,7 @@ const MARK = (() => {
       if (l.h) { if (l.mv) return addH(tool, span(l.a, l.b)); const b = B[l.a[0]], s = b.s; let i = l.a[1], j = i; while (i > 0 && !/[，。！？；：、]/.test(s[i - 1])) i--; while (j < s.length && !/[，。！？；：、]/.test(s[j])) j++; while (i < l.a[1] && /[「『」』（\s]/.test(s[i])) i++; while (j > l.a[1] + 1 && /[「『」』）\s]/.test(s[j - 1])) j--; return addH(tool, [[l.a[0], i, Math.max(j, i + 1)]]); }
       const p = l.p, mx = p.reduce((a, b) => a + b[0], 0) / p.length, my = p.reduce((a, b) => a + b[1], 0) / p.length, m = { t: "p", c: l.c }; if (!pos(m, mx, my)) return draw(); const r = box(find(m).e); m.p = p.flatMap(a => [Math.round((a[0] - r.x) * 10) / 10, Math.round((a[1] - r.y) * 10) / 10]); snap(); set([...M, m]);
     };
-    pad.onclick = e => { if (tool !== "n") return; if (typing) { typing = false; return; } const p = here(e), m = { t: "n", c: "b", s: "" }; if (!pos(m, p[0], p[1] - 14)) return; M = [...M, m]; const t = card(m); place(); t.focus({ preventScroll: true }); tools(); };
+    pad.onclick = e => { if (tool !== "n" || hop) return; if (typing) { typing = false; return; } const p = here(e), m = { t: "n", c: "b", s: "" }; if (!pos(m, p[0], p[1] - 14)) return; M = [...M, m]; const t = card(m); place(); t.focus({ preventScroll: true }); tools(); };
   }
   const Snd1 = () => { }, sw = c => `<i style="background:${c}"></i>`;
   /* ── 工具列 ── */
@@ -104,7 +106,7 @@ const MARK = (() => {
   const pick = t => { tool = t; if (t !== "sel") hid = false; tools(); draw(); }, say = t => { const p = $("p", bar); p.textContent = t || TIP[tool] + (who() === "s" ? (tool === "sel" || innerWidth > 640 ? "　老師看得到你的筆記。" : "") : who() ? "" : "　沒有登入，只存在這台裝置。"); };
   function tools() {
     if (!bar) return; bar.hidden = !open || !sh; pill.hidden = open || !sh || !see; $$("[data-t]", bar).forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tool)); $("[data-u]", bar).disabled = !U.length; $("[data-w]", bar).disabled = !M.length; $("[data-h]", bar).textContent = hid ? "顯示筆跡" : "收起筆跡"; $("[data-h]", bar).disabled = !M.length; $("[data-z]", bar).textContent = big ? "縮回來" : "放大"; $$("[data-s]", bar).forEach(b => b.hidden = !big); $("[data-w]", bar).hidden = !!big;
-    pad.className = "mkp" + (tool === "sel" ? "" : tool === "n" ? " on tx" : " on"); nts.className = "mkt" + (tool === "sel" || tool === "n" ? "" : " off"); say(); document.documentElement.style.setProperty("--mkh", bar.hidden ? "0px" : bar.offsetHeight + "px");
+    pad.className = "mkp" + (tool === "sel" ? "" : tool === "n" ? " on mkw" : " on"); nts.className = "mkt" + (tool === "sel" || tool === "n" ? "" : " off"); say(); document.documentElement.style.setProperty("--mkh", bar.hidden ? "0px" : bar.offsetHeight + "px");
   }
   addEventListener("keydown", e => { if (!open || !sh || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); } if (e.key === "Escape") tool === "sel" ? big && zoom(0) : pick("sel"); }); addEventListener("resize", () => { tools(); later(); });
   function off() { if (!sh) return; if (tm) push(); mo?.disconnect(); ro?.disconnect(); io?.disconnect(); see = false; if (big) { big = 0; sh.classList.remove("mkbig"); document.documentElement.classList.remove("nosc"); } ox.remove(); sh = null; doc = ""; open = false; tool = "sel"; tools(); }
