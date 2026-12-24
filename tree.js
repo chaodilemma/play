@@ -24,8 +24,8 @@ const Tree = {
   played(n) { return !!this.D[n]?.done; },
   /* 可以走星光大道：過了三關 */
   can(n) { return !!this.G[n]; },
-  /* 走過星光大道。早先的星記在 D，現在記在闖關紀錄 */
-  star(n) { return this.G[n]?.star || this.D[n]?.star || 0; },
+  /* 一節一顆星：過了三關，也走過星光大道 */
+  star(n) { return this.G[n]?.star || 0; }, stars() { return [1, 2, 3, 4, 5, 6].map(n => this.star(n) ? 1 : 0); },
   wait() { const p = this.D[3]?.at; return p ? Math.max(0, DAY3 - (tw(Date.now()) - tw(p))) : null; },
   async getWall(cls) { const r = who() === "s" ? await api("/w/get", { ...auth(), lesson: this.id }) : who() === "t" && cls ? await api("/t/w/get", { ...auth(), lesson: this.id, cls }) : {}; return this.wall = r.ok && r.cls ? r : null; }
 };
@@ -55,6 +55,8 @@ const Snd = {
   pop() { this.tone(420, .12, .16, "sine", 760); }, step() { this.puff(.09, .16); }, thud() { this.tone(120, .22, .25, "sine", 60); }, chime() { [659, 784, 988].forEach((f, i) => setTimeout(() => this.tone(f, .7, .09), i * 130)); }
 };
 const circ = (c, x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); }, oval = (c, x, y, a, b, r, f) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fillStyle = f; c.fill(); };
+const star5 = (c, x, y, r, f, a = 0) => { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a - 1.571 + i * .6283, R = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(q) * R, y + Math.sin(q) * R); } c.closePath(); c.fillStyle = f; c.fill(); };
+const STP = [[-62, -232], [0, -300], [62, -232], [-88, -150], [0, -168], [88, -150]];
 /* 樹：x,y 是樹根的位置；s＝1 時高約 300。sw 被風吹歪多少；g 長多大；fr 幾顆果子；dry 枯；L 葉子（留下的句子） */
 const FR = [[-46, -196], [44, -262], [-2, -170], [66, -150], [-70, -140], [4, -240], [-34, -278], [30, -200]];
 const LFP = [[-104, -128], [104, -128], [-88, -214], [88, -216], [-52, -300], [54, -298], [0, -322], [-112, -176], [112, -174], [-22, -118], [24, -116], [0, -210], [-66, -168], [68, -186], [-26, -238], [30, -152], [-90, -104], [92, -104], [-70, -258], [72, -258]];
@@ -66,6 +68,8 @@ function drawTree(c, x, y, s, o = {}) {
   B.forEach(b => circ(c, b[0], b[1], b[2] + 5, G[0])); B.forEach(b => circ(c, b[0], b[1], b[2], G[1])); circ(c, B[2][0] - 26 * k, B[2][1] - 30 * k, 26 * k, dry ? "#C2B96C" : "#74B75F");
   for (let i = 0; i < Math.min(fr, FR.length); i++) { const [p, q] = FR[i]; circ(c, p * k + sw * (-q / 150), q * k, 14, "#8E2B14"); circ(c, p * k + sw * (-q / 150), q * k, 12, "#E2532F"); circ(c, p * k + sw * (-q / 150) - 4, q * k - 4, 3.4, "#F7B49C"); }
   L.forEach((l, i) => { const r = Math.floor(i / LFP.length), [p, q] = LFP[i % LFP.length], X = p * k * (1 - r * .16) + sw * (-q / 150), Y = q * k + r * 13, z = l.z ?? 1; c.save(); c.translate(X, Y); c.rotate((i % 2 ? .5 : -.5) + Math.sin(t * 1.6 + i) * .08); c.scale(z * 1.45, z * 1.45); l.bud ? budShape(c) : leafShape(c, ["#F6D35E", "#F4B04A", "#CDE07A", "#F59A7C", "#9ED8C0", "#F2E29A"][(l.s - 1) % 6]); c.restore(); });
+  /* 六節六顆星：得到的亮，還沒得到的留一個淡淡的位子 */
+  if (o.st) o.st.forEach((on, i) => { const X = STP[i][0] * k + sw * (-STP[i][1] / 150), Y = STP[i][1] * k; if (on) { circ(c, X, Y, 27, "rgba(255,236,150,.5)"); star5(c, X, Y, 23, "#8A5A00", Math.sin(t * 1.5 + i) * .12); star5(c, X, Y, 18.5, "#FFD83D", Math.sin(t * 1.5 + i) * .12); } else star5(c, X, Y, 15, "rgba(255,255,255,.3)"); });
   if (o.fl) for (let i = 0; i < o.fl; i++) { const [p, q] = LFP[(i * 7 + 3) % LFP.length], X = p * .82 + sw * (-q / 150) + (i % 3 - 1) * 16, Y = q * .94 + (i % 2) * 14; for (let j = 0; j < 5; j++) circ(c, X + Math.cos(j * 1.257 + i) * 9, Y + Math.sin(j * 1.257 + i) * 9, 8, i % 2 ? "#FBD3DE" : "#F7B6C9"); circ(c, X, Y, 5, "#F6C843"); }
   c.restore();
 }

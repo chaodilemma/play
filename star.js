@@ -1,6 +1,6 @@
 /* 星光大道：先看他的背影走上紅毯，燈一盞一盞亮；門打開，換到舞台，打出名字和經文 */
 const LOOK = { g: ["女生", "wgf.webp", "wgb.webp"], b: ["男生", "wbf.webp", "wbb.webp"], m: ["小沐", "mu1.png", "mu2.png"] }, NT = [523, 587, 659, 784, 880, 988, 1047, 1175, 1319, 1568];
-const STARS = [[.5, .1], [.27, .3], [.73, .3], [.19, .56], [.81, .56], [.5, .86]], star5 = (c, x, y, r, f, a = 0) => { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a - 1.571 + i * .6283, R = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(q) * R, y + Math.sin(q) * R); } c.closePath(); c.fillStyle = f; c.fill(); };
+const STARS = [[.5, .1], [.27, .3], [.73, .3], [.19, .56], [.81, .56], [.5, .86]];
 /* o：n 第幾節（0＝六節都走完）、name 名字、look 造型、lines 經文、img 圖、got 已經有的星、L 葉子、end 結束後要做的事 */
 function starScene(u, o) {
   const { W, H, P } = u, all = !o.n, [, F, B] = LOOK[o.look], fi = pic(F), bi = pic(B), im = pic(o.img), ch = [...o.lines.join("")]; let T = calm ? 7 : 0, lamp = 0, sh = 0, dropped = 0, conf = [], fw = [], song = null, ended = false; Snd.open(); if (!calm) Snd.roll(1.9);
