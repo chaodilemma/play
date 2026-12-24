@@ -27,6 +27,7 @@ dialog{border:0;border-radius:12px;padding:26px 28px;width:min(560px,calc(100vw 
 .qs{list-style:none;margin:8px 0 0;padding:0}.qs button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #DDD8E4;background:none;padding:10px 4px}.qs button[aria-current=true]{background:var(--glow)}.qs button:hover{background:#F4F1F7}
 .lk{border:0;background:none;padding:0;color:var(--plum);text-decoration:underline;text-underline-offset:3px;font-weight:inherit;text-align:left}.scl{max-height:240px;overflow:auto;margin-top:6px;padding-right:8px}.scl>p{padding:5px 0;border-bottom:1px solid #E9E5EE}.ov th,.ov td{padding:10px 8px;text-align:center;font-size:15px}.ov table{min-width:900px}.ov th:first-child{text-align:left;white-space:nowrap}.ov .lk{white-space:nowrap}dialog .note:last-child{border-bottom:1px solid #DDD8E4}
 td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-radius:10px;padding:18px 28px;margin-top:20px}summary{font-family:var(--hun);font-size:22px;cursor:pointer}details h3{font-size:19px;color:var(--plum);margin:18px 0 4px}details p{margin:4px 0}details .tw{border-radius:0;margin-top:6px}details table{min-width:520px}
+.rc{margin-top:20px}.au{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 10px}.au audio{flex:1 1 260px;max-width:520px;height:46px}.chs{font:500 27px/1.6 "LXGW WenKai TC",serif;margin:6px 0}.chs button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;border-radius:4px 4px 0 0;padding:2px 3px;min-width:36px;min-height:44px}.chs button:hover{background:#F4F1F7}.chs button[aria-pressed=true]{background:#FBDCCB;border-color:var(--red);color:var(--red);font-weight:700}.chs i{font-style:normal}.lv3 small{display:block;font-weight:500;font-size:14px}.rc .lv3 button{padding:8px 16px;text-align:left;flex:1 1 170px}
 .ppl{border:2px solid #C9C0D2;border-radius:8px;padding:8px 16px 12px;margin:6px 0 10px;max-height:260px;overflow:auto}.ppl legend{padding:0 6px;font-weight:700}.ppl label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:17px}.ppl input{width:22px;height:22px;min-height:0;accent-color:var(--plum)}
 </style>
 </head>
@@ -34,6 +35,7 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 <div id="app"></div><dialog id="d"></dialog>
 <script src="app.js"></script>
 <script src="angel-admin.js"></script>
+<script src="read-admin.js"></script>
 <script>
 const A = $("#app"), D = $("#d"); let T = null, tab = "learn", S = null, K = null, LS0 = "", SS0 = "", CUR = null;
 const GR = ["", "國小三年級", "國小四年級", "國小五年級", "國小六年級", "國中七年級", "國中八年級", "國中九年級", "其他"];
@@ -53,7 +55,7 @@ function login(m = "") {
     clearLogin(); LS.set("ttok", r.ttok); LS.set("me", r.name); load(); };
 }
 async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); draw(); }
-const TABS = () => [["learn", "學習"], ["stu", "學生"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
+const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
 function draw() {
   A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
   $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
@@ -75,7 +77,7 @@ const fin = (i, w) => !!w && w.v != null && (i.k === "pick" || i.k === "choice" 
 /* 一個學生的金幣和全部紀錄 */
 async function stuLog(s) {
   const r = await call("/t/stu/log", { id: s.id }); if (!r.ok) return alertBox(errText(r)); const L = {}; for (const l of S.lessons.filter(l => l.learn)) { const q = K?.L.id === l.id ? K : await call("/t/c/get", { lesson: l.id }); if (q.ok) q.L.secs.forEach(x => x.items.forEach(i => L[l.id + "|" + i.id] = [x, i])); }
-  const w = r.purse, use = r.coin.filter(c => c.n < 0), what = x => { if (x.k === "lab") { const o = JSON.parse(x.v || "{}"); return `實驗紀錄：${esc(o.t)}`; } if (x.k === "film") return "看完一支影片"; if (x.k === "angel") return "寫了一封小天使的信"; const g = L[x.lesson + "|" + x.item]; if (!g) return "做了一題"; const n = `${g[0].n}「${bare(g[1].t)}」`; return x.k === "re" ? `${esc(x.by)}回了${n}${x.lv != null ? "，" + LV[x.lv] : ""}` : `<button class="lk" data-h="${x.lesson}|${x.item}">${n}</button>${x.k === "quiz" ? `，答對 ${x.ok} 題` : x.k === "leaf" ? `，第 ${x.v} 遍` : x.ok === 1 ? "，答對" : x.ok === 0 ? "，沒答對" : "，交出"}`; };
+  const w = r.purse, use = r.coin.filter(c => c.n < 0), what = x => { if (x.k === "lab") { const o = JSON.parse(x.v || "{}"); return `實驗紀錄：${esc(o.t)}`; } if (x.k === "film") return "看完一支影片"; if (x.k === "angel") return "寫了一封小天使的信"; if (x.k === "read" || x.k === "rr") return `${x.k === "rr" ? `${esc(x.by)}聽了朗讀第` : "交了朗讀第"}${"一二三四五六七八九十"[x.item.slice(1) - 1]}節${x.k === "rr" ? "，" + RLV[x.lv] : ""}`; const g = L[x.lesson + "|" + x.item]; if (!g) return "做了一題"; const n = `${g[0].n}「${bare(g[1].t)}」`; return x.k === "re" ? `${esc(x.by)}回了${n}${x.lv != null ? "，" + LV[x.lv] : ""}` : `<button class="lk" data-h="${x.lesson}|${x.item}">${n}</button>${x.k === "quiz" ? `，答對 ${x.ok} 題` : x.k === "leaf" ? `，第 ${x.v} 遍` : x.ok === 1 ? "，答對" : x.ok === 0 ? "，沒答對" : "，交出"}`; };
   box(`<h2>${esc(s.name)}的金幣和紀錄</h2><p>現在有 <b>${w.left}</b> 枚，一共拿到 ${w.got} 枚，換掉 ${w.used} 枚。每 ${w.lot} 枚換 1 次抽獎${w.left >= w.lot ? `，可以換 ${Math.floor(w.left / w.lot)} 次` : `，還差 ${w.lot - w.left} 枚`}。</p><form class="g" style="align-items:end"><label class="fld">換掉幾枚<input name="n" type="number" min="1" max="${w.left}" value="${w.lot}" required></label><label class="fld">換什麼<input name="why" value="換 1 次抽獎" maxlength="60"></label><button class="b" ${w.left ? "" : "disabled"}>換掉</button></form><p class="msg bad" role="alert"></p>${use.map(c => `<p class="note">${dt(c.at)}　${esc(c.why)}，${-c.n} 枚　<button class="lk" data-un="${esc(c.k)}">還給學生</button></p>`).join("")}
 <h3 style="font-size:20px;margin-top:18px">拿到的金幣</h3><div class="scl">${r.coin.filter(c => c.n > 0).map(c => `<p>${dt(c.at)}　${esc(c.why)}<b style="float:right">${c.n}</b></p>`).join("") || "<p>還沒有。</p>"}</div><h3 style="font-size:20px;margin-top:18px">做過的每一件事</h3><p class="sm mut">點題目，可以看他每一次寫了什麼。</p><div class="scl">${r.hist.map(x => `<p>${dt(x.at)}　${what(x)}</p>`).join("") || "<p>還沒有。</p>"}</div><div class="btns" style="margin-top:14px"><button class="b line" data-x>關掉</button></div>`);
   const again = async q => { if (!q.ok) return $(".msg", D).textContent = q.err === "coin" ? "金幣不夠換。" : errText(q); T.stu.find(x => x.id === s.id).coin = q.purse.left; if (tab === "stu") VIEW.stu($("#v")); await stuLog(s); };
@@ -89,7 +91,7 @@ async function oldOnes(s, lesson, item, [x, i], back) {
   box(`<h2>${esc(s.name)}　${x.n}</h2><p class="mut">${i.t}</p><div class="scl" style="max-height:56vh">${r.list.map(h => `<div class="note"><span class="sm mut">${dt(h.at)}</span><p>${one(h)}</p></div>`).join("") || "<p>這一題是完整紀錄上線以前做的，只留下最後一次。</p>"}</div><div class="btns" style="margin-top:14px"><button class="b line" id="bk">${back ? "回上一頁" : "關掉"}</button></div>`); $("#bk").onclick = back || close;
 }
 const VIEW = {
-  angel: v => ANGEL(v),
+  angel: v => ANGEL(v), read: v => READS(v),
   /* 班上的樹：學生想給同學看的句子，按過才打開 */
   async wall(v) {
     v.innerHTML = '<p class="mut">讀取中…</p>'; const r = await call("/t/w/list"); if (tab !== "wall") return; if (!r.ok) return r.err === "kick" ? 0 : v.innerHTML = `<h2>班上的樹</h2><div class="card" style="margin-top:16px"><p>${r.err === "path" ? "Cloudflare 的小程式還是第四版，換上第五版以後，這一頁就能用。" : esc(errText(r))}</p></div>`;
