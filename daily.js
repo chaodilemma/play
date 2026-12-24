@@ -1,12 +1,12 @@
 /* 每天一則古文。兩種走法：先看動畫再答（小朋友）、直接讀原文（國中以上） */
 const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMedia("(prefers-reduced-motion:reduce)").matches;
 (async () => {
-  const A = await getJSON("data/daily.json"), D = A.find(x => x.id === cd.q) || A[0], main = $("#main"); document.title = `${D.t}｜每天一則古文`;
-  header([["index.html", "大門"], ["home.html", "首頁"]]); footer("每天一則古文"); beat();
-  main.innerHTML = `<section class="w dp"><div class="dt"><h1>${esc(D.t)}</h1><span class="mut">每天一則古文，選自${esc(D.src)}</span></div>
+  const Y = await daily(), now = Y.at(Y.n), X = Y.L.find(x => x.id === cd.q) || now, isT = X.id === now.id, D = await getJSON(`data/d/${X.id}.json`); let ix = Y.n; while (ix > 0 && Y.at(ix).id !== X.id) ix--; const dd = isT ? Y.today : Y.at(ix).id === X.id ? Y.date(ix) : ""; await new Promise((f, e) => { const s = document.createElement("script"); s.src = `t/${D.id}.js`; s.onload = f; s.onerror = e; document.body.append(s); }); const main = $("#main"); document.title = `${D.t}｜每天一則古文`;
+  header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : []), ["#old", "補看"]].filter(x => x[0] !== "#old" || Y.n)); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin")); footer("每天一則古文"); beat();
+  main.innerHTML = `<section class="w dp"><div class="dt"><h1>${esc(D.t)}</h1><span class="mut">${dd ? mdw(dd) + "，" : ""}選自${esc(D.src)}</span></div>
 <div class="tn"><div class="sc"><div class="go"><button class="b lamp" data-g="a">先看動畫再答<small>小朋友從這裡開始</small></button><button class="b wh" data-g="r">直接讀原文<small>國中、高中和大人</small></button></div></div><div class="pg"><i></i></div><div class="cp" aria-live="off"><div><p>點一個按鈕開始。</p></div></div></div>
 <div class="dc" hidden><button class="b line" data-c="pp">暫停</button><button class="b line" data-c="re">從頭再看</button><button class="b line" data-c="sk">跳到題目</button></div><div id="af"></div></section>
-<section class="w dp mo"><h2>其他幾則</h2><div class="btns">${A.filter(x => x !== D).map(x => `<a class="b line" href="daily.html?d=${x.id}">${esc(x.t)}</a>`).join("")}</div></section>`;
+${Y.n ? `<section class="w dp mo" id="old"><h2>前幾天的古文</h2><p class="mut">錯過的都可以補看；金幣只有當天那一則有。</p><div class="ol">${[...Array(Math.min(Y.n, Y.L.length)).keys()].map(i => Y.n - i - (isT ? 1 : 0)).filter(i => i >= 0 && Y.at(i).id !== X.id).map(i => `<a href="daily.html${i === Y.n ? "" : "?d=" + Y.at(i).id}"><span>${i === Y.n ? "今天" : mdw(Y.date(i))}</span><b>${esc(Y.at(i).t)}</b></a>`).join("")}</div></section>` : ""}`;
   const sc = $(".sc"), cp = $(".cp"), bar = $(".pg i"), draw = TOON(sc, D.id), au = new Audio(); au.preload = "auto"; let ac, m = 0;
   /* 播放：原文一段一段唸，字跟著亮；唸完小沐用白話再說一遍 */
   const L = [...D.seg.map((s, i) => ({ s: i, w: s.w, x: s.x, tm: s.tm, ev: s.ev, f: `a/${D.id}_w${i}.mp3`, wy: 1 })), ...D.bai.map((b, i) => ({ s: b.s, w: "小沐", x: b.x, ev: b.ev, f: `a/${D.id}_b${i}.mp3` }))], N = D.seg.length;
@@ -17,7 +17,7 @@ const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMed
   const wire = () => { try { ac ??= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) { } };
   const tone = (f, d, v, ty = "sine", f2 = f, at = 0) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = ty; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); };
   const FX = { thud: () => tone(130, .22, .12, "sine", 55), ding: () => { tone(1568, .5, .035); tone(2350, .4, .02, "sine", 2350, .03); }, pop: () => tone(330, .13, .06, "sine", 760), rattle: () => [0, .09, .18, .3, .39].forEach((a, n) => tone(n % 2 ? 240 : 190, .06, .05, "triangle", 120, a)), chime: () => [784, 988, 1319].forEach((f, n) => tone(f, .7, .035, "sine", f, n * .12)) };
-  const CUE = { taofu: [[1.05, "rattle"], [3.16, "thud"], [3.32, "thud"], [3.48, "thud"], [3.64, "thud"], [4.1, "rattle"], [4.45, "rattle"], [4.8, "rattle"], [5.15, "pop"]], qiezi: [[2.48, "thud"], [2.62, "thud"], [2.76, "thud"], [2.82, "pop"], [2.92, "pop"], [3.05, "pop"], [4.45, "ding"], [4.52, "ding"], [4.68, "ding"]], lin: [[.05, "pop"], [3.03, "pop"], [5.05, "rattle"], [7.31, "pop"], [7.49, "pop"], [7.67, "pop"], [7.87, "pop"], [8.1, "chime"]] }[D.id] || []; let pk = 0;
+  const CUE = TOON.cue(D.id); let pk = 0;
   const go = n => { i = n; p = 0; gap = 0; if (n >= L.length) { on = false; ended = true; i = L.length - 1; p = 1; bar.style.width = "100%"; $("[data-c=pp]").hidden = true; return after(true); } show(L[n]); dur = len(L[n]); if (D.snd) { au.src = L[n].f; au.play().catch(() => { }); } };
   const play = v => { on = v; $("[data-c=pp]").textContent = v ? "暫停" : "繼續"; if (!D.snd) return; if (v) { ac?.resume(); if (!gap) au.play().catch(() => { }); } else au.pause(); };
   const start = () => { ended = false; $(".go").hidden = true; $(".dc").hidden = false; $("[data-c=pp]").hidden = false; wire(); go(0); play(true); if (innerHeight < 800) $(".tn").scrollIntoView({ block: "start" }); };
@@ -49,8 +49,15 @@ const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMed
 <div class="card dq"><h2>${esc(D.q.q)}</h2><div class="op">${D.q.o.map((o, j) => `<div><button data-o="${j}"><b>${"甲乙丙丁"[j]}</b><span>${esc(o)}</span></button></div>`).join("")}</div><p class="msg" role="status"></p></div><div class="card wy" id="wy" ${seen ? "" : "hidden"}><h2>白話</h2><p>${D.bai.map(b => esc(b.x)).join("")}</p></div>`;
     $$("[data-n]", af).forEach(b => b.onclick = () => { $$("[data-n]", af).forEach(x => x.classList.toggle("on", x === b)); $(".nb", af).innerHTML = nt(D.note[b.dataset.n]); });
     let miss = 0; const why = j => { const d = $(`[data-o="${j}"]`).parentNode; if (!$("p", d)) d.insertAdjacentHTML("beforeend", `<p>${esc(D.q.x[j])}</p>`); return d; };
-    $$("[data-o]", af).forEach(b => b.onclick = () => { const j = +b.dataset.o; if (j !== D.q.a) { miss++; why(j).className = "x"; b.disabled = true; $(".dq .msg").textContent = "這個不對。看看下面的說明，再選一次。"; return; } D.q.o.forEach((_, n) => { why(n).className = n === j ? "y" : $(`[data-o="${n}"]`).parentNode.className; $(`[data-o="${n}"]`).disabled = true; }); $(".dq .msg").textContent = miss ? "找到了！每個選項的說明都打開了，再看一遍。" : "一次就答對！每個選項的說明都打開了。"; $("#wy").hidden = false; });
+    $$("[data-o]", af).forEach(b => b.onclick = () => { const j = +b.dataset.o; if (j !== D.q.a) { miss++; why(j).className = "x"; b.disabled = true; $(".dq .msg").textContent = "這個不對。看看下面的說明，再選一次。"; return; } D.q.o.forEach((_, n) => { why(n).className = n === j ? "y" : $(`[data-o="${n}"]`).parentNode.className; $(`[data-o="${n}"]`).disabled = true; }); $(".dq .msg").textContent = miss ? "找到了！每個選項的說明都打開了，再看一遍。" : "一次就答對！每個選項的說明都打開了。"; $("#wy").hidden = false; fin(miss); });
     af.scrollIntoView({ block: "start" });
   }
-  window.DY = { go: (n, q) => { $(".go").hidden = true; on = false; i = n; p = q; show(L[n]); }, L };
+  /* 答對：當天那一則發金幣，一天一次；補看的只記在學習紀錄 */
+  async function fin(miss) {
+    if (isT) LS.set("dy-" + scope() + "-" + Y.today, "1"); const m = $(".dq .msg"), end = t => m.insertAdjacentHTML("afterend", `<p class="mut" style="margin-top:4px">${t}</p>`);
+    if (who() !== "s") return end(who() ? "老師的帳號不發金幣。" : isT ? "登入以後，當天那一則答對有 5 枚金幣。" : "");
+    const r = await api("/d/put", { ...auth(), id: D.id, d: dd || Y.date(0), miss: miss ? 1 : 0 }); if (r.err === "kick" || r.err === "idle") return end("登入時間到了，重新登入以後再答一次，就有金幣。");
+    if (!r.ok) return end("金幣沒有存到，等一下再答一次。"); gotCoin(r); end(r.coin?.length ? "明天有新的一則。" : isT ? "今天的金幣已經拿過了，明天有新的一則。" : "這一則是補看，不發金幣。");
+  }
+  window.DY = { id: D.id, go: (n, q) => { $(".go").hidden = true; on = false; i = n; p = q; show(L[n]); }, L };
 })();

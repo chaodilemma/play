@@ -1,0 +1,25 @@
+/* 一樣頭痛，兩種藥 */
+TOON.add("huatuo", K => {
+  const { INK, cl, ez, sp, mix, g, P, S, O, R, T, face, man, HAT, coin, cloud, note, table, hills, arc } = K;
+  const towel = P("M-58 -20Q0 -46 58 -20L56 -44Q0 -72 -56 -44Z", "#F4F1E4", S(5)) + P("M40 -52L74 -76L70 -40Z", "#F4F1E4", S(5)) + P("M-53 -12Q-50 -78 0 -80Q50 -78 53 -44Q0 -72 -53 -44Z", "#2C2320", S(4));
+  const steam = id => g(id, P("M-34 0q-14 -20 0 -38t0 -38M0 -8q-14 -20 0 -38t0 -38M34 0q-14 -20 0 -38t0 -38", "none", S(8, "#E0694A")));
+  const bowl = (id, c, t) => g(id, P("M-64 -20H64Q56 44 0 46Q-56 44 -64 -20Z", "#F4F1E4", S(6)) + O(0, -20, 64, 17, c, S(6)) + T(0, 28, 42, t, c));
+  const body = (id, o) => g(id, O(0, -62, 40, 40, "#F3CFA6", S(6)) + P("M-54 86Q-66 -14 0 -18Q66 -14 54 86Z", "#F3CFA6", S(6)) + (o ? P("M-74 96Q-92 -30 -52 -58Q-46 -118 0 -118Q46 -118 52 -58Q92 -30 74 96", "none", S(13, "#4F8FB5") + ' stroke-dasharray="2 24"') : O(0, 34, 28, 30, "#E0694A", S(5)) + P("M-8 40Q-14 20 0 8Q14 20 8 40", "#FBD65C")));
+  return {
+    off: 326, cue: [[.2, "rattle"], [.6, "rattle"], [2.2, "pop"], [2.6, "pop"], [3.15, "pop"], [4.15, "pop"], [4.5, "pop"], [5.2, "ding"], [5.55, "chime"]],
+    svg: () => R(0, 0, 1600, 900, "#E6D9B6") + g("mrn", R(0, 0, 1600, 900, "#FBE3A2")) + R(150, 110, 230, 270, "#BFDCE4", 4, S(8)) + g("sun", O(265, 240, 46, 46, "#F6A93B", S(5)) + P("M265 176v-24M265 304v24M201 240h-24M329 240h24", "none", S(7, "#F6A93B"))) + P("M265 110v270M150 245h230", "none", S(7, "#8A5230")) + R(1180, 90, 330, 420, "#A9713F", 4, S(8)) + P([0, 1, 2, 3].map(r => [0, 1, 2].map(c => `M${1196 + c * 104} ${108 + r * 100}h92v84h-92z`).join("")).join(""), "#C48A52", S(5)) + P([0, 1, 2, 3].map(r => [0, 1, 2].map(c => `M${1242 + c * 104} ${152 + r * 100}h.1`).join("")).join(""), "none", S(14, "#6B4226")) + R(0, 740, 1600, 160, "#9C7146") + P("M0 740H1600M0 820H1600", "none", S(6)) +
+      R(360, 650, 440, 40, "#B87545", 6, S(6)) + P("M390 690V800M770 690V800", "none", S(20, INK)) + P("M390 690V800M770 690V800", "none", S(12, "#8A5230")) +
+      man("ni", { robe: "#6FA7B5", dark: "#467D8C", belt: "#E3C16F", hat: towel }) + man("li", { robe: "#B7A25A", dark: "#867438", belt: "#6B4A33", hat: towel }) + steam("s1") + steam("s2") + g("nn", R(-66, -28, 132, 56, "#2A2F45", 28) + T(0, 15, 40, "倪尋", "#F6DE9C")) + g("nl", R(-66, -28, 132, 56, "#2A2F45", 28) + T(0, 15, 40, "李延", "#F6DE9C")) +
+      cloud("cl", body("o1", 1) + body("o2", 0) + g("tx", T(-126, 84, 38, "病在外", "#2F6F8F") + T(126, 84, 38, "病在內", "#B0482C"))) + man("ht", { robe: "#F0EAD6", dark: "#B3A988", belt: "#5E8F77", hat: HAT.bun, beard: P("M-34 30Q-16 122 0 130Q16 122 34 30Q0 54 -34 30Z", "#F4F1E8", S(5)) }) + man("as", { robe: "#9A5A7C", dark: "#713B58", belt: "#E9B949", hat: HAT.scarf }) + g("qm", T(0, 0, 110, "？", "#C0563B")) + bowl("b1", "#3F7FA6", "瀉") + bowl("b2", "#B0482C", "汗"),
+    tick(u, k, t, m, w) {
+      const { pose, put, op, tr } = u, sg = Math.floor(k), p = k - sg, h = w === "華佗", well = ez((k - 5.5) / .12), dr = ez((k - 5.08) / .2) * (1 - ez((k - 5.42) / .08)), syn = Math.sin(t * 2.4);
+      op("mrn", well); tr("sun", `translate(0 ${(1 - well) * 180})`); op("sun", well);
+      for (const [id, x, ph] of [["ni", 470, 0], ["li", 690, 0]]) pose(id, t, { x, y: mix(806, 838, well), s: .98, hop: well ? Math.abs(Math.sin(t * 6 + (id === "li" ? .6 : 0))) * 46 : 0, lx: sg >= 1 && !well ? .8 : 0, ly: dr ? -.4 : well ? -.3 : .6, mood: well ? -.8 : -1, m: well ? .7 : k < 1 ? .3 + .3 * Math.abs(syn) : dr ? .4 : 0, A: well ? 150 : dr ? -30 : 0, B: well ? -150 : dr ? 30 : k < 2 || sg === 3 ? -146 + syn * 5 : 0, tilt: well ? 0 : syn * 6, hy: dr ? -4 : 0, ph });
+      put("s1", 470, 440, well ? .001 : 1 + syn * .08); put("s2", 690, 440, well ? .001 : 1 + syn * .08); put("nn", 470, 852, 1); put("nl", 690, 852, 1);
+      const ask = sg === 3; pose("ht", t, { x: 1010, y: 838, s: 1.12, lx: ask ? .6 : -.7, ly: 0, mood: -.4, m: h ? m : 0, A: h ? 66 + Math.sin(t * 4) * 12 : sg === 5 && p < .3 ? 70 : 0, B: 0, tilt: h ? Math.sin(t * 2) * 4 : 0, ph: 1 });
+      const en = ez((k - 2.9) / .25); pose("as", t, { x: mix(1720, 1215, en), y: 850, s: 1.02, hop: en > 0 && en < 1 ? Math.abs(Math.sin(t * 9)) * 12 : 0, lx: -.8, ly: sg === 4 ? -.7 : 0, mood: sg === 5 ? -1 : -.6, m: ask && p < .7 ? .6 * Math.abs(Math.sin(t * 7)) : well ? .6 : 0, A: ask ? 80 + Math.sin(t * 6) * 12 : 0, ph: 2 }); put("qm", 1130, 430 + Math.sin(t * 4) * 7, ask && p > .1 ? sp((p - .1) * 3) : .001);
+      const c = k >= 4 && k < 5.02; put("cl", 800, 268 + Math.sin(t * 1.3) * 5, c ? sp((k - 4) * 3) * 1.22 : .001); put("o1", -126, -38, k > 4.1 ? .78 * sp((k - 4.1) * 4) * (1 + .03 * Math.sin(t * 6)) : .001); put("o2", 126, -38, k > 4.4 ? .78 * sp((k - 4.4) * 4) * (1 + .03 * Math.sin(t * 6)) : .001);
+      const f = ez((k - 5) / .1); put("b1", mix(610, 470, f), mix(270, 600, f), k > 2.12 && k < 4 ? sp((k - 2.12) * 3) * 1.1 : sg === 5 && !well ? .8 : .001); put("b2", mix(830, 690, f), mix(270, 600, f), k > 2.52 && k < 4 ? sp((k - 2.52) * 3) * 1.1 : sg === 5 && !well ? .8 : .001);
+    }
+  };
+});

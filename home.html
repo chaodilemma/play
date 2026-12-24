@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7bdea98e">
+<link rel="stylesheet" href="app.css?v=22251829">
 </head>
 <body>
 <header id="hd"></header>
@@ -16,6 +16,7 @@
 <section class="night"><div class="w lab" id="lab"></div></section>
 <div class="w" id="ang"></div>
 <div class="w" id="mine"></div>
+<section class="w sec" id="daily" hidden></section>
 <section class="w" id="day" hidden></section>
 <div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
@@ -25,11 +26,12 @@
 <section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=96e6b51e"></script>
+<script src="app.js?v=a61400ab"></script>
+<script src="dcard.js?v=f238b665"></script>
 <script src="dawn.js?v=0c15e239"></script>
 <script>
 if (!who()) location.replace("index.html");
-header([["index.html", "大門"], ["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
+header([["index.html", "大門"], ["#daily", "每天一則"], ["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
 (async () => {
   const s = await site(); $("#sp").src = s.spotify;
   /* 下拉選單只列做好的，最後放一個「建構中」 */

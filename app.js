@@ -25,6 +25,9 @@ async function weekLab() {
   const [s, p] = await Promise.all([site(), pub()]), L = (p.ok && Array.isArray(p.labs) && p.labs.length ? p.labs : s.labs), wk = thisWeek();
   const n = Math.round((Date.parse(wk) - Date.parse(s.start)) / 6048e5); return { wk, ...L[((n % L.length) + L.length) % L.length] };
 }
+/* 每天一則古文：從 start 那天起一天一則，輪完再從頭。回傳今天第幾則、第 i 則是哪一篇、哪一天 */
+const daily = () => daily.p ??= getJSON("data/daily.json").then(J => { const N = J.list.length, n = Math.max(0, Math.round((Date.parse(day(Date.now())) - Date.parse(J.start)) / 864e5)); return { L: J.list, n, today: day(Date.now()), at: i => J.list[i % N], date: i => day(Date.parse(J.start) + i * 864e5) }; });
+const dyDone = d => LS.get("dy-" + scope() + "-" + d) === "1", mdw = d => { const t = new Date(d + "T04:00:00Z"); return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日（${"日一二三四五六"[t.getUTCDay()]}）`; };
 function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); }
 /* 這台裝置上，每個帳號各放各的錄音和名字。只記 EMAIL 的代號，不記 EMAIL */
 const acctKey = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("play:" + String(e).trim().toLowerCase())))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");

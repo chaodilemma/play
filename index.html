@@ -11,7 +11,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=7bdea98e">
+<link rel="stylesheet" href="app.css?v=22251829">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
@@ -45,6 +45,7 @@
 </ol>
 </div>
 </section>
+<section class="w sec" id="daily" hidden></section>
 <section class="w sec row" style="gap:32px">
 <div style="flex:3 1 480px">
 <h2 style="margin-bottom:16px"><span class="gst">免登入，</span>先讀一篇</h2>
@@ -59,7 +60,8 @@
 <section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=96e6b51e"></script>
+<script src="app.js?v=a61400ab"></script>
+<script src="dcard.js?v=f238b665"></script>
 <script>
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
 /* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */
