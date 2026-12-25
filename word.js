@@ -71,30 +71,42 @@ function keys(K, fd, s) {
 }
 /* ───── 聽他唸：回傳聽到的幾種可能。不能語音辨識的裝置，改成錄下來自己聽 ───── */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let dict = null, M = null;
-const MIC = { not_granted: "沒有打開麥克風，請允許以後再按一次。", unavailable: "這個裝置不能聽你唸，改成錄音，自己聽聽看。", rate_limited: "麥克風正在忙，等一下再按。" }, hush = () => { const m = M; M = null; if (m) { clearTimeout(m.t); m.rec ? m.rec.abort() : dict?.stop().catch(() => { }); m.no({ code: "stop" }); } };
-const listen = part => new Promise((ok, no) => {
-  hush(); tts?.stop?.().catch(() => { }); window.speechSynthesis?.cancel(); const m = M = { ok, no, fin: "", part: "" }, end = a => { if (M !== m) return; M = null; clearTimeout(m.t); ok(a.filter(Boolean)); }, bad = code => { if (M !== m) return; M = null; clearTimeout(m.t); no({ code }); }; m.end = end; m.show = part;
-  const sr = () => { if (!SR) return bad("unavailable"); const q = m.rec = new SR(); let A = []; q.lang = "en-US"; q.interimResults = true; q.maxAlternatives = 6; q.onresult = e => { if (M !== m) return; const R = [...e.results]; part(R.map(x => x[0].transcript).join(" ")); if (R.every(x => x.isFinal)) A = [...Array(Math.max(...R.map(x => x.length)))].map((_, i) => R.map(x => (x[i] || x[0]).transcript).join(" ")); }; q.onerror = e => bad({ "not-allowed": "not_granted", "service-not-allowed": "unavailable", "no-speech": "quiet", "audio-capture": "unavailable" }[e.error] || "fail"); q.onend = () => end(A); try { q.start(); } catch { bad("fail"); } };
-  m.t = setTimeout(() => { if (m.rec) m.rec.stop(); else { dict?.stop().catch(() => { }); end([m.fin || m.part]); } }, 9000);
+const MIC = { not_granted: "沒有打開麥克風，請允許以後再按一次。", unavailable: "這個裝置不能聽你唸，改成錄音，自己聽聽看。", rate_limited: "麥克風正在忙，等一下再按。" }, hush = () => { const m = M; M = null; if (m) { clearTimeout(m.t); clearTimeout(m.f); m.rec ? m.rec.abort() : dict?.stop().catch(() => { }); m.no({ code: "stop" }); } };
+/* 一直聽到唸完為止：全部的字都聽到就收；停下來超過 calm 毫秒才算唸完；最多聽 sec 秒。
+   有些瀏覽器一停頓就自己關掉，句子還沒唸完就馬上接著聽，前面聽到的留著 */
+const glue = L => L.map(x => x.trim()).filter(Boolean).reduce((a, x) => { const p = a[a.length - 1]; if (p && x.toLowerCase().startsWith(p.toLowerCase())) a[a.length - 1] = x; else a.push(x); return a; }, []).join(" ");
+const listen = (part, { long = false, sec = 10, calm = 1600, full = () => false } = {}) => new Promise((ok, no) => {
+  hush(); tts?.stop?.().catch(() => { }); window.speechSynthesis?.cancel(); const m = M = { ok, no, fin: "", part: "", alts: [] }, off = () => { M = null; clearTimeout(m.t); clearTimeout(m.f); }, bad = code => { if (M !== m) return; off(); no({ code }); }; let pre = "", over = false, again = 0;
+  const end = m.end = a => { if (M !== m) return; off(); ok(a.filter(Boolean)); };
+  m.stop = () => { if (M !== m || over) return; over = true; if (m.rec) { try { m.rec.stop(); } catch { } setTimeout(() => end(m.alts), 1500); } else { dict?.stop().catch(() => { }); end(m.alts); } };
+  m.heard = A => { if (M !== m) return; m.alts = A; part(A[0] || ""); if (over) return; clearTimeout(m.f); m.f = setTimeout(m.stop, full(A) ? 500 : calm); };
+  const sr = () => {
+    if (!SR) return bad("unavailable"); const q = m.rec = new SR(); let err = ""; q.lang = "en-US"; q.interimResults = true; q.maxAlternatives = 6; q.continuous = long;
+    q.onresult = e => { if (M !== m || m.rec !== q) return; const R = [...e.results]; m.heard([...Array(Math.max(...R.map(x => x.length)))].map((_, i) => glue([pre, ...R.map(x => (x[i] || x[0]).transcript)]))); };
+    q.onerror = e => { err = e.error; if (err === "no-speech" || err === "aborted") return; bad({ "not-allowed": "not_granted", "service-not-allowed": "unavailable", "audio-capture": "unavailable" }[err] || "fail"); };
+    q.onend = () => { if (M !== m || m.rec !== q) return; if (over || !long || full(m.alts) || ++again > 5) return m.alts.length || err !== "no-speech" ? end(m.alts) : bad("quiet"); pre = m.alts[0] || ""; sr(); }; try { q.start(); } catch { m.alts.length ? end(m.alts) : bad("fail"); }
+  };
+  m.t = setTimeout(m.stop, sec * 1000); m.f = setTimeout(m.stop, 8000);
   if (dict) dict.start({ language: "en-US" }).catch(e => e?.code === "stopped" ? 0 : e?.code === "unavailable" ? sr() : bad(e?.code === "dismissed" ? "not_granted" : e?.code || "fail")); else sr();
 });
 /* 唸單字：可能的寫法裡有一個對就算；唸句子：六成以上的字聽得出來就算 */
 const near = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
 const hitW = (w, A) => A.some(t => { const a = nEn(t), T = [w.en, ...(w.homo || [])].map(nEn); return T.some(x => a === x || a === "the" + x || a === "a" + x || a.length < x.length * 2.500 && a.includes(x) && x.length > 3 || x.length > 5 && near(a, x) <= (x.length > 9 ? 2 : 1)); });
 const hitS = (t, A) => { const T = t.toLowerCase().match(/[a-z']+/g) || []; return A.some(x => { const B = new Set(x.toLowerCase().match(/[a-z']+/g) || []); return T.filter(w => B.has(w)).length >= T.length * .6; }); };
+const fullS = (t, A) => { const T = t.toLowerCase().match(/[a-z']+/g) || []; return A.some(x => { const B = new Set(x.toLowerCase().match(/[a-z']+/g) || []); return T.every(w => B.has(w)); }); };
 /* 一顆「換我唸」：過了就呼叫 pass。唸兩次機器都聽不出來，讓他自己說唸對了 */
 function mic(box, text, test, pass) {
-  let n = 0, rec = null, chunk = [], url = ""; const my = run, idle = (t, m = "") => { box.innerHTML = `<button class="b lamp mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>${t}</button><p class="hd1" role="status">${m}</p>`; $(".mic", box).onclick = go; };
+  const num = text.trim().split(/\s+/).length, long = num > 3, sec = long ? Math.min(45, 12 + num * 2) : 10; let n = 0, rec = null, chunk = [], url = ""; const my = run, idle = (t, m = "") => { box.innerHTML = `<button class="b lamp mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>${t}</button><p class="hd1" role="status">${m}</p>`; $(".mic", box).onclick = go; };
   const own = m => { $(".hd1", box).insertAdjacentHTML("afterend", '<button class="b line own">我唸對了</button>'); $(".own", box).onclick = () => { box.innerHTML = ""; pass(); }; };
   const go = async () => {
-    if (M) { M.rec ? M.rec.stop() : (dict?.stop().catch(() => { }), M.end([M.fin || M.part])); return; } const b = $(".mic", box); b.classList.add("on"); b.lastChild.data = "正在聽，請唸"; $(".hd1", box).textContent = "";
-    try { const A = await listen(t => { const h = $(".hd1", box); if (h) h.textContent = t; }); if (my !== run) return; if (!A.length) return idle("再唸一次", "沒有聽到聲音，靠近一點再唸。"); if (test(A)) { good(); box.innerHTML = '<p class="yes" role="status">唸對了</p>'; return pass(); } nope(); idle("再唸一次", `聽到的是「<span class="en">${esc(A[0])}</span>」，再聽一次，跟著唸。`); if (++n >= 2) own(); }
+    if (M) return M.stop(); const b = $(".mic", box); b.classList.add("on"); b.lastChild.data = long ? "正在聽，唸完按這裡" : "正在聽，請唸"; $(".hd1", box).textContent = "";
+    try { const A = await listen(t => { const h = $(".hd1", box); if (h) h.textContent = t; }, { long, sec, calm: long ? 4000 : 1600, full: long ? A => fullS(text, A) : test }); if (my !== run) return; if (!A.length) return idle("再唸一次", "沒有聽到聲音，靠近一點再唸。"); if (test(A)) { good(); box.innerHTML = '<p class="yes" role="status">唸對了</p>'; return pass(); } nope(); idle("再唸一次", `聽到的是「<span class="en">${esc(A[0])}</span>」，再聽一次，跟著唸。`); if (++n >= 2) own(); }
     catch (e) { if (my !== run || e?.code === "stop") return; if (e?.code === "unavailable") return tape(MIC.unavailable); idle("換我唸", MIC[e?.code] || (e?.code === "quiet" ? "沒有聽到聲音，靠近一點再唸。" : "剛才沒有收到聲音，再按一次。")); if (++n >= 2) own(); }
   };
   /* 錄音自己聽：先放老師的，再放自己的 */
   const tape = m => { box.innerHTML = `<button class="b lamp mic">開始錄音</button><p class="hd1" role="status">${m}</p>`; const b = $(".mic", box); b.onclick = async () => {
     if (rec) return rec.stop(); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { $(".hd1", box).textContent = "麥克風打不開。點喇叭聽三遍，每一遍都跟著唸。"; b.remove(); return own(); }
-    rec = new MediaRecorder(st); chunk = []; rec.ondataavailable = e => chunk.push(e.data); b.textContent = "唸完了，按這裡"; b.classList.add("on"); rec.onstop = () => { st.getTracks().forEach(t => t.stop()); rec = null; if (my !== run) return; URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(chunk)); box.innerHTML = '<div class="btns" style="justify-content:center"><button class="b line" data-a>聽聽看：先老師，再自己</button><button class="b line" data-b>重錄</button><button class="b lamp" data-c>唸得像，過關</button></div>'; $("[data-a]", box).onclick = async () => { await voice(text); new Audio(url).play(); }; $("[data-b]", box).onclick = () => tape(""); $("[data-c]", box).onclick = () => { good(); box.innerHTML = ""; pass(); }; }; rec.start(); setTimeout(() => rec?.state === "recording" && rec.stop(), 9000);
+    rec = new MediaRecorder(st); chunk = []; rec.ondataavailable = e => chunk.push(e.data); b.textContent = "唸完了，按這裡"; b.classList.add("on"); rec.onstop = () => { st.getTracks().forEach(t => t.stop()); rec = null; if (my !== run) return; URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(chunk)); box.innerHTML = '<div class="btns" style="justify-content:center"><button class="b line" data-a>聽聽看：先老師，再自己</button><button class="b line" data-b>重錄</button><button class="b lamp" data-c>唸得像，過關</button></div>'; $("[data-a]", box).onclick = async () => { await voice(text); new Audio(url).play(); }; $("[data-b]", box).onclick = () => tape(""); $("[data-c]", box).onclick = () => { good(); box.innerHTML = ""; pass(); }; }; rec.start(); const me = rec; setTimeout(() => me.state === "recording" && me.stop(), (sec + 5) * 1000);
   }; };
   SR || dict ? idle("換我唸") : tape("");
 }
@@ -296,7 +308,7 @@ function low() {
 /* ───── 開始 ───── */
 if (!who()) location.replace("index.html"); else (async () => {
   header([["home.html", "首頁"], ["notes.html", "我的筆記"]]); backBar(); footer("學習紀錄只有老師看得到"); beat(); if (!TC && LS.get("coin") != null) purse(+LS.get("coin"));
-  if (window.claude?.use) { claude.use("tts").then(t => { tts = t; }).catch(() => { }); claude.use("dictation").then(d => { dict = d; if (!d) return; d.onPartial(e => { if (M && !M.rec) { M.part = e.text; M.show?.((M.fin + M.part).trim()); } }); d.onFinal(e => { const m = M; if (!m || m.rec) return; m.fin += e.text; m.part = ""; m.show?.(m.fin.trim()); clearTimeout(m.f); m.f = setTimeout(() => { if (M !== m) return; d.stop().catch(() => { }); m.end([m.fin.trim()]); }, 900); }); d.onState(e => { const m = M; if (m && !m.rec && e.state === "idle" && ["viewer_stopped", "hidden", "time_limit"].includes(e.reason)) m.end([(m.fin || m.part).trim()]); }); }).catch(() => { }); } window.speechSynthesis?.getVoices();
+  if (window.claude?.use) { claude.use("tts").then(t => { tts = t; }).catch(() => { }); claude.use("dictation").then(d => { dict = d; if (!d) return; d.onPartial(e => { if (M && !M.rec) { M.part = e.text; M.heard([glue([M.fin, M.part])]); } }); d.onFinal(e => { const m = M; if (!m || m.rec) return; m.fin = glue([m.fin, e.text]); m.part = ""; m.heard([m.fin]); }); d.onState(e => { const m = M; if (m && !m.rec && e.state === "idle" && ["viewer_stopped", "hidden", "time_limit"].includes(e.reason)) m.end(m.alts); }); }).catch(() => { }); } window.speechSynthesis?.getVoices();
   const bad = t => { $("#sub").innerHTML = `${t}　<a href="" style="color:var(--gold)">再試一次</a>`; };
   const [r, n] = await Promise.all([wapi("/get"), api((TC ? "/t" : "") + "/n/get", { ...auth(), doc: DOC })]); if (gone(r)) return; if (!r.ok) return bad(r.err === "lesson" ? "這一組單字還沒開放。" : why(r)); if (!r.L) return bad("網站剛更新，請等一下再打開。");
   L = r.set; ({ words: WORDS, fill: FILL, sent: SENT, src: SRC } = L); W = Object.fromEntries(WORDS.map(w => [w.id, w])); F = Object.fromEntries(FILL.map(f => [f.id, f])); S = Object.fromEntries(SENT.map(s => [s.id, s]));
