@@ -40,6 +40,8 @@ function header(links) {
   $("#hd").innerHTML = `<div class="w"><a class="logo" href="index.html" title="回大門">Play經典！生活實驗室</a><nav>${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}${w === "t" ? '<a href="teacher.html">老師後台</a>' : w === "s" ? `<a href="my.html" id="cc" ${LS.get("coin") == null ? "hidden" : ""}>${COINSVG}${LS.get("coin")} 枚</a>` : ""}</nav>${w ? `<span class="sm mut">${esc(name)}　<a href="#" id="lo">登出</a></span>` : '<a href="index.html" class="b">登入</a>'}</div>`;
   const lo = $("#lo"); if (lo) lo.onclick = e => { e.preventDefault(); logout(); };
 }
+/* 回上一頁：從本站別頁來的就退回去，直接打開的就回首頁（沒登入回大門） */
+function backBar() { const d = document.createElement("div"); d.className = "w bkb"; d.innerHTML = '<button class="b line s">回上一頁</button>'; $("#hd").after(d); $("button", d).onclick = () => { const r = document.referrer; if (history.length > 1 && r.startsWith(location.origin) && r.split("#")[0] !== location.href.split("#")[0]) history.back(); else location.href = who() ? "home.html" : "index.html"; }; }
 const footer = t => { $("#ft").className = "w ft"; $("#ft").innerHTML = `<img src="img/logo.png" alt="沐林√國語文"><span>${t}</span>`; };
 /* 使用時間：有操作的那一分鐘才算；正在看影片、聽節目也算（最多連續兩小時）。一小時沒動就登出 */
 function beat() {

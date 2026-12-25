@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=5d7c7332">
+<link rel="stylesheet" href="app.css?v=8112ed71">
 <style>
 .sum{padding-top:34px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:16px 56px;align-items:center}.sum .big{display:flex;align-items:center;gap:16px}.sum .big .coin{width:72px;height:72px;margin:0}.sum .big b{font:400 64px/1 var(--hun);color:var(--gold)}.sum div>span{display:block;font-size:16px;color:var(--pale)}.sum b{font:400 34px/1.2 var(--hun)}.sum p{flex:1 1 280px;font-size:18px}
 .pr{height:14px;border-radius:7px;background:#D5E0DE;overflow:hidden;margin:10px 0 22px}.pr i{display:block;height:100%;background:var(--lamp)}
@@ -21,10 +21,10 @@
 <header id="hd"></header>
 <main><section class="night"><div class="w sum" id="s">　</div></section><div class="w" id="m"></div></main>
 <footer id="ft"></footer>
-<script src="app.js?v=a61400ab"></script>
+<script src="app.js?v=71764842"></script>
 <script>
 if (who() !== "s") location.replace(who() ? "home.html" : "index.html");
-header([["home.html", "首頁"]]); footer("學習紀錄只有老師看得到"); beat();
+header([["home.html", "首頁"]]); backBar(); footer("學習紀錄只有老師看得到"); beat();
 (async () => {
   const [r, s, p] = await Promise.all([api("/log", auth()), site(), pub()]); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other");
   if (!r.ok) return $("#m").innerHTML = `<p style="padding:40px 0">${r.err === "path" ? "金幣還沒開張，再等一下。" : esc(errText(r))}</p>`;

@@ -2,7 +2,7 @@
 const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMedia("(prefers-reduced-motion:reduce)").matches;
 (async () => {
   const Y = await daily(), now = Y.at(Y.n), X = Y.L.find(x => x.id === cd.q) || now, isT = X.id === now.id, D = await getJSON(`data/d/${X.id}.json`); let ix = Y.n; while (ix > 0 && Y.at(ix).id !== X.id) ix--; const dd = isT ? Y.today : Y.at(ix).id === X.id ? Y.date(ix) : ""; await new Promise((f, e) => { const s = document.createElement("script"); s.src = `t/${D.id}.js`; s.onload = f; s.onerror = e; document.body.append(s); }); const main = $("#main"); document.title = `${D.t}｜每天一則古文`;
-  header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : []), ["#old", "補看"]].filter(x => x[0] !== "#old" || Y.n)); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin")); footer("每天一則古文"); beat();
+  header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : []), ["#old", "補看"]].filter(x => x[0] !== "#old" || Y.n)); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin")); backBar(); footer("每天一則古文"); beat();
   main.innerHTML = `<section class="w dp"><div class="dt"><h1>${esc(D.t)}</h1><span class="mut">${dd ? mdw(dd) + "，" : ""}選自${esc(D.src)}</span></div>
 <div class="tn"><div class="sc"><div class="go"><button class="b lamp" data-g="a">先看動畫再答<small>小朋友從這裡開始</small></button><button class="b wh" data-g="r">直接讀原文<small>國中、高中和大人</small></button></div></div><div class="pg"><i></i></div><div class="cp" aria-live="off"><div><p>點一個按鈕開始。</p></div></div></div>
 <div class="dc" hidden><button class="b line" data-c="pp">暫停</button><button class="b line" data-c="re">從頭再看</button><button class="b line" data-c="sk">跳到題目</button></div><div id="af"></div></section>

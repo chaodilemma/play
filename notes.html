@@ -8,19 +8,19 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=5d7c7332">
+<link rel="stylesheet" href="app.css?v=8112ed71">
 
 <link rel="stylesheet" href="learn.css?v=747725fd"><link rel="stylesheet" href="mark.css?v=86f73efa"></head>
 <body>
 <header id="hd"></header>
 <main class="w" style="padding-top:34px;padding-bottom:60px" id="m"><h1>我的筆記</h1><p class="mut" id="tip"></p><div class="fl3" hidden></div><div id="l"><p class="mut" style="margin-top:20px">讀取中…</p></div></main>
 <footer id="ft"></footer>
-<script src="app.js?v=a61400ab"></script>
+<script src="app.js?v=71764842"></script>
 <script src="parts.js?v=1ee5cd4e"></script>
 <script src="mark.js?v=9df3d879"></script>
 <script src="brush.js?v=bf7e4774"></script>
 <script>
-header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : [])]); footer("學習紀錄只有老師看得到"); beat(); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin"));
+header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : [])]); backBar(); footer("學習紀錄只有老師看得到"); beat(); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin"));
 $("#tip").textContent = who() === "s" ? "你畫過的重點、寫下的想法都在這裡。子蘇老師也看得到，會從「看不懂」的句子知道上課要講什麼。" : who() === "t" ? "這是你自己畫的，學生看不到。學生的筆記在老師後台。" : "沒有登入，筆記只存在這台裝置。登入以後，換裝置也看得到。";
 (async () => {
   const r = await noteList(); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); if (!Array.isArray(r)) return $("#l").innerHTML = `<p style="margin-top:20px">${esc(r.err === "path" ? "筆記還沒開張，再等一下。" : errText(r))}</p>`;
