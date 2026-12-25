@@ -11,15 +11,15 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=8112ed71">
+<link rel="stylesheet" href="app.css?v=8112ed71"><link rel="stylesheet" href="tags.css?v=3d57a3cb">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
 <section class="door night">
-<div class="pic" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></div>
+<div class="pic" id="pic"><i class="al" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></i></div>
 <div class="in">
 <h1>Play經典！<br>生活實驗室</h1>
-<p class="say">讓經典活起來，讓生活動起來。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
+<p class="say">讓經典活起來，讓生活動起來。</p><p style="color:#fff">讀古文，也玩英文單字。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
 <form id="f">
 <label class="fld">EMAIL 或代號<input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="老師幫你登記的那一個" required></label>
 <label class="fld">姓名<input name="name" autocomplete="name" required></label>
@@ -31,6 +31,10 @@
 <div id="a2"></div>
 <p class="sm gst" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
 </div>
+</section>
+<section class="w sec two" id="two" aria-label="從哪裡開始">
+<a class="dr" id="d1" href="daily.html"><span class="im"><img src="img/dp007_c.webp" alt=""></span><span class="tx"><b>讀古文</b><span class="mut">一分鐘動畫，再答一題，每天換新的</span></span></a>
+<a class="dr" id="d2" href="#pic"><span class="im en"><u>boat<small>舟</small></u><u>crane<small>鶴</small></u><u>tree<small>木</small></u></span><span class="tx"><b>玩英文單字</b><span class="mut" id="d2t">先試玩：聽英文，在圖裡找東西</span></span></a>
 </section>
 <section class="w sec">
 <h2>一句古文，今天就能試試看</h2>
@@ -62,6 +66,7 @@
 <footer id="ft"></footer>
 <script src="app.js?v=71764842"></script>
 <script src="dcard.js?v=f238b665"></script>
+<script src="tags.js?v=f1380417"></script>
 <script>
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
 /* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */

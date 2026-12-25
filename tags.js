@@ -1,0 +1,26 @@
+/* 門口的圖：標籤貼在東西上，點一下唸英文；試玩是聽英文、在圖裡找東西。不用登入，也不留紀錄 */
+{
+  /* 位置是原圖 1760×990 的座標；s＝手機上太擠，不放 */
+  const T = [["舟", "boat", 612, 300, -4, "舟，就是船。"], ["鶴", "crane", 1046, 92, 4, "鶴，脖子和腳都很長。"], ["書", "book", 806, 486, -5, "古時候的書，寫在竹片上。"], ["魚", "fish", 1030, 516, 4, "魚，在水裡游。", 1], ["果", "fruit", 1262, 312, 4, "果，就是果子。"], ["木", "tree", 1172, 640, 3, "木，就是樹。"]];
+  const P = $("#pic"), B = T.map(([a, e, , , r], i) => { P.insertAdjacentHTML("beforeend", `<button class="tg" data-i="${i}" style="--r:${r}deg" lang="en" aria-label="${a}，${e}"><b lang="zh-Hant">${a}</b><i>${e}</i></button>`); return P.lastElementChild; });
+  P.insertAdjacentHTML("beforeend", '<div class="tgs" role="status" hidden></div>'); const box = $(".tgs", P), show = h => { box.hidden = !h; box.innerHTML = h ? h.replace(/^(.*?)(<div|$)/s, "<span>$1</span>$2") : ""; };
+  /* 跟 background: 56% 50% / cover 用一樣的算法，圖怎麼裁，標籤就跟到哪裡 */
+  const lay = () => { const W = P.clientWidth, H = P.clientHeight, s = Math.max(W / 1760, H / 990), x0 = (W - 1760 * s) * .56, y0 = (H - 990 * s) * .5, z = Math.max(13, Math.min(21, 1760 * s * .0155)); B.forEach((b, i) => { const [, , x, y, , , sm] = T[i], X = x0 + x * s, Y = y0 + y * s; b.style.left = X + "px"; b.style.top = Math.max(z * 1.1, Y) + "px"; b.style.setProperty("--z", z + "px"); b.hidden = sm && W < 520 || X < 30 || X > W - 30; b.style.display = b.hidden ? "none" : ""; }); };
+  lay(); new ResizeObserver(lay).observe(P);
+  /* 發音用錄好的檔案（a/en_*.mp3），不靠瀏覽器的聲音；檔案放不出來才退回去用 */
+  const A = Object.fromEntries(T.map(t => { const a = new Audio(`a/en_${t[1]}.mp3`); a.preload = "auto"; return [t[1], a]; })), robot = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .85; speechSynthesis.speak(u); } catch (e) { } };
+  const say1 = t => { for (const k in A) A[k].pause(); const a = A[t]; a.currentTime = 0; a.play().catch(e => e?.name !== "AbortError" && robot(t)); };
+  let Q = null, k = 0, n = 0, miss = 0, lock = 0, tm = 0; const live = () => B.map((b, i) => i).filter(i => !B[i].hidden);
+  const off = () => { Q = null; P.classList.remove("hunt"); B.forEach(b => b.classList.remove("ok", "on", "no")); show(""); };
+  const ask = () => { lock = 0; miss = 0; if (k === n) { P.classList.remove("hunt"); show(`${n} 個都找到了！${who() ? "" : "登入以後，還有拼字、考卷和排句子。"}<div class="btns">${who() ? '<a class="b lamp s" href="home.html#words">去玩單字</a>' : '<button class="b lamp s" data-q="in">去登入</button>'}<button class="b wh s" data-q="re">再玩一次</button></div>`); Q = null; return; } const e = T[Q[k]][1]; show(`聽到的是哪一個？在圖裡點一點。${k} ／ ${n}<div class="btns"><button class="b lamp s" data-q="say">再聽一次</button><button class="b wh s" data-q="off">不玩了</button></div>`); say1(e); };
+  const play = () => { off(); Q = live().sort(() => Math.random() - .5); n = Q.length; k = 0; P.classList.add("hunt"); P.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); setTimeout(ask, 500); };
+  P.addEventListener("click", ev => {
+    const q = ev.target.closest("[data-q]")?.dataset.q; if (q) return q === "say" ? say1(T[Q[k]][1]) : q === "off" ? off() : q === "re" ? play() : (off(), $("#f input").focus());
+    const b = ev.target.closest(".tg"); if (!b) return; const i = +b.dataset.i, [a, e, , , , m] = T[i];
+    if (!Q) { B.forEach(x => x.classList.toggle("on", x === b)); say1(e); show(`${m}英文是 <span class="en">${e}</span>。`); clearTimeout(tm); tm = setTimeout(() => { if (!Q) { b.classList.remove("on"); show(""); } }, 4500); return; }
+    if (lock || b.classList.contains("ok")) return; if (i === Q[k]) { lock = 1; b.classList.add("ok"); show(`找到了！${m}英文是 <span class="en">${e}</span>。`); say1(e); k++; setTimeout(() => Q && ask(), 1900); } else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); say1(T[Q[k]][1]); if (++miss >= 2) B[Q[k]].classList.add("on"), setTimeout(() => B.forEach(x => x.classList.remove("on")), 1200); }
+  });
+  /* 兩扇門：登入過的人直接進到首頁那一區 */
+  const two = () => { $("#d1").href = who() ? "home.html#new" : "daily.html"; $("#d2").href = who() ? "home.html#words" : "#pic"; $("#d2t").textContent = who() ? "聽、唸、拼字，再考一張考卷" : "先試玩：聽英文，在圖裡找東西"; }; two(); addEventListener("pageshow", two); addEventListener("storage", two);
+  $("#d2").onclick = e => { if (who()) return; e.preventDefault(); clearTimeout(tm); play(); };
+}
