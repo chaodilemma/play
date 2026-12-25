@@ -24,12 +24,16 @@ function diff(a, b) {
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 const say = (t, show) => `<button class="spk" data-say="${esc(t)}" aria-label="唸 ${esc(t.replace("＿", "空格"))}">${show ?? esc(t)}${SPK}</button>`;
 const gap = x => esc(x).replace("＿", "<u>　　　　</u>");
+/* 錄好的聲音：data/say.json 是「文字 → a/e/ 裡的檔名」。新加的單字組還沒錄，就用瀏覽器裡最自然的聲音 */
+let REC = {}, rAU = null; const recs = getJSON("data/say.json").then(m => REC = m).catch(() => { }), best = () => { const n = v => /natural|neural/i.test(v.name) ? 4 : /google us/i.test(v.name) ? 3 : /aria|jenny|ava|samantha|allison/i.test(v.name) ? 2 : /david|mark|zira|fred|albert/i.test(v.name) ? 0 : 1; return speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang)).sort((a, b) => n(b) - n(a))[0]; };
+const playRec = (f, rate) => new Promise((ok, no) => { const a = rAU = new Audio(`a/e/${f}.mp3`); a.playbackRate = rate < .75 ? .72 : 1; a.onended = a.onpause = ok; a.onerror = () => no({ code: "file" }); a.play().catch(e => e?.name === "AbortError" ? ok() : no({ code: e?.name === "NotAllowedError" ? "stopped" : "file" })); });
 let tts = null, lastSay = "", slow = false, sayN = 0, tm = 0; const toast = t => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tm); tm = setTimeout(() => e.hidden = true, 3600); };
 async function voice(t, rate = .95, quiet) {
   const my = ++sayN, part = t.replace(/\.{3}/g, "＿").split("＿").map(x => x.trim()).filter(x => /[a-z]/i.test(x));
+  rAU?.pause(); await recs; if (my !== sayN) return false; const f = REC[t.replace(/\s+/g, " ").trim()]; if (f) try { window.speechSynthesis?.cancel(); await playRec(f, rate); return my === sayN; } catch (e) { if (e?.code === "stopped") return my === sayN; }
   try {
     if (tts) await tts.speak(part.map((text, i) => ({ text, language: "en-US", rate, ...(i ? { gapBeforeMs: 700 } : {}) })));
-    else if (window.speechSynthesis) { speechSynthesis.cancel(); const v = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang)); await Promise.race([wait(600 + t.length * 160 / rate), new Promise((ok, no) => part.forEach((text, i) => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (v[0]) u.voice = v[0]; u.rate = rate; if (i === part.length - 1) u.onend = ok; u.onerror = e => /cancel|interrupt/.test(e.error) ? ok() : no({ code: "none" }); speechSynthesis.speak(u); }))]); }
+    else if (window.speechSynthesis) { speechSynthesis.cancel(); const v = best(); await Promise.race([wait(600 + t.length * 160 / rate), new Promise((ok, no) => part.forEach((text, i) => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (v) u.voice = v; u.rate = rate; if (i === part.length - 1) u.onend = ok; u.onerror = e => /cancel|interrupt/.test(e.error) ? ok() : no({ code: "none" }); speechSynthesis.speak(u); }))]); }
     else throw { code: "none" };
   } catch (e) { if (!quiet && my === sayN && e?.code !== "stopped") toast(e?.code === "none" ? "這個瀏覽器唸不出來，請改用 Chrome、Edge 或 Safari。" : "剛才沒有唸成功，等一下再點。"); }
   return my === sayN;
@@ -76,7 +80,7 @@ const MIC = { not_granted: "沒有打開麥克風，請允許以後再按一次�
    有些瀏覽器一停頓就自己關掉，句子還沒唸完就馬上接著聽，前面聽到的留著 */
 const glue = L => L.map(x => x.trim()).filter(Boolean).reduce((a, x) => { const p = a[a.length - 1]; if (p && x.toLowerCase().startsWith(p.toLowerCase())) a[a.length - 1] = x; else a.push(x); return a; }, []).join(" ");
 const listen = (part, { long = false, sec = 10, calm = 1600, full = () => false } = {}) => new Promise((ok, no) => {
-  hush(); tts?.stop?.().catch(() => { }); window.speechSynthesis?.cancel(); const m = M = { ok, no, fin: "", part: "", alts: [] }, off = () => { M = null; clearTimeout(m.t); clearTimeout(m.f); }, bad = code => { if (M !== m) return; off(); no({ code }); }; let pre = "", over = false, again = 0;
+  hush(); sayN++; rAU?.pause(); tts?.stop?.().catch(() => { }); window.speechSynthesis?.cancel(); const m = M = { ok, no, fin: "", part: "", alts: [] }, off = () => { M = null; clearTimeout(m.t); clearTimeout(m.f); }, bad = code => { if (M !== m) return; off(); no({ code }); }; let pre = "", over = false, again = 0;
   const end = m.end = a => { if (M !== m) return; off(); ok(a.filter(Boolean)); };
   m.stop = () => { if (M !== m || over) return; over = true; if (m.rec) { try { m.rec.stop(); } catch { } setTimeout(() => end(m.alts), 1500); } else { dict?.stop().catch(() => { }); end(m.alts); } };
   m.heard = A => { if (M !== m) return; m.alts = A; part(A[0] || ""); if (over) return; clearTimeout(m.f); m.f = setTimeout(m.stop, full(A) ? 500 : calm); };
@@ -92,22 +96,32 @@ const listen = (part, { long = false, sec = 10, calm = 1600, full = () => false 
 /* 唸單字：可能的寫法裡有一個對就算；唸句子：六成以上的字聽得出來就算 */
 const near = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
 const hitW = (w, A) => A.some(t => { const a = nEn(t), T = [w.en, ...(w.homo || [])].map(nEn); return T.some(x => a === x || a === "the" + x || a === "a" + x || a.length < x.length * 2.500 && a.includes(x) && x.length > 3 || x.length > 5 && near(a, x) <= (x.length > 9 ? 2 : 1)); });
-const hitS = (t, A) => { const T = t.toLowerCase().match(/[a-z']+/g) || []; return A.some(x => { const B = new Set(x.toLowerCase().match(/[a-z']+/g) || []); return T.filter(w => B.has(w)).length >= T.length * .6; }); };
-const fullS = (t, A) => { const T = t.toLowerCase().match(/[a-z']+/g) || []; return A.some(x => { const B = new Set(x.toLowerCase().match(/[a-z']+/g) || []); return T.every(w => B.has(w)); }); };
-/* 一顆「換我唸」：過了就呼叫 pass。唸兩次機器都聽不出來，讓他自己說唸對了 */
-function mic(box, text, test, pass) {
-  const num = text.trim().split(/\s+/).length, long = num > 3, sec = long ? Math.min(45, 12 + num * 2) : 10; let n = 0, rec = null, chunk = [], url = ""; const my = run, idle = (t, m = "") => { box.innerHTML = `<button class="b lamp mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>${t}</button><p class="hd1" role="status">${m}</p>`; $(".mic", box).onclick = go; };
-  const own = m => { $(".hd1", box).insertAdjacentHTML("afterend", '<button class="b line own">我唸對了</button>'); $(".own", box).onclick = () => { box.innerHTML = ""; pass(); }; };
-  const go = async () => {
-    if (M) return M.stop(); const b = $(".mic", box); b.classList.add("on"); b.lastChild.data = long ? "正在聽，唸完按這裡" : "正在聽，請唸"; $(".hd1", box).textContent = "";
-    try { const A = await listen(t => { const h = $(".hd1", box); if (h) h.textContent = t; }, { long, sec, calm: long ? 4000 : 1600, full: long ? A => fullS(text, A) : test }); if (my !== run) return; if (!A.length) return idle("再唸一次", "沒有聽到聲音，靠近一點再唸。"); if (test(A)) { good(); box.innerHTML = '<p class="yes" role="status">唸對了</p>'; return pass(); } nope(); idle("再唸一次", `聽到的是「<span class="en">${esc(A[0])}</span>」，再聽一次，跟著唸。`); if (++n >= 2) own(); }
-    catch (e) { if (my !== run || e?.code === "stop") return; if (e?.code === "unavailable") return tape(MIC.unavailable); idle("換我唸", MIC[e?.code] || (e?.code === "quiet" ? "沒有聽到聲音，靠近一點再唸。" : "剛才沒有收到聲音，再按一次。")); if (++n >= 2) own(); }
+/* 句子裡哪些字聽到了：回傳跟原句一樣長的 [字, 有沒有聽到]。數字會被寫成 6，先換回 six */
+const NUM = "zero one two three four five six seven eight nine ten eleven twelve".split(" "), toks = x => (x.toLowerCase().replace(/\b(\d+)\b/g, (_, d) => NUM[d] || d).replace(/[’‘]/g, "'").match(/[a-z']+/g) || []);
+const heardW = (t, A) => { const P = t.split(/\s+/).filter(Boolean); let bst = null; for (const a of A.length ? A : [""]) { const B = new Set(toks(a)), R = P.map(p => [p, toks(p).every(w => B.has(w))]), n = R.filter(x => x[1]).length; if (!bst || n > bst.n) bst = { n, R }; } return bst.R; }, fullS = (t, A) => heardW(t, A).every(x => x[1]);
+/* 換我唸：只當練習。唸完告訴他聽到什麼，要不要再唸、要不要往下走，都由他決定；「下一個」一直都在。
+   word＝單字物件（同音字也算對）；句子不給。to＝[按鈕的字, 按了做什麼] */
+function mic(box, text, word, to) {
+  const num = text.trim().split(/\s+/).length, long = num > 3, sec = long ? Math.min(45, 12 + num * 2) : 10, my = run, MIC0 = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>', full = A => word ? hitW(word, A) : fullS(text, A);
+  let rec = null, url = ""; box.innerHTML = '<div class="btns ctr" data-r></div><div class="fbk" role="status"></div>'; const R = $("[data-r]", box), fb = h => $(".fbk", box).innerHTML = h || "";
+  const row = L => { R.innerHTML = [...L, [to[0], () => { hush(); if (rec) { rec.onstop = null; rec.stop(); } to[1](); }, "nxt" + (L.done ? " lamp" : " line")]].map(([t, , c]) => `<button class="b ${c}">${t}</button>`).join(""); [...L, [0, () => { hush(); if (rec?.state === "recording") rec.stop(); rec = null; to[1](); }]].forEach((x, i) => R.children[i].onclick = x[1]); };
+  const idle = (t, done) => { const L = [[MIC0 + t, go, "mic " + (done ? "line" : "lamp")]]; L.done = done; row(L); };
+  const tell = A => {
+    if (!A.length) return idle("再唸一次"), fb("沒有聽到聲音，靠近一點再唸。"); if (full(A)) { good(); idle("再唸一次", true); return fb('<b class="yes">唸對了</b>'); }
+    idle("再唸一次"); if (word && num === 1) return fb(`聽到的是「<span class="en">${esc(A[0])}</span>」。可以再唸一次，也可以直接往下走。`);
+    const H = heardW(text, A), n = H.filter(x => x[1]).length; fb(`<p class="hw0 en">${H.map(([w, y]) => `<span class="${y ? "y" : "o"}">${esc(w)}</span>`).join(" ")}</p>${n ? "綠色的字聽到了，橘色的字再練一次" : `聽到的是「<span class="en">${esc(A[0])}</span>」，可以再唸一次`}，也可以直接往下走。`);
   };
-  /* 錄音自己聽：先放老師的，再放自己的 */
-  const tape = m => { box.innerHTML = `<button class="b lamp mic">開始錄音</button><p class="hd1" role="status">${m}</p>`; const b = $(".mic", box); b.onclick = async () => {
-    if (rec) return rec.stop(); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { $(".hd1", box).textContent = "麥克風打不開。點喇叭聽三遍，每一遍都跟著唸。"; b.remove(); return own(); }
-    rec = new MediaRecorder(st); chunk = []; rec.ondataavailable = e => chunk.push(e.data); b.textContent = "唸完了，按這裡"; b.classList.add("on"); rec.onstop = () => { st.getTracks().forEach(t => t.stop()); rec = null; if (my !== run) return; URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(chunk)); box.innerHTML = '<div class="btns" style="justify-content:center"><button class="b line" data-a>聽聽看：先老師，再自己</button><button class="b line" data-b>重錄</button><button class="b lamp" data-c>唸得像，過關</button></div>'; $("[data-a]", box).onclick = async () => { await voice(text); new Audio(url).play(); }; $("[data-b]", box).onclick = () => tape(""); $("[data-c]", box).onclick = () => { good(); box.innerHTML = ""; pass(); }; }; rec.start(); const me = rec; setTimeout(() => me.state === "recording" && me.stop(), (sec + 5) * 1000);
-  }; };
+  const go = async () => {
+    if (M) return M.stop(); const b = $(".mic", box); b.classList.remove("line"); b.classList.add("on", "lamp"); b.lastChild.data = long ? "正在聽，唸完按這裡" : "正在聽，請唸"; fb("");
+    try { const A = await listen(t => { if (my === run) fb(`<span class="en">${esc(t)}</span>`); }, { long, sec, calm: long ? 4000 : 1600, full }); if (my === run) tell(A); }
+    catch (e) { if (my !== run || e?.code === "stop") return; if (e?.code === "unavailable") return tape(MIC.unavailable); idle("換我唸"); fb(MIC[e?.code] || (e?.code === "quiet" ? "沒有聽到聲音，靠近一點再唸。" : "剛才沒有收到聲音，再按一次。")); }
+  };
+  /* 不能語音辨識的裝置：錄下來自己聽，先放老師的，再放自己的 */
+  const tape = m => { const L = [["開始錄音", async () => {
+    if (rec) return rec.stop(); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return fb("麥克風打不開。點喇叭聽三遍，每一遍都跟著唸。"); }
+    if (my !== run) return st.getTracks().forEach(t => t.stop()); const q = rec = new MediaRecorder(st), C = [], b = $(".mic", box); q.ondataavailable = e => C.push(e.data); b.textContent = "唸完了，按這裡"; b.classList.add("on"); fb("");
+    q.onstop = () => { st.getTracks().forEach(t => t.stop()); rec = null; if (my !== run) return; URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(C)); const K = [["聽聽看：先老師，再自己", async () => { await voice(text); if (my === run) new Audio(url).play(); }, "lamp"], ["重錄", () => tape(""), "line"]]; row(K); fb("跟老師唸的比一比，像不像？"); }; q.start(); setTimeout(() => q.state === "recording" && q.stop(), (sec + 5) * 1000);
+  }, "mic lamp"]]; row(L); fb(m); };
   SR || dict ? idle("換我唸") : tape("");
 }
 /* ───── 關卡和步驟 ───── */
@@ -128,7 +142,7 @@ const draw0 = () => { map(); road(); };
 function open(l, s) { reading = false; lv = l; if (l === "s") return go("exam"); const nx = STA.map(x => x[0]).find(k => k !== "exam" && !done(k)); go(s && can(s) ? s : !nx ? V.b[ids()[0]] ? "say" : "exam" : nx === "put" && !V.b[ids()[0]] ? "exam" : can(nx) ? nx : "say"); }
 function stage() { run++; hush(); grab(); MARK.off(); reading = false; document.body.classList.remove("ex"); PG.hidden = false; $("#read").hidden = true; $("#low").hidden = false; }
 function go(s) {
-  stage(); sta = s; $("#ttl").textContent = lv === "s" ? `${L.t}：造句卷` : `${L.t}：第 ${lv + 1} 關`; $("#sub").textContent = { say: "聽一聽，跟著唸。", play: "三個遊戲，玩完就記得了。", exam: lv === "s" ? "整組的字都玩過了，用它們寫自己的句子。" : "看中文，寫英文。", put: "把單字點進句子，再唸整句。", order: "把字卡排成一句話。" }[s];
+  stage(); sta = s; $("#ttl").textContent = lv === "s" ? `${L.t}：造句卷` : `${L.t}：第 ${lv + 1} 關`; $("#sub").textContent = { say: "聽一聽，跟著唸。", play: "三個遊戲，玩完就記得了。", exam: lv === "s" ? "整組的字都玩過了，用它們寫自己的句子。" : "看中文，寫英文。", put: "把單字點進句子，再跟著唸。", order: "把字卡排成一句話。" }[s];
   history.replaceState(null, "", `word.html?id=${ID}&lv=${lv === "s" ? "s" : lv + 1}&m=${s}${FROM ? `&p=${encodeURIComponent(FROM)}` : ""}`); draw0(); ({ say: sSay, play: sPlay, exam: sExam, put: sPut, order: sOrder })[s]();
   if (go.n++ && innerWidth < 700) (lv === "s" ? PG : $("#road")).scrollIntoView({ block: "start", behavior: "smooth" });
 }
@@ -141,10 +155,9 @@ function fin(h, p, B) { up(); fanfare(); PG.innerHTML = `<div class="end"><img s
 /* ───── 一、會唸 ───── */
 function sSay() {
   const A = ids(); let i = Math.max(0, A.findIndex(x => !bit(x, 1))); const show = auto => {
-    const w = W[A[i]], my = ++run, ok = bit(w.id, 1); PG.innerHTML = `${trk(A.filter(x => bit(x, 1)).length, A.length)}<div class="one">${em(w)}<p class="big">${say(w.en)}</p><p class="zh0">${esc(w.zh)}　<span class="mut">${esc(w.pos)}</span></p><div class="btns ctr"><button class="b line" data-say="${esc(w.en)}" data-slow>慢慢唸</button></div><div class="mk" id="mk"></div><div class="btns ctr" id="nx"></div></div><div class="six">${A.map((x, n) => `<button data-n="${n}" ${n === i ? 'aria-current="true"' : ""} class="${bit(x, 1) ? "dn" : ""}">${esc(W[x].en)}</button>`).join("")}</div>`;
+    hush(); run++; const w = W[A[i]], was = bit(w.id, 1), rest = A.filter(x => x !== w.id && !bit(x, 1)), more = rest.length || was && i < A.length - 1; PG.innerHTML = `${trk(A.filter(x => bit(x, 1)).length, A.length)}<div class="one">${em(w)}<p class="big">${say(w.en)}</p><p class="zh0">${esc(w.zh)}　<span class="mut">${esc(w.pos)}</span></p><div class="btns ctr"><button class="b line" data-say="${esc(w.en)}" data-slow>慢慢唸</button></div><div class="mk" id="mk"></div></div><div class="six">${A.map((x, n) => `<button data-n="${n}" ${n === i ? 'aria-current="true"' : ""} class="${bit(x, 1) ? "dn" : ""}">${esc(W[x].en)}</button>`).join("")}</div>`;
     $$("[data-n]", PG).forEach(b => b.onclick = () => { i = +b.dataset.n; show(1); }); if (auto) voice(w.en, .85, 1);
-    const nx = () => { const r = A.findIndex(x => !bit(x, 1)); $("#nx").innerHTML = `<button class="b lamp">${r < 0 ? "都會唸了，去玩遊戲" : "下一個"}</button>`; $("#nx .b").onclick = () => { if (r < 0) return go("play"); i = r; show(1); }; $("#nx .b").focus({ preventScroll: true }); };
-    if (ok) nx(); mic($("#mk"), w.en, a => hitW(w, a), () => { if (my !== run) return; keep("say", [w.id]); step(A.filter(x => bit(x, 1)).length, A.length); $$(".six button", PG)[i].classList.add("dn"); nx(); });
+    mic($("#mk"), w.en, w, [more ? "下一個" : "去玩遊戲", () => { if (!was) keep("say", [w.id]); if (!more) return go("play"); i = rest.length ? A.indexOf(rest.find(x => A.indexOf(x) > i) || rest[0]) : i + 1; show(1); }]);
   }; show();
 }
 /* ───── 二、玩單字：聽音找字、翻牌、拼字 ───── */
@@ -187,11 +200,10 @@ const from = f => { const s = SRC[f.s]; return !s ? "" : `${s.img ? `<img class=
 function sPut() {
   const A = sens(ids()), n = A.length; if (!n) return fin("這一關沒有句子", "到「讀句子」看看別的句子。", [[read, "讀句子"]]); let k = A.findIndex(f => !sb(f, 1)); if (k < 0) k = 0; let c = k; const ask = () => {
     if (k === n) return fin(`${"零一二三四五六"[n]}個字都放進句子裡了`, "再把句子排一排，這一關就玩完了。", [[() => go("order"), "去排句子"]]); const my = ++run, f = A[k], w = W[f.w];
-    PG.innerHTML = `${trk(c, n)}<div class="one sn">${from(f)}<p class="st en" id="st">${gap(f.x)}</p><p class="mut">提示：${esc(f.h)}</p><div class="cards c4">${shuf([f.w, ...shuf(ids().filter(i => i !== f.w)).slice(0, 3)]).map(i => `<button data-i="${i}" class="en">${esc(W[i].en)}</button>`).join("")}</div><p class="hd1" role="status"></p><div class="mk" id="mk"></div><div class="btns ctr" id="nx"></div></div>`;
+    PG.innerHTML = `${trk(c, n)}<div class="one sn">${from(f)}<p class="st en" id="st">${gap(f.x)}</p><p class="mut">提示：${esc(f.h)}</p><div class="cards c4">${shuf([f.w, ...shuf(ids().filter(i => i !== f.w)).slice(0, 3)]).map(i => `<button data-i="${i}" class="en">${esc(W[i].en)}</button>`).join("")}</div><p class="hd1" role="status"></p><div class="mk" id="mk"></div></div>`;
     $$("[data-i]", PG).forEach(b => b.onclick = async () => {
       if (b.dataset.i !== f.w) { nope(); b.classList.add("no"); b.disabled = true; $(".hd1", PG).innerHTML = `<b class="en">${esc(W[b.dataset.i].en)}</b> 是「${esc(W[b.dataset.i].zh)}」，放進去不通。`; return; }
-      good(); $(".cards", PG).remove(); $("#st").innerHTML = say(whole(f), esc(f.x).replace("＿", `<ins>${esc(f.x.startsWith("＿") ? cap(w.en) : w.en)}</ins>`)); $(".hd1", PG).textContent = f.zh; if (!(await voice(whole(f), .85, 1)) && my !== run) return; if (my !== run) return;
-      mic($("#mk"), whole(f), a => hitS(whole(f), a), () => { if (my !== run) return; keep("put", [f.id]); c = Math.max(c, k + 1); step(c, n); $("#nx").innerHTML = `<button class="b lamp">${k === n - 1 ? "完成" : "下一句"}</button>`; $("#nx .b").onclick = () => { k++; ask(); }; });
+      good(); $(".cards", PG).remove(); $("#st").innerHTML = say(whole(f), esc(f.x).replace("＿", `<ins>${esc(f.x.startsWith("＿") ? cap(w.en) : w.en)}</ins>`)); $(".hd1", PG).textContent = f.zh; keep("put", [f.id]); c = Math.max(c, k + 1); step(c, n); mic($("#mk"), whole(f), null, [k === n - 1 ? "完成" : "下一句", () => { k++; ask(); }]); voice(whole(f), .85, 1);
     });
   }; ask();
 }

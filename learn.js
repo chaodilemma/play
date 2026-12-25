@@ -31,10 +31,10 @@ async function quotes(f) {
 }
 const VIEW = {
   leaf(b, i) {
-    const n = () => +(W[i.id]?.v || 0); let t0 = Date.now();
+    const n = () => +(W[i.id]?.v || 0);
     b.innerHTML = `<div class="poem">${i.full.map(([x, r]) => r ? `<div><i>${x}</i><p>${r.join("<br>")}</p></div>` : `<div><i></i><p class="hd1">${x}</p></div>`).join("")}</div><div class="lvs" aria-hidden="true"></div><div class="act"><button class="b">唸完一遍了</button><span class="mut" role="status"></span></div>`;
     const B = $(".act button", b), m = $(".act span", b), draw = () => { $(".lvs", b).innerHTML = Array.from({ length: i.n }, (_, k) => `<svg viewBox="0 0 40 40" class="${k < n() ? "on" : ""}"><path d="M6 34C4 16 16 5 35 5c0 19-10 30-27 28M6 36l14-16" /></svg>`).join(""); m.textContent = n() >= i.n ? "七片葉子都亮了，這首詩已經住進你心裡。" : n() ? `唸過 ${n()} 遍，還有 ${i.n - n()} 片。做完一節，再回來唸。` : "用嘴巴唸出來，唸完再按。"; B.hidden = n() >= i.n; }; draw();
-    B.onclick = async () => { if (!T && Date.now() - t0 < 25e3) { m.textContent = "這麼快？把整首詩從頭到尾唸出聲音，再按一次。"; return; } B.disabled = true; const r = await put(i, n() + 1); B.disabled = false; if (r.ok) { t0 = Date.now(); draw(); side(); } };
+    B.onclick = async () => { B.disabled = true; const r = await put(i, n() + 1); B.disabled = false; if (r.ok) { draw(); side(); } };
   },
   plan(b, i) {
     const w = W[i.id] || {}, val = w.d || w.v || [];
