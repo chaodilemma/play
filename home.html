@@ -17,7 +17,7 @@
 <div class="w" id="ang"></div>
 <div class="w" id="mine"></div>
 <section class="w sec" id="daily" hidden></section>
-<section class="w sec" id="words" hidden><h2>英文單字</h2><p class="mut">一關最多六個字：先會唸，再玩遊戲記住，最後考一張考卷。</p><div class="new"></div></section>
+<section class="w sec" id="words" hidden><h2>英文閱讀</h2><p class="mut">單字先學會唸，再玩遊戲記住，最後考一張考卷。文章一句一句聽，跟著唸，再錄下自己的聲音。</p><div class="new"></div></section>
 <section class="w" id="day" hidden></section>
 <div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
@@ -33,7 +33,7 @@
 <script src="dawn.js?v=0c15e239"></script>
 <script>
 if (!who()) location.replace("index.html");
-header([["index.html", "大門"], ["#daily", "每天一則"], ["#words", "英文單字"], ["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
+header([["index.html", "大門"], ["#daily", "每天一則"], ["#words", "英文閱讀"], ["#day", "今天的一章"], ["#find", "選一篇"], ["#new", "剛上架"], ["#listen", "聽節目"]]); footer("學習紀錄只有老師看得到"); beat(); a2hs($("#a2"), "home");
 (async () => {
   const s = await site(); $("#sp").src = s.spotify; wordHome($("#words"));
   /* 下拉選單只列做好的，最後放一個「建構中」 */

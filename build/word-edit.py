@@ -20,7 +20,6 @@ s = open("data/site.json", encoding="utf8").read()
 if "english" not in json.loads(s):
     a = '"words": ['; assert s.count(a) == 1, "data/site.json：找不到 words"
     s = s.replace(a, '"english": ' + json.dumps(EN, ensure_ascii=False) + ", " + a); json.loads(s); open("data/site.json", "w", encoding="utf8", newline="\n").write(s); print("改了 data/site.json：英文朗讀")
-ed("home.html", [("手寫、打字、用說的都可以，再把單字放進讀過的作品裡。", "一關最多六個字：先會唸，再玩遊戲記住，最後考一張考卷。")])
 ed("my.html", [("學會一個單字 5 枚，一題造句寫對 10 枚", "玩完一關 2 枚，考卷寫對一個單字 5 枚，寫對一句造句 10 枚")])
 # 重新蓋版本編號：檔案內容 SHA-256 的前八碼
 H = {}
