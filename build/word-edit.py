@@ -14,6 +14,12 @@ if "cov" not in w1:
     s = open("data/site.json", encoding="utf8").read(); a = '"id": "wd001", '; assert s.count(a) == 1
     cov = {"w": [{"id": "metro", "en": "metro", "zh": "捷運", "em": "🚇"}, {"id": "map", "en": "map", "zh": "地圖", "em": "🗺️"}, {"id": "supermarket", "en": "supermarket", "zh": "超市", "em": "🛒"}], "c": 1}
     s = s.replace(a, a + '"cov": ' + json.dumps(cov, ensure_ascii=False) + ", "); json.loads(s); open("data/site.json", "w", encoding="utf8", newline="\n").write(s); print("改了 data/site.json")
+EN = [{'id': 'dp001', 't': 'What Is the Sun Like?', 'zh': '太陽像什麼？', 'of': '日喻', 'img': 'dp001.webp'}]
+# 英文朗讀：只補 english 這一段，別的內容不動
+s = open("data/site.json", encoding="utf8").read()
+if "english" not in json.loads(s):
+    a = '"words": ['; assert s.count(a) == 1, "data/site.json：找不到 words"
+    s = s.replace(a, '"english": ' + json.dumps(EN, ensure_ascii=False) + ", " + a); json.loads(s); open("data/site.json", "w", encoding="utf8", newline="\n").write(s); print("改了 data/site.json：英文朗讀")
 ed("home.html", [("手寫、打字、用說的都可以，再把單字放進讀過的作品裡。", "一關最多六個字：先會唸，再玩遊戲記住，最後考一張考卷。")])
 ed("my.html", [("學會一個單字 5 枚，一題造句寫對 10 枚", "玩完一關 2 枚，考卷寫對一個單字 5 枚，寫對一句造句 10 枚")])
 # 重新蓋版本編號：檔案內容 SHA-256 的前八碼
@@ -21,5 +27,5 @@ H = {}
 def h(f): H.setdefault(f, hashlib.sha256(open(f, "rb").read()).hexdigest()[:8]); return H[f]
 for f in glob.glob("*.html"):
     s = open(f, encoding="utf8").read(); o = s
-    s = re.sub(r'(src|href)="((?:app|mark|lesson|word|words|word-admin)\.(?:js|css))(?:\?v=[0-9a-f]+)?"', lambda m: f'{m[1]}="{m[2]}?v={h(m[2])}"', s)
+    s = re.sub(r'(src|href)="((?:app|mark|lesson|word|words|word-admin|english|english-admin)\.(?:js|css))(?:\?v=[0-9a-f]+)?"', lambda m: f'{m[1]}="{m[2]}?v={h(m[2])}"', s)
     if s != o: open(f, "w", encoding="utf8", newline="\n").write(s); print("版本", f)

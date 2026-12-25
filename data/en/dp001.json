@@ -1,0 +1,156 @@
+{
+ "id": "dp001",
+ "of": "日喻",
+ "t": "What Is the Sun Like?",
+ "zh": "太陽像什麼？",
+ "au": "a/en/dp001a.mp3",
+ "tm": [
+  [0.0, 1.75],
+  [2.42, 4.4],
+  [4.83, 7.78],
+  [8.49, 12.11],
+  [12.67, 15.36],
+  [15.99, 20.86],
+  [21.49, 25.8],
+  [26.28, 30.13],
+  [30.33, 35.08],
+  [35.71, 39.28],
+  [39.85, 43.4],
+  [43.68, 46.81],
+  [47.08, 51.98],
+  [52.28, 55.1],
+  [55.63, 59.87],
+  [60.22, 62.71],
+  [63.06, 65.2],
+  [65.75, 70.01]
+ ],
+ "P": [
+  {
+   "h": "盤子和鐘",
+   "img": "dp001_s1",
+   "alt": "盲人摸著下巴，有人舉起像太陽的銅盤",
+   "s": [
+    [
+     "A man was born blind.",
+     "有個人生下來就看不見。"
+    ],
+    [
+     "He asked, “What does the sun look like?”",
+     "他問別人：「太陽長什麼樣子？」"
+    ],
+    [
+     "“It is round, like a metal plate,” someone said.",
+     "有人告訴他：「圓圓的，像個銅盤。」"
+    ],
+    [
+     "He hit a plate and heard the sound.",
+     "他敲敲銅盤，記住了那個聲音。"
+    ],
+    [
+     "Later, he heard a bell. “That is the sun!” he said.",
+     "後來他聽見鐘聲，就說：「那是太陽！」"
+    ]
+   ]
+  },
+  {
+   "h": "蠟燭和笛子",
+   "img": "dp001_s2",
+   "alt": "他想著太陽，腦中出現鐘和笛子",
+   "s": [
+    [
+     "“The sun gives light, like a candle,” another man said.",
+     "又有人告訴他：「太陽會發光，像蠟燭。」"
+    ],
+    [
+     "He touched a candle. It was long and thin.",
+     "他摸摸蠟燭，蠟燭細細長長的。"
+    ],
+    [
+     "Later, he touched a flute. “This is the sun!” he said.",
+     "後來他摸到一支笛子，就說：「這是太陽！」"
+    ],
+    [
+     "He never saw the sun. He could only ask.",
+     "他沒見過太陽，只能問別人。"
+    ]
+   ]
+  },
+  {
+   "h": "南方的孩子",
+   "img": "dp001_s3",
+   "alt": "南方的孩子涉水、浮水、潛水",
+   "s": [
+    [
+     "In the south, many people live by the water.",
+     "南方有很多人住在水邊。"
+    ],
+    [
+     "At seven, they can walk across a river.",
+     "他們七歲就能涉水過河。"
+    ],
+    [
+     "At ten, they can float. At fifteen, they can dive.",
+     "十歲能浮在水面，十五歲就能潛水。"
+    ],
+    [
+     "They learn from the water every day.",
+     "他們天天在水邊，慢慢摸熟了水性。"
+    ]
+   ]
+  },
+  {
+   "h": "北方的勇士",
+   "img": "dp001_s4",
+   "alt": "北方來的勇士沉在水裡，嘴邊冒著氣泡",
+   "s": [
+    [
+     "A brave man from the north asked, “How do you dive?”",
+     "北方有個勇敢的人來問：「要怎麼潛水？」"
+    ],
+    [
+     "They told him, and he went to a river.",
+     "他們告訴他方法，他就到河邊去試。"
+    ],
+    [
+     "He jumped in, but he sank!",
+     "他一跳下去，就沉到水裡了！"
+    ],
+    [
+     "Asking is a good start. Then learn it step by step.",
+     "開口問是好的開始，接下來要一步一步學。"
+    ]
+   ]
+  }
+ ],
+ "g": {
+  "blind": "看不見的",
+  "asked": "問（ask 的過去式）",
+  "metal": "金屬",
+  "plate": "盤子",
+  "hit": "敲、打",
+  "sound": "聲音",
+  "bell": "鐘",
+  "light": "光",
+  "candle": "蠟燭",
+  "touched": "摸（touch 的過去式）",
+  "thin": "細的",
+  "flute": "笛子",
+  "never": "從來沒有",
+  "south": "南方",
+  "across": "越過",
+  "float": "浮在水面",
+  "dive": "潛水",
+  "brave": "勇敢的",
+  "north": "北方",
+  "sank": "沉下去（sink 的過去式）"
+ },
+ "order": [
+  1,
+  4,
+  7,
+  11,
+  13,
+  15
+ ],
+ "k": "art"
+}
