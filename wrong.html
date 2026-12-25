@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="learn.css?v=747725fd"><link rel="stylesheet" href="mark.css?v=86f73efa"></head>
 <body>
 <header id="hd"></header>
-<main class="w" style="padding-top:34px;padding-bottom:60px" id="m"><h1>錯題區</h1><p class="mut" id="tip">閱讀思考十題裡答錯的題目，會自動收進來。重練答對，就會拿掉。</p><div id="l"><p class="mut" style="margin-top:20px">讀取中…</p></div></main>
+<main class="w" style="padding-top:34px;padding-bottom:60px" id="m"><h1>錯題區</h1><p class="mut" id="tip">閱讀思考十題裡答錯的題目，會自動收進來。重練答對，就會拿掉。單字的錯題，到<a href="home.html#words">單字</a>那裡練。</p><div id="l"><p class="mut" style="margin-top:20px">讀取中…</p></div></main>
 <footer id="ft"></footer>
 <script src="app.js?v=71764842"></script>
 <script src="parts.js?v=1ee5cd4e"></script>
-<script src="mark.js?v=9df3d879"></script>
+<script src="mark.js?v=fffbf2b8"></script>
 <script>
 header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : [])]); backBar(); footer("學習紀錄只有老師看得到"); beat(); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin"));
 if (who() !== "s") $("#l").innerHTML = who() ? '<p style="margin-top:20px">錯題區是學生用的，老師的帳號沒有作答紀錄。學生的作答，請到老師後台看。</p><div class="btns" style="margin-top:16px"><a class="b" href="teacher.html">去老師後台</a><a class="b line" href="home.html">回首頁</a></div>' : '<p style="margin-top:20px">登入以後才有錯題區。<a href="index.html">去登入</a></p>'; else (async () => {

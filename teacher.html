@@ -34,7 +34,7 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 <body>
 <div id="app"></div><dialog id="d"></dialog>
 <script src="app.js?v=71764842"></script>
-<script src="mark.js?v=9df3d879"></script>
+<script src="mark.js?v=fffbf2b8"></script>
 <script src="brush.js?v=bf7e4774"></script>
 <script src="angel-admin.js?v=644ca822"></script>
 <script src="read-admin.js?v=56aaaee0"></script>
@@ -59,7 +59,7 @@ function login(m = "") {
 async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); (await daily().catch(() => ({ L: [] }))).L.forEach(x => DYT[x.id] = x.t); draw(); }
 const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["note", "筆記"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
 function draw() {
-  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
+  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="word-admin.html">單字</a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
   $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
 }
 /* 開好帳號或重設密碼：密碼只出現這一次 */

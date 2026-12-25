@@ -1,0 +1,6 @@
+/* 單字組清單：首頁和每一篇文章共用。後台做好、開放的單字組會自己出現，不必改網頁。
+   小程式連不上時，用 data/site.json 裡的那幾組 */
+const wordSets = () => wordSets.p ??= (async () => { if (!who()) return []; const f = (await site()).words || [], b = auth(); try { const r = window.PJ_WAPI ? await window.PJ_WAPI("/sets", b) : await (await fetch((window.PJ_WORD || "https://play-word.chaodilemma.workers.dev") + "/sets", { method: "POST", body: JSON.stringify(b) })).json(); return r.ok ? r.list : f; } catch (e) { return f; } })();
+async function wordHome(box) { const L = await wordSets(); if (!L.length) return; box.hidden = false; $(".new", box).innerHTML = L.map(w => `<a class="nw" href="word.html?id=${esc(w.id)}"><img src="${esc(w.img)}" alt="" loading="lazy"><span><b>${esc(w.t)}</b><span class="sm mut">${esc(w.sub)}</span></span></a>`).join(""); if (location.hash === "#words") box.scrollIntoView(); }
+/* 這一篇用得到的單字組，放在文章最後 */
+async function wordIn(M, id) { const L = (await wordSets()).filter(w => (w.in || []).includes(id)); if (L.length) M.insertAdjacentHTML("beforeend", `<section class="w sec"><h2>用英文說這一篇</h2><div class="xt">${L.map(w => `<a href="word.html?id=${esc(w.id)}&m=r&p=${esc(id)}"><b>單字：${esc(w.t)}</b><span class="mut">${esc(w.sub)}，還有寫這一篇的英文句子</span></a>`).join("")}</div></section>`); }

@@ -119,7 +119,7 @@ const MARK = (() => {
   return { on, off, HC, get marks() { return M; }, _: { charAt: (x, y) => charAt(x, y), get B() { return B; }, box } };
 })();
 /* 這一頁的筆記要回到哪裡 */
-const noteUrl = d => { const [l, k] = d.split(":"); return l === "day" ? `daily.html?d=${k}` : k === "pic" ? `walk.html?id=${l}&n=2` : k === "text" ? `play.html?id=${l}&s=1&g=2` : /^w\d$/.test(k) ? `walk.html?id=${l}&n=${k.slice(1)}&s=2` : /^v\d+$/.test(k) ? `play.html?id=${l}&s=${k.slice(1)}` : `learn.html?id=${l}&s=${k}`; };
+const noteUrl = d => { const [l, k] = d.split(":"); return /^wd/.test(l) ? `word.html?id=${l}&m=r` : l === "day" ? `daily.html?d=${k}` : k === "pic" ? `walk.html?id=${l}&n=2` : k === "text" ? `play.html?id=${l}&s=1&g=2` : /^w\d$/.test(k) ? `walk.html?id=${l}&n=${k.slice(1)}&s=2` : /^v\d+$/.test(k) ? `play.html?id=${l}&s=${k.slice(1)}` : `learn.html?id=${l}&s=${k}`; };
 /* 拿回所有的筆記；沒登入就讀這台裝置的 */
 async function noteList() {
   if (who()) { const r = await api((who() === "t" ? "/t" : "") + "/n/list", auth()); return r.ok ? r.list : r; }
