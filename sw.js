@@ -9,10 +9,17 @@ self.addEventListener("fetch", e => {
   e.respondWith(serve(e.request, m[1], u.searchParams).catch(() => new Response("", { status: 503 })));
 });
 const keyOf = q => KEYS.get(q) || KEYS.set(q, crypto.subtle.importKey("raw", dec(q), "AES-GCM", false, ["decrypt"])).get(q);
+/* 一邊拿一邊告訴網頁：第 i 塊拿到幾個位元組、一共幾個 */
+async function tell(m) { try { (await self.clients.matchAll({ type: "window" })).forEach(c => c.postMessage(m)); } catch (e) { } }
+async function pull(r, f, i, all) {
+  if (!r.body?.getReader || r.status === 200) return new Uint8Array(await r.arrayBuffer()); const B = new Uint8Array(all), rd = r.body.getReader(); let p = 0, at = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; if (p + value.length > all) throw "size"; B.set(value, p); p += value.length; if (Date.now() - at > 150) { at = Date.now(); tell({ dl: f, i, got: p, all }); } }
+  if (p < all) throw "short"; tell({ dl: f, i, got: all, all }); return B;
+}
 async function load(f, q, i, n) {
   const a = i * (CH + 16), b = Math.min(a + CH + 16, n + Math.ceil(n / CH) * 16) - 1, iv = new Uint8Array(12); new DataView(iv.buffer).setUint32(8, i); let er;
   for (let t = 0; t < 3; t++) try {
-    const r = await fetch(`${self.registration.scope}v/${f}.x`, { headers: { Range: `bytes=${a}-${b}` } }); if (!r.ok) throw r.status; let d = new Uint8Array(await r.arrayBuffer()); if (r.status === 200) d = d.slice(a, b + 1);
+    const r = await fetch(`${self.registration.scope}v/${f}.x`, { headers: { Range: `bytes=${a}-${b}` } }); if (!r.ok) throw r.status; let d = await pull(r, f, i, b - a + 1); if (r.status === 200) d = d.slice(a, b + 1);
     return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await keyOf(q), d));
   } catch (x) { er = x; await new Promise(y => setTimeout(y, 400 * (t + 1))); }
   throw er;

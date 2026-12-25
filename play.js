@@ -72,7 +72,7 @@ function story() {
 }
 /* 網頁動畫的故事；下面是調整過的節錄，點字看注釋，聽朗讀時字跟著亮 */
 function toonStory() {
-  gm.innerHTML = '<div class="w tsb"><div data-s></div><div class="btns"><button class="b lamp" data-q>看完了，去問一問</button><button class="b line" data-r>讀文章</button></div></div>'; const done = () => { read1(); };
+  gm.innerHTML = `${D.bg ? `<section class="w bgx"><h2>寫這篇文章的時候</h2><p>${esc(D.bg)}</p></section>` : ""}<div class="w tsb"><div data-s></div><div class="btns"><button class="b lamp" data-q>看完了，去問一問</button><button class="b line" data-r>讀文章</button></div></div>`; const done = () => { read1(); };
   const FB = D.film && filmBox($("[data-s]", gm), D.film, { low: 1, img: D.cover, t: D.title, lead: `正片 ${mmss(D.film.song)}，後面有整首歌。`, done, end: done }); if (FB) { const c = document.createElement("div"); c.className = "w chs"; c.setAttribute("role", "group"); c.setAttribute("aria-label", "跳到影片的哪一段"); c.innerHTML = D.film.ch.map(([t, s], i) => `<button class="b line s" data-ch="${s}">${i < D.film.ch.length - 1 ? `<i>${i + 1}</i>` : "♪ "}${t}</button>`).join(""); gm.append(c); $$("[data-ch]", c).forEach(b => b.onclick = () => { FB.play(+b.dataset.ch); $(".tsb", gm).scrollIntoView({ block: "nearest" }); }); } else STORY($("[data-s]", gm), D, { lead: `${mmss(D.story.d)} 的動畫。小朋友先看動畫，國中以上可以直接讀下面的文章。`, done, end: done }); $("[data-q]", gm).onclick = () => { read1(); go(3); gm.scrollIntoView({ block: "start" }); }; $("[data-r]", gm).onclick = () => { $(".sty audio", gm)?.pause(); FB?.pause(); af.scrollIntoView({ block: "start" }); };
 }
 function textCard() {
