@@ -104,5 +104,5 @@ Object.assign(WG, (() => {
       }
     };
   }
-  return { rocks, boat, cave, stele };
+  return { rocks, boat, cave, stele, K: { ...WG.K, pan, moonNight, water, cliff } };
 })());
