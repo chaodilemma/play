@@ -9,31 +9,23 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
-<link rel="stylesheet" href="app.css?v=8112ed71"><link rel="stylesheet" href="mark.css?v=86f73efa"><link rel="stylesheet" href="word.css?v=1c7b503d">
+<link rel="stylesheet" href="app.css?v=8112ed71"><link rel="stylesheet" href="mark.css?v=86f73efa"><link rel="stylesheet" href="word.css?v=ff3897a3">
 </head>
 <body>
 <header id="hd"></header>
 <main class="wd">
 <section class="night"><div class="w">
 <h1 id="ttl">單字</h1><p class="sub" id="sub">讀取中…</p>
+<div id="lvs" role="group" aria-label="選一關"></div>
 <ol class="road" id="road"></ol>
+<div class="paper" id="pg"></div>
 <div class="rdz" id="read" hidden></div>
-<div class="paper" id="paper" hidden>
-<div id="q" class="q"></div>
-<p id="want"></p>
-<div class="way" id="way" role="group" aria-label="怎麼作答"><button data-w="w">手寫</button><button data-w="t">打字</button><button data-w="v">語音</button><span class="left" id="left"></span></div>
-<canvas id="pad" height="210" aria-label="寫字板，用滑鼠、手指或觸控筆寫"></canvas>
-<div id="type" hidden><input id="field" type="text" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="在這裡打字"><div id="keys" aria-label="畫面鍵盤"></div><button class="b txt" id="kbs"></button></div>
-<div id="talk" hidden><button class="b" id="mic">按一下，開始說</button><p id="hear" class="en" aria-live="polite"></p></div>
-<div class="act btns" id="act"><button class="b line" id="undo">退一筆</button><button class="b line" id="wipe">擦掉重寫</button><button class="b txt" id="skip">不會，看答案</button><button class="b lamp go" id="go">寫好了</button></div>
-<p id="msg" role="status"></p>
-<div id="res" aria-live="polite"></div>
-</div>
 </div></section>
 <div id="low" hidden>
+<section class="sec w" id="list"><h2>這一組單字</h2><p class="mut" id="wt"></p><div id="az" role="group" aria-label="字母"></div><div id="wl"></div></section>
 <section class="sec w" id="book"><h2>錯題本</h2><p class="mut" id="bkt"></p><div class="btns" style="margin-top:14px"><button class="b lamp" id="all" hidden></button></div><ul class="bk" id="bk"></ul></section>
-<section class="sec w" id="sents" hidden><h2>寫對的句子</h2><ul class="wl" id="sl" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))"></ul></section>
-<section class="sec w"><h2>這一組單字</h2><p class="mut" id="wt"></p><ul class="wl" id="wl"></ul></section>
+<section class="sec w" id="paps" hidden><h2>我的考卷</h2><ul class="plst" id="ppl"></ul></section>
+<section class="sec w" id="sents" hidden><h2>寫對的句子</h2><ul class="wl" id="sl"></ul></section>
 <section class="sec w" id="nts"><h2>我的筆記</h2><p class="mut" id="ntt"></p><div class="fl3" id="ntf" hidden></div><div id="ntl"></div></section>
 <section class="sec w" id="days" hidden><h2>練習紀錄</h2><ul class="dys" id="dl"></ul></section>
 </div>
@@ -42,5 +34,5 @@
 <p id="toast" role="status" hidden></p>
 <script src="app.js?v=71764842"></script>
 <script src="mark.js?v=fffbf2b8"></script>
-<script src="word.js?v=61e1b493"></script>
+<script src="word.js?v=24e4a944"></script>
 </body></html>
