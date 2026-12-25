@@ -75,7 +75,7 @@ const WG = (() => {
         if (mode === "cmp" || mode === "carve" || fall >= 1) { /* 並排比一比 */
           soil(c, W, H, H * .9); const bh = H * .8, sg = bh / N, x1 = W * (u.P ? .24 : .3), x2 = W * (u.P ? .68 : .66), sh2 = H * .42; stalk(c, x2, H * .9, N, sg, 34, { t, leaf: 62, l0: 2 }); leaf(c, x2, H * .9 - bh, 46, -1.57, "#8FC46E", .12); c.fillStyle = "rgba(255,250,232,.9)"; c.beginPath(); c.ellipse(x1, H * .9 - sh2 * .5, sh2 * .46, sh2 * .62, 0, 0, 7); c.fill(); inside(c, x1, H * .9, sh2, sh2 * .5, N, Array.from({ length: N }, (_, i) => i < nk));
           c.font = `700 ${u.P ? 24 : 26}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; for (let i = 0; i < nk; i++) { [[x1 + sh2 * .3, H * .9 - (i + .5) / N * sh2, .7], [x2 - 40, H * .9 - (i + .5) * sg, 1]].forEach(([x, y, s]) => { circ(c, x, y, 15 * s, "#F4A833"); c.fillStyle = "#10293D"; c.save(); c.translate(x, y); c.scale(s * .72, s * .72); c.fillText(i + 1, 0, 9); c.restore(); }); }
-          if (name) { c.save(); c.font = `700 ${Math.min(30, sg * 2.6 / Math.max(3, name.length))}px "LXGW WenKai TC",serif`; const fs = Math.min(30, sg * 2.6 / Math.max(3, name.length)); [...name].forEach((q, i) => { const y = H * .9 - sg * 3.4 + i * fs * 1.06; c.fillStyle = "rgba(255,255,255,.55)"; c.fillText(q, x2 + 1.2, y + 1.2); c.fillStyle = "#1E3A1C"; c.fillText(q, x2, y); }); c.restore(); } return;
+          if (name) { c.save(); c.font = `700 ${Math.min(30, sg * 2.6 / Math.max(3, name.length))}px KaiFix,"LXGW WenKai TC",serif`; const fs = Math.min(30, sg * 2.6 / Math.max(3, name.length)); [...name].forEach((q, i) => { const y = H * .9 - sg * 3.4 + i * fs * 1.06; c.fillStyle = "rgba(255,255,255,.55)"; c.fillText(q, x2 + 1.2, y + 1.2); c.fillStyle = "#1E3A1C"; c.fillText(q, x2, y); }); c.restore(); } return;
         }
         /* 雨後的竹林 */
         grove(c, W, G + 16, t, .95); soil(c, W, H, G); MX.forEach((q, i) => { const X = q * W, mv = i === sp && nt && !calm ? Math.sin(t * 9) * (Math.sin(t * 1.7) > .1 ? 2.6 : 0) : 0, up = i === sp ? ez(rise) : 0; if (up) shoot(c, X, G + 26 * (1 - up), 62 * up + 6, 38); c.fillStyle = "#7A5430"; c.beginPath(); c.moveTo(X - 74, G + 12); c.quadraticCurveTo(X - 30 + mv, G - 26 + (up ? 14 : 0), X - 6 - up * 20 + mv, G - 24 + up * 20); c.lineTo(X + 6 + up * 20 + mv, G - 24 + up * 20); c.quadraticCurveTo(X + 30 + mv, G - 26 + (up ? 14 : 0), X + 74, G + 12); c.closePath(); c.fill(); c.strokeStyle = "#3B2716"; c.lineWidth = 3; c.stroke(); if (i === sp && !up) { c.strokeStyle = "#2A1A0C"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X + mv, G - 25); c.lineTo(X - 5 + mv, G - 14); c.lineTo(X + 4 + mv, G - 5); c.stroke(); } leaf(c, X - 16 + mv * 2 + up * 34, G - 30 - up * 34 + Math.sin(t) * 1, 36, -.12 + mv * .06 + up * .6, "#B08A3E", .24); });
@@ -125,5 +125,5 @@ const WG = (() => {
       }
     };
   }
-  return { pull, paint, art };
+  return { pull, paint, art, T: { leaf, stalk, grove, seed, sm } };
 })();

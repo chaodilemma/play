@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap");
-:root{--night:#10293D;--ink:#1B2E3C;--mut:#4A5F6C;--mist:#EAF1F0;--leaf:#1F6A4A;--lamp:#F4A833;--glow:#FFE3AE;--gold:#FFD48A;--plum:#6A3F73;--pale:#C9D8E2;--red:#A3301F;--hun:Huninn,"Noto Sans TC",sans-serif;--kai:"LXGW WenKai TC",DFKai-SB,BiauKai,serif}
+/* 楷體補字：缺的字，還有 Google 楷體寫成舊字形的字（教、真、青、為……），改用標準字形 */
+@font-face{font-family:KaiFix;src:url(a/kaifix.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--night:#10293D;--ink:#1B2E3C;--mut:#4A5F6C;--mist:#EAF1F0;--leaf:#1F6A4A;--lamp:#F4A833;--glow:#FFE3AE;--gold:#FFD48A;--plum:#6A3F73;--pale:#C9D8E2;--red:#A3301F;--hun:Huninn,"Noto Sans TC",sans-serif;--kai:KaiFix,"LXGW WenKai TC",DFKai-SB,BiauKai,serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--mist);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
