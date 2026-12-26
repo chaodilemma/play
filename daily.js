@@ -1,12 +1,22 @@
 /* 每天一則古文。兩種走法：先看動畫再答（小朋友）、直接讀原文（國中以上） */
 const cd = { q: new URLSearchParams(location.search).get("d") }, slow = matchMedia("(prefers-reduced-motion:reduce)").matches;
 (async () => {
-  const Y = await daily(), now = Y.at(Y.n), X = Y.L.find(x => x.id === cd.q) || now, isT = X.id === now.id, D = await getJSON(`data/d/${X.id}.json`); let ix = Y.n; while (ix > 0 && Y.at(ix).id !== X.id) ix--; const dd = isT ? Y.today : Y.at(ix).id === X.id ? Y.date(ix) : ""; await new Promise((f, e) => { const s = document.createElement("script"); s.src = `t/${D.id}.js`; s.onload = f; s.onerror = e; document.body.append(s); }); const main = $("#main"); document.title = `${D.t}｜每天一則古文`;
+  const Y = await daily(), now = Y.at(Y.n), want = Y.L.find(x => x.id === cd.q) || now, isT = want.id === now.id; let ix = Y.n; while (ix > 0 && Y.at(ix).id !== want.id) ix--; const hit = Y.at(ix).id === want.id, X = hit ? Y.at(ix) : want, dd = isT ? Y.today : hit ? Y.date(ix) : "", main = $("#main"); document.title = `${X.t}｜每天一則古文`;
   header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : []), ["#old", "補看"]].filter(x => x[0] !== "#old" || Y.n)); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin")); backBar(); footer("每天一則古文"); beat();
+  const old = Y.n ? `<section class="w dp mo" id="old"><h2>前幾天的古文</h2><p class="mut">錯過的都可以補看；金幣只有當天那一則有。</p><div class="ol">${[...Array(Math.min(Y.n, Y.L.length)).keys()].map(i => Y.n - i - (isT ? 1 : 0)).filter(i => i >= 0 && Y.at(i).id !== X.id && (!Y.at(i).sun || i === Y.n)).map(i => `<a href="daily.html${i === Y.n ? "" : "?d=" + Y.at(i).id}"><span>${i === Y.n ? "今天" : mdw(Y.date(i))}</span><b>${esc(Y.at(i).t)}</b></a>`).join("")}</div></section>` : "";
+  /* 做完了：記在這台裝置（星期日要用），登入的再記進帳號。只有當天那一則有金幣 */
+  const pay = async (miss, nm) => {
+    if (isT) LS.set("dy-" + scope() + "-" + Y.today, "1"); const k = "dm-" + scope(), m = JSON.parse(LS.get(k) || "{}"); m[X.id] = [Y.today, miss || m[X.id]?.[0] >= thisWeek() && m[X.id][1] ? 1 : 0]; LS.set(k, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-60))));
+    if (who() !== "s") return who() ? "老師的帳號不發金幣。" : isT ? "登入以後，當天做完有 5 枚金幣。" : "";
+    const r = await api("/d/put", { ...auth(), id: X.id, d: dd || Y.date(0), miss: miss ? 1 : 0 }); if (r.err === "kick" || r.err === "idle") return "登入時間到了，重新登入以後再做一次，就有金幣。";
+    if (!r.ok) return "金幣沒有存到，等一下再做一次。"; if (nm) r.coin?.forEach(c => c.why = nm); gotCoin(r); return r.coin?.length ? Y.next : isT ? "今天的金幣已經拿過了，" + Y.next : "這一則是補看，不發金幣。";
+  }, js = u => new Promise((f, e) => { const s = document.createElement("script"); s.src = u; s.onload = f; s.onerror = e; document.body.append(s); });
+  if (X.sat || X.sun || /^sat|^zailian$/.test(X.id)) { await js("week.js"); return WEEK({ Y, X, dd, isT, main, old, pay, js }); }
+  const D = await getJSON(`data/d/${X.id}.json`); await js(`t/${D.id}.js`);
   main.innerHTML = `<section class="w dp"><div class="dt"><h1>${esc(D.t)}</h1><span class="mut">${dd ? mdw(dd) + "，" : ""}選自${esc(D.src)}</span></div>
 <div class="tn"><div class="sc"><div class="go"><button class="b lamp" data-g="a">先看動畫再答<small>小朋友從這裡開始</small></button><button class="b wh" data-g="r">直接讀原文<small>國中、高中和大人</small></button></div></div><div class="pg"><i></i></div><div class="cp" aria-live="off"><div><p>點一個按鈕開始。</p></div></div></div>
 <div class="dc" hidden><button class="b line" data-c="pp">暫停</button><button class="b line" data-c="re">從頭再看</button><button class="b line" data-c="sk">跳到題目</button></div><div id="af"></div></section>
-${Y.n ? `<section class="w dp mo" id="old"><h2>前幾天的古文</h2><p class="mut">錯過的都可以補看；金幣只有當天那一則有。</p><div class="ol">${[...Array(Math.min(Y.n, Y.L.length)).keys()].map(i => Y.n - i - (isT ? 1 : 0)).filter(i => i >= 0 && Y.at(i).id !== X.id).map(i => `<a href="daily.html${i === Y.n ? "" : "?d=" + Y.at(i).id}"><span>${i === Y.n ? "今天" : mdw(Y.date(i))}</span><b>${esc(Y.at(i).t)}</b></a>`).join("")}</div></section>` : ""}`;
+${old}`;
   const sc = $(".sc"), cp = $(".cp"), bar = $(".pg i"), draw = TOON(sc, D.id), au = new Audio(); au.preload = "auto"; let ac, m = 0;
   /* 播放：原文一段一段唸，字跟著亮；唸完小沐用白話再說一遍 */
   const L = [...D.seg.map((s, i) => ({ s: i, w: s.w, x: s.x, tm: s.tm, ev: s.ev, f: `a/${D.id}_w${i}.mp3`, wy: 1 })), ...D.bai.map((b, i) => ({ s: b.s, w: "小沐", x: b.x, ev: b.ev, f: `a/${D.id}_b${i}.mp3` }))], N = D.seg.length;
@@ -52,12 +62,6 @@ ${Y.n ? `<section class="w dp mo" id="old"><h2>前幾天的古文</h2><p class="
     $$("[data-o]", af).forEach(b => b.onclick = () => { const j = +b.dataset.o; if (j !== D.q.a) { miss++; why(j).className = "x"; b.disabled = true; $(".dq .msg").textContent = "這個不對。看看下面的說明，再選一次。"; return; } D.q.o.forEach((_, n) => { why(n).className = n === j ? "y" : $(`[data-o="${n}"]`).parentNode.className; $(`[data-o="${n}"]`).disabled = true; }); $(".dq .msg").textContent = miss ? "找到了！每個選項的說明都打開了，再看一遍。" : "一次就答對！每個選項的說明都打開了。"; $("#wy").hidden = false; fin(miss); });
     MARK.on(af, "day:" + D.id, `每天一則古文　${D.t}`); af.scrollIntoView({ block: "start" });
   }
-  /* 答對：當天那一則發金幣，一天一次；補看的只記在學習紀錄 */
-  async function fin(miss) {
-    if (isT) LS.set("dy-" + scope() + "-" + Y.today, "1"); const m = $(".dq .msg"), end = t => m.insertAdjacentHTML("afterend", `<p class="mut" style="margin-top:4px">${t}</p>`);
-    if (who() !== "s") return end(who() ? "老師的帳號不發金幣。" : isT ? "登入以後，當天那一則答對有 5 枚金幣。" : "");
-    const r = await api("/d/put", { ...auth(), id: D.id, d: dd || Y.date(0), miss: miss ? 1 : 0 }); if (r.err === "kick" || r.err === "idle") return end("登入時間到了，重新登入以後再答一次，就有金幣。");
-    if (!r.ok) return end("金幣沒有存到，等一下再答一次。"); gotCoin(r); end(r.coin?.length ? "明天有新的一則。" : isT ? "今天的金幣已經拿過了，明天有新的一則。" : "這一則是補看，不發金幣。");
-  }
+  async function fin(miss) { const t = await pay(miss); if (t) $(".dq .msg").insertAdjacentHTML("afterend", `<p class="mut" style="margin-top:4px">${t}</p>`); }
   window.DY = { id: D.id, go: (n, q) => { $(".go").hidden = true; on = false; i = n; p = q; show(L[n]); }, L };
 })();

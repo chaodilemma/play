@@ -1,5 +1,5 @@
 /* 細細走：一段三步，玩、讀、寫。寫完這一段，下一段的門才開。walk.html?id=dp002&n=1 */
-const PQ = new URLSearchParams(location.search), pid = PQ.get("id") || "dp002", gm = $("#gm"), af = $("#af"); let UI = null, AU = null, WD, G, SN = +PQ.get("n") || 1, step = 1, WK = {}, S = {}, up = false;
+const PQ = new URLSearchParams(location.search), pid = PQ.get("id") || "dp002", gm = $("#gm"), af = $("#af"); const SAT = PQ.get("sat"); let UI = null, AU = null, WD, G, SN = +PQ.get("n") || 1, step = 1, WK = {}, S = {}, up = false;
 const T = who() === "t", it = (k, n = SN) => WK[`g${n}${k}`] ??= {}, did = (k, n = SN) => it(k, n).v != null, openSeg = n => T || n === 1 || did("w", n - 1) || did("w", n), url = (n, s) => `walk.html?id=${pid}&n=${n}${s > 1 ? "&s=" + s : ""}`;
 /* 登入的存進帳號，沒登入的存在這台裝置 */
 const keepLocal = () => LS.set(`walk-${scope()}-${pid}`, JSON.stringify(Object.fromEntries(Object.entries(WK).map(([k, x]) => [k, { v: x.v, d: x.d }]))));
@@ -9,12 +9,13 @@ async function put(k, v) {
 }
 let dt = 0; const draft = (k, v) => { it(k).d = v; if (T) return; if (who() !== "s") return keepLocal(); clearTimeout(dt); const id = `g${SN}${k}`; dt = setTimeout(() => api("/c/draft", { ...auth(), lesson: pid, item: id, v }), 1300); };
 async function keepPic(A) { LS.set(`pic-${scope()}-${pid}`, JSON.stringify(A)); if (who()) api((T ? "/t" : "") + "/n/put", { ...auth(), doc: pid + ":pic", t: "我畫的竹子", v: { m: [], pic: A } }); }
+const peek = () => SAT && !openSeg(SN);
 /* 換段的選單 */
 const sel = () => `<select class="go3" aria-label="換一段">${WD.segs.map((g, i) => `<option value="${i + 1}" ${i + 1 === SN ? "selected" : ""}>${g.n}　${g.t}${openSeg(i + 1) ? "" : "（還沒開）"}</option>`).join("")}${WD.fin ? `<option value="${WD.segs.length + 1}" ${SN > WD.segs.length ? "selected" : ""}>${WD.fin.n}${openSeg(WD.segs.length + 1) ? "" : "（還沒開）"}</option>` : ""}</select>`, selOn = N => $(".go3", N).onchange = e => location.href = url(+e.target.value);
-function nav() { const N = $(".gn"); N.innerHTML = [[G.gt, "p"], ["讀", "r"], ["寫", "w"]].map(([t, k], i) => `<button data-g="${i + 1}" class="${did(k) ? "ok" : ""}" aria-current="${step === i + 1}">${i ? "" : "玩："}${t}</button>`).join("") + sel(); $$("[data-g]", N).forEach(b => b.onclick = () => go(+b.dataset.g)); selOn(N); }
-function go(n) { step = n; AU?.pause(); UI?.close(); gm.innerHTML = ""; af.innerHTML = ""; MARK.off(); nav(); [play, read, write][n - 1](); history.replaceState(null, "", url(SN, n)); }
+function nav() { const N = $(".gn"); if (peek()) { N.innerHTML = `<button aria-current="true">玩：${G.gt}</button>` + sel(); return selOn(N); } N.innerHTML = [[G.gt, "p"], ["讀", "r"], ["寫", "w"]].map(([t, k], i) => `<button data-g="${i + 1}" class="${did(k) ? "ok" : ""}" aria-current="${step === i + 1}">${i ? "" : "玩："}${t}</button>`).join("") + sel(); $$("[data-g]", N).forEach(b => b.onclick = () => go(+b.dataset.g)); selOn(N); }
+function go(n) { step = n; AU?.pause(); UI?.close(); gm.innerHTML = ""; af.innerHTML = ""; MARK.off(); nav(); [play, read, write][n - 1](); history.replaceState(null, "", url(SN, n) + (peek() ? "&sat=1" : "")); }
 function play() { board(G.lines, u => WG[G.game](u, S)); }
-async function finish(x, u) { S.name && LS.set(`name-${scope()}-${pid}${SN}`, S.name); u.say(x + (!who() ? "（登入以後再玩，就有金幣。）" : "")); u.btn({ t: "去讀這一段", c: "lamp", f: () => go(2) }, { t: "再玩一次", f: () => go(1) }); if (!did("p")) { const r = await put("p", { at: Date.now(), t: S.name ? `刻上「${S.name}」` : "玩過了" }); if (!r.ok && u.alive()) alertBox("還沒存到，等網路好一點再玩一次。"); nav(); } }
+async function finish(x, u) { if (peek()) { u.say(x); return u.btn({ t: "從第一段走起", c: "lamp", href: url(1) }, { t: "再玩一次", f: () => go(1) }, { t: "回到東坡一句", href: "daily.html" }); } S.name && LS.set(`name-${scope()}-${pid}${SN}`, S.name); u.say(x + (!who() ? "（登入以後再玩，就有金幣。）" : "")); u.btn({ t: "去讀這一段", c: "lamp", f: () => go(2) }, { t: "再玩一次", f: () => go(1) }); if (!did("p")) { const r = await put("p", { at: Date.now(), t: S.name ? `刻上「${S.name}」` : "玩過了" }); if (!r.ok && u.alive()) alertBox("還沒存到，等網路好一點再玩一次。"); nav(); } }
 /* ── 讀：動畫只放這一段，下面是原文 ── */
 function read() {
   const [a, b] = G.film || G.shots || []; gm.innerHTML = '<div class="w tsb"><div data-s></div><div class="btns"><button class="b lamp" data-q>讀完了，去寫</button><button class="b line" data-r>看原文</button></div></div>'; const bx = $("[data-s]", gm), F = SD.film || SD.mv?.s1, M = SD.story;
@@ -79,6 +80,6 @@ let SD;
   try { [WD, SD] = await Promise.all([getJSON(`data/${pid}w.json`), getJSON(`data/${pid}.json`)]); } catch (e) { af.innerHTML = '<p style="padding:40px 0">這一篇還沒做好。</p>'; return; } SN = clamp(SN, 1, WD.segs.length + (WD.fin ? 1 : 0)); G = WD.segs[SN - 1] || WD.fin; footer(WD.foot);
   if (who() === "s") { const r = await api("/c/get", { ...auth(), lesson: pid }); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); if (r.ok) { for (const k in r.w) if (/^g\d[a-z]$/.test(k)) WK[k] = r.w[k]; gotCoin(r); ["w", "f"].forEach(k => { const w = it(k); if (w.seen === 0) { w.seen = 1; api("/c/seen", { ...auth(), lesson: pid, item: `g${SN}${k}` }); } }); } } else if (!T) { try { WK = JSON.parse(LS.get(`walk-${scope()}-${pid}`) || "{}") || {}; } catch (e) { } }
   $("#ti").innerHTML = `<span class="nb">${esc(WD.title)}</span>　<span class="nb">${G.n}：${esc(G.t)}</span>`; document.title = `${WD.title}${G.n}｜Play經典`;
-  if (!openSeg(SN)) { $(".gn").innerHTML = sel(); selOn($(".gn")); af.innerHTML = `<div class="card" style="margin-top:28px"><h2>${G.n}的門還沒開</h2><p style="margin:10px 0 18px">先把${WD.segs[SN - 2].n}寫完，這扇門就會打開。</p><a class="b lamp" href="${url(SN - 1, 3)}">去寫${WD.segs[SN - 2].n}</a></div>`; return; }
+  if (peek() && SN <= WD.segs.length) return go(1); if (!openSeg(SN)) { $(".gn").innerHTML = sel(); selOn($(".gn")); af.innerHTML = `<div class="card" style="margin-top:28px"><h2>${G.n}的門還沒開</h2><p style="margin:10px 0 18px">先把${WD.segs[SN - 2].n}寫完，這扇門就會打開。</p><a class="b lamp" href="${url(SN - 1, 3)}">去寫${WD.segs[SN - 2].n}</a></div>`; return; }
   if (SN > WD.segs.length) return whole(); go(clamp(+PQ.get("s") || 1, 1, 3));
 })();

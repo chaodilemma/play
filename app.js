@@ -25,8 +25,12 @@ async function weekLab() {
   const [s, p] = await Promise.all([site(), pub()]), L = (p.ok && Array.isArray(p.labs) && p.labs.length ? p.labs : s.labs), wk = thisWeek();
   const n = Math.round((Date.parse(wk) - Date.parse(s.start)) / 6048e5); return { wk, ...L[((n % L.length) + L.length) % L.length] };
 }
-/* 每天一則古文：從 start 那天起一天一則，輪完再從頭。回傳今天第幾則、第 i 則是哪一篇、哪一天 */
-const daily = () => daily.p ??= getJSON("data/daily.json").then(J => { const N = J.list.length, n = Math.max(0, Math.round((Date.parse(day(Date.now())) - Date.parse(J.start)) / 864e5)); return { L: J.list, n, today: day(Date.now()), at: i => J.list[i % N], date: i => day(Date.parse(J.start) + i * 864e5) }; });
+/* 每天一則古文：從 start 那天起一天一則，輪完再從頭。wk（第一個星期六）以後，平日才播新的，星期六東坡一句，星期日再練一次。at(i)、date(i)＝第 i 天是哪一則、哪一天；n＝今天 */
+const daily = () => daily.p ??= getJSON("data/daily.json").then(J => {
+  const T = day(Date.now()), S = [], w = d => new Date(Date.parse(d)).getUTCDay(), we = d => J.wk && d >= J.wk && !(w(d) % 6), SUN = { id: "zailian", t: "再練一次", src: "這星期的五則", sun: 1 }; let n = 0, m = 0, d = J.start;
+  do { S.push({ d, x: !we(d) ? J.list[n++ % J.list.length] : w(d) ? { ...J.sat[m++ % J.sat.length], sat: 1 } : { ...SUN, days: S.slice(-6, -1) } }); d = day(Date.parse(d) + 864e5); } while (d <= T);
+  return { L: [...J.list, ...J.sat, SUN], n: S.length - 1, today: T, at: i => S[i].x, date: i => S[i].d, next: we(d) ? w(d) ? "明天玩「東坡一句」。" : "明天把這星期的題目再練一次。" : "明天有新的一則。" };
+});
 const dyDone = d => LS.get("dy-" + scope() + "-" + d) === "1", mdw = d => { const t = new Date(d + "T04:00:00Z"); return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日（${"日一二三四五六"[t.getUTCDay()]}）`; };
 function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); }
 /* 這台裝置上，每個帳號各放各的錄音和名字。只記 EMAIL 的代號，不記 EMAIL */
