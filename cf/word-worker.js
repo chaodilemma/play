@@ -1,4 +1,4 @@
-/* Play經典！生活實驗室：單字、單字後台、自動製作（第三版，2026/12/25：加英文朗讀）
+/* Play經典！生活實驗室：單字、單字後台、自動製作（第四版，2026/12/26：新文章提醒，做不做由老師決定）
    小程式名稱 play-word，和 play-lab 共用同一個資料庫（D1，變數名 DB）：登入、金幣都是同一份，所以不必再登入一次。
    秘密變數 CLAUDE_KEY 是 Claude API 金鑰，由子蘇自己設定，程式裡沒有。變數 MODEL 不設就用 claude-sonnet-5-6。
    排程（Cron）每五分鐘一次：接著做完還沒做完的單字組，並把新上架的文章連進來。
@@ -35,7 +35,7 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
   }
   /* ───── 改寫網站文章 ───── */
   async function source(X, id) {
-    const D = await X.lesson(id), l = (await X.lessons()).find(l => l.id === id); if (!D || !l) return null; const st = Array.isArray(D.story?.L) ? D.story.L : Array.isArray(D.read?.L) ? D.read.L : null, web = typeof D.read === "string" && D.read.startsWith("/") ? await X.page(D.read) : "", pic = (await X.lesson("en/pics"))?.[id] || D.verses.filter(v => v.img).map(v => [String(v.img).replace(/^img\/|\.\w+$/g, ""), v.t || ""]), bible = /詩篇|聖經/.test(`${D.title}${D.src || ""}`) || id.startsWith("ps");
+    const D = await X.lesson(id), l = (await X.lessons()).find(l => l.id === id); if (!D || !l) return null; const st = Array.isArray(D.story?.L) ? D.story.L : Array.isArray(D.read?.L) ? D.read.L : null, web = typeof D.read === "string" && D.read.startsWith("/") ? await X.page(D.read) : "", seg = (await X.lesson("en/pics"))?.[id] ? null : D.walk && await X.lesson(id + "w"), pic = (await X.lesson("en/pics"))?.[id] || (seg?.segs?.length ? seg.segs : null)?.filter(s => s.img).map(s => [String(s.img).replace(/^img\/|\.\w+$/g, ""), s.t || ""]) || D.verses.filter(v => v.img).map(v => [String(v.img).replace(/^img\/|\.\w+$/g, ""), v.t || ""]), bible = /詩篇|聖經/.test(`${D.title}${D.src || ""}`) || id.startsWith("ps");
     const parts = [`原文：${(Array.isArray(D.text) ? D.text : D.verses.map(v => v.r.join(""))).join("\n")}`, `白話：${(Array.isArray(D.bai) ? D.bai : D.verses.map(v => v.b)).join("\n")}`]; if (st) parts.push(`故事（說給孩子聽的版本）：${st.filter(x => !x.y).map(x => x.x).join("")}`); if (web) parts.push(`全文：${web}`); return { id, t: D.title, bible, pic: pic.filter(p => /^[\w-]{1,30}$/.test(p[0])), text: cut(parts.join("\n\n"), 7000) };
   }
   async function write(X, src, know) {
@@ -65,9 +65,12 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
     if (p === "/t/r/new") {
       if (on.length >= 5) return bad("jobs"); const J = { id: X.now.toString(36) + Math.floor(X.rnd() * 1296).toString(36), st: "scan", v: { k: b.k === "book" ? "book" : "art", name: cut(b.t, 30), words: [], tries: 0, i: 0, n: 0 } };
       if (J.v.k === "book") { const text = cut(b.text, 6000), n = b.n | 0; if (!text && !(n >= 1 && n <= 10)) return bad("arg"); Object.assign(J.v, { text, n: text ? 1 : n, lines: [] }); if (!text) J.st = "wait"; }
-      else { const l = AID.test(id) && (await X.lessons()).find(l => l.id === id); if (!l) return bad("lesson"); if (on.some(j => j.v.k === "art" && j.v.id === id)) return bad("same"); Object.assign(J.v, { id, name: l.t }); J.st = "write"; }
+      else { const l = AID.test(id) && (await X.lessons()).find(l => l.id === id); if (!l) return bad("lesson"); if (on.some(j => j.v.k === "art" && j.v.id === id)) return bad("same"); Object.assign(J.v, { id, name: l.t }); J.st = "write"; await X.setSkip(id, false); }
       await X.jobPut(J); return { ok: true, id: J.id };
     }
+    /* 新文章做不做由老師決定：r=1 不做，收起來不再提醒；r=0 拿回來。wait 給老師後台標數字 */
+    if (p === "/t/r/skip") { if (!(AID.test(id) && (await X.lessons()).some(l => l.id === id))) return bad("lesson"); await X.setSkip(id, !!b.on); return { ok: true }; }
+    if (p === "/t/r/wait") { const L = await X.lessons(), A = await X.arts(true), K = await X.skips(), ask = L.filter(l => !K.includes(l.id) && !A.some(a => a.id === l.id) && !on.some(j => j.v.k === "art" && j.v.id === l.id)).length, see = A.filter(a => !a.open && !K.includes(a.id)).length; return { ok: true, n: ask + see, ask, see }; }
     /* 照片一頁一頁傳，最後一頁到了才開工 */
     if (p === "/t/r/page") { const J = await X.jobGet(id), i = b.i | 0, g = b.img; if (!J || J.st !== "wait" || i < 0 || i >= J.v.n) return bad("item"); if (!(typeof g === "string" && g.length > 100 && g.length < 14e5 && /^[A-Za-z0-9+/=]+$/.test(g))) return bad("arg"); await X.jobPage(id, i, g); J.v.got = [...new Set([...(J.v.got || []), i])]; if (J.v.got.length >= J.v.n) J.st = "scan"; await X.jobPut(J); return { ok: true, st: J.st }; }
     if (p === "/t/r/line") { if (await X.over()) return bad("lim3"); return { ok: true, ...await again(X, b) }; }
@@ -76,9 +79,9 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
     if (p === "/t/r/get") return { ok: true, E, who: await X.see(id) };
     if (p === "/t/r/open" || p === "/t/r/save") {
       const N = p === "/t/r/save" ? clean({ ...E, ...b.E, k: E.k, of: b.E?.of || E.of, set: E.set, re: E.re }, E) : E, W = "who" in b ? who(b.who) : await X.see(id); if (!N.t) return bad("title"); if (!flat(N).length) return bad("lines"); if (b.open && W && !W.length) return bad("who");
-      if ("who" in b) { await X.setSee(id, W); if (E.set) await X.setSee(E.set, W); } await X.putArt(id, N, b.open ? 1 : 0); if (E.set && b.open !== undefined) { const S = await X.set(E.set, true); if (S && (!b.open || S.fill.length)) await X.putSet(E.set, S, b.open ? 1 : 0); } return { ok: true, id, E: N, lost: !!(E.au && !N.au) };
+      if ("who" in b) { await X.setSee(id, W); if (E.set) await X.setSee(E.set, W); } await X.putArt(id, N, b.open ? 1 : 0); if (b.open || p === "/t/r/open") await X.setSkip(id, !b.open); if (E.set && b.open !== undefined) { const S = await X.set(E.set, true); if (S && (!b.open || S.fill.length)) await X.putSet(E.set, S, b.open ? 1 : 0); } return { ok: true, id, E: N, lost: !!(E.au && !N.au) };
     }
-    if (p === "/t/r/del") { const S = E.set && await X.set(E.set, true); if (S) { delete S.art; await X.putSet(E.set, S, null); } await X.delArt(id); return { ok: true }; }
+    if (p === "/t/r/del") { const S = E.set && await X.set(E.set, true); if (S) { delete S.art; await X.putSet(E.set, S, null); } await X.delArt(id); await X.setSkip(id, !id.startsWith("bk")); return { ok: true }; }
     /* 錄成 AI 聲音：一句一次，已經錄過同一句就跳過；-1 是篇名 */
     if (p === "/t/r/snd") { if (!X.tts) return bad("tts"); const i = b.i | 0, t = i < 0 ? E.t : flat(E)[i]?.[0]; if (!t) return bad("item"); const o = (await X.snd(id)).find(x => x.i === i); if (o?.t !== t) await X.putSnd(id, i, t, await X.tts(t)); return { ok: true, i }; }
     if (p === "/t/r/hush") { await X.delSnd(id); return { ok: true }; }
@@ -155,7 +158,7 @@ const CORE = (() => {
   const RD = READC({ obj, T, B, cut, okEm, SC, COINS }), going = J => !["done", "err"].includes(J.st);
   async function admin(p, b, X) {
     if (!X.all) return { ok: false, err: "deny" }; const boss = () => { if (!X.admin) throw { err: "deny" }; };
-    if (p === "/t/home") return { ok: true, admin: X.admin, sets: await X.sets(true), arts: await X.arts(true), arls: X.admin ? await X.lessons() : [], tts: !!X.tts, ...(await X.report()), conf: X.lim, price: PRICE, jobs: X.admin ? (await X.jobs()).slice(0, 16).map(view) : [] };
+    if (p === "/t/home") return { ok: true, admin: X.admin, sets: await X.sets(true), ...await (async K => { const m = l => K.includes(l.id) ? { ...l, skip: 1 } : l; return { arts: (await X.arts(true)).map(m), arls: X.admin ? (await X.lessons()).map(m) : [] }; })(await X.skips()), tts: !!X.tts, ...(await X.report()), conf: X.lim, price: PRICE, jobs: X.admin ? (await X.jobs()).slice(0, 16).map(view) : [] };
     if (p === "/t/set") { const S = await X.set(String(b.id || ""), true); return S ? { ok: true, S, cw: Object.fromEntries(S.words.map(w => [w.id, emo(w)])) } : { ok: false, err: "lesson" }; }
     if (p === "/t/stu") { const V = await X.stu(+b.aid || 0, String(b.set || "")), S = V && await X.set(String(b.set || ""), true); return S ? { ok: true, ...V, S, L: levels(S), papers: await X.papers(S.id, +b.aid) } : { ok: false, err: V ? "lesson" : "deny" }; }
     if (p === "/t/paper") { if (!(await X.stu(+b.aid || 0, String(b.set || "")))) return { ok: false, err: "deny" }; const r = await X.paper(String(b.set || ""), String(b.id || ""), +b.aid); return r ? { ok: true, ...r } : { ok: false, err: "item" }; }
@@ -366,7 +369,7 @@ async function build(env, { aid, T = false, tid = 0 }) {
   if (!made) { await DB.batch(TABLES.map(t => DB.prepare(`CREATE TABLE IF NOT EXISTS ${t} WITHOUT ROWID`))); made = true; }
   const lim = { ...CORE.LIM, ...JSON.parse((await one("SELECT v FROM wconf WHERE k='lim'"))?.v || "{}") }, usd = (i, o) => (i * CORE.PRICE[0] + o * CORE.PRICE[1]) / 1e6, base = env.CONTENT || ORIGIN + "/play/data/", mine = tid ? "a.cls IN (SELECT id FROM cls WHERE owner=?1)" : "(1=1 OR ?1<0)";
   const use = (kind, u) => run("INSERT INTO wuse(aid,d,hand,ask,ti,tk) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(aid,d) DO UPDATE SET hand=hand+?3,ask=ask+?4,ti=ti+?5,tk=tk+?6", aid, day, kind === "hand" ? 1 : 0, kind === "ask" ? 1 : 0, u?.input_tokens || 0, u?.output_tokens || 0);
-  const file = async f => { const c = SETS.get(f); if (c && now - c.at < 60000) return c.S; const r = await fetch(`${base}${f}.json?t=${Math.floor(now / 60000)}`); if (!r.ok) return c?.S || null; const S = await r.json(); SETS.set(f, { S, at: now }); return S; }, site = async () => (await file("site"))?.words || [], lessons = async () => ((await file("site"))?.lessons || []).filter(l => l.open !== false).map(({ id, t, sub }) => ({ id, t, sub }));
+  const file = async f => { const c = SETS.get(f); if (c && now - c.at < 60000) return c.S; const r = await fetch(`${base}${f}.json?t=${Math.floor(now / 60000)}`); if (!r.ok) return c?.S || null; const S = await r.json(); SETS.set(f, { S, at: now }); return S; }, site = async () => (await file("site"))?.words || [], lessons = async () => ((await file("site"))?.lessons || []).filter(l => l.open !== false).map(({ id, t, sub, at }) => ({ id, t, sub, at }));
   /* 給誰看：沒有列在 wsee 就是登入的人都看得到；列了就只有名單上的孩子 */
   let seen = null; const see = async () => seen ??= Object.fromEntries((await all("SELECT id,who FROM wsee")).map(r => [r.id, JSON.parse(r.who)])), may = async id => { const w = (await see())[id]; return T || !w || w.includes(aid); }, enStat = async () => (await file("site"))?.english || [], S60 = (E, r) => ({ id: r.id, t: E.t, zh: E.zh, of: E.of, k: E.k || "art", img: E.P.find(p => p.img)?.img || "", em: E.P.flatMap(p => p.em || []).slice(0, 3), n: E.P.reduce((a, p) => a + p.s.length, 0), set: E.set, open: r.open, at: r.at, au: E.au ? 1 : 0 });
   const X = {
@@ -397,6 +400,7 @@ async function build(env, { aid, T = false, tid = 0 }) {
     /* 自動製作的工作單。jobLock：同一張單同時只有一個在做，三分半鐘沒消息就換人接 */
     jobs: async () => (await all("SELECT id,st,v,at FROM wjob ORDER BY at DESC LIMIT 30")).map(r => ({ ...r, v: JSON.parse(r.v) })), jobGet: async id => { const r = await one("SELECT id,st,v,at FROM wjob WHERE id=?1", id); return r && { ...r, v: JSON.parse(r.v) }; }, jobLock: async J => (await run("UPDATE wjob SET lk=?2 WHERE id=?1 AND lk<?3", J.id, now, now - 21e4)).meta.changes > 0,
     jobPut: async (J, G, free) => { const s = [Q("INSERT INTO wjob(id,st,v,at) VALUES(?1,?2,?3,?4) ON CONFLICT(id) DO UPDATE SET st=?2,v=?3,at=?4,lk=CASE WHEN ?5 THEN 0 ELSE lk END", J.id, J.st, JSON.stringify(J.v), Date.now(), free ? 1 : 0)]; (G || []).forEach((g, i) => s.push(Q("INSERT INTO wjimg(id,i,b) VALUES(?1,?2,?3)", J.id, i, g))); await DB.batch(s); }, jobImg: async (id, i) => (await one("SELECT b FROM wjimg WHERE id=?1 AND i=?2", id, i))?.b, jobClear: async id => run("DELETE FROM wjimg WHERE id=?1", id), jobDel: async id => DB.batch([Q("DELETE FROM wjimg WHERE id=?1", id), Q("DELETE FROM wjob WHERE id=?1", id)]),
+    skips: async () => (await all("SELECT k FROM wconf WHERE k LIKE 'skip:%'")).map(r => r.k.slice(5)), setSkip: async (id, on) => run(on ? "INSERT INTO wconf(k,v) VALUES(?1,'1') ON CONFLICT(k) DO NOTHING" : "DELETE FROM wconf WHERE k=?1", "skip:" + id),
     linkTurn: async id => (await run("INSERT INTO wconf(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2 WHERE CAST(v AS INTEGER)<?3", "lk:" + id, String(now), now - 216e5)).meta.changes > 0,
     /* 學生進度和用量。其他老師只看得到自己班的學生；錢只給管理者看 */
     report: async () => {

@@ -56,10 +56,12 @@ function login(m = "") {
     if (!r.ok) return $(".msg", f).textContent = r.err === "bad" ? "EMAIL 或密碼對不上。" : r.err === "setup" ? "還沒設定管理者密碼（Cloudflare 的 ADMIN_PW，至少 8 個字）。" : errText(r);
     clearLogin(); LS.set("ttok", r.ttok); LS.set("me", r.name); load(); };
 }
-async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); (await daily().catch(() => ({ L: [] }))).L.forEach(x => DYT[x.id] = x.t); draw(); }
+async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); (await daily().catch(() => ({ L: [] }))).L.forEach(x => DYT[x.id] = x.t); draw(); wordN(); }
+/* 「單字」旁邊的數字：還沒決定做不做的新文章，加上寫好等著看的稿。小程式沒回應就不顯示 */
+async function wordN() { if (!T.admin) return; try { const r = await (await fetch("https://play-word.chaodilemma.workers.dev/t/r/wait", { method: "POST", body: JSON.stringify(auth()) })).json(), a = $('a[href="word-admin.html"]'); if (!r.ok) return; T.wn = r.n; if (a) a.textContent = r.n ? `單字 ${r.n}` : "單字"; } catch { } }
 const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["note", "筆記"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
 function draw() {
-  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="word-admin.html">單字</a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
+  A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="word-admin.html">單字${T.wn > 0 ? ` ${T.wn}` : ""}</a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
   $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
 }
 /* 開好帳號或重設密碼：密碼只出現這一次 */

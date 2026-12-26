@@ -59,7 +59,7 @@ const CORE = (() => {
   const RD = READC({ obj, T, B, cut, okEm, SC, COINS }), going = J => !["done", "err"].includes(J.st);
   async function admin(p, b, X) {
     if (!X.all) return { ok: false, err: "deny" }; const boss = () => { if (!X.admin) throw { err: "deny" }; };
-    if (p === "/t/home") return { ok: true, admin: X.admin, sets: await X.sets(true), arts: await X.arts(true), arls: X.admin ? await X.lessons() : [], tts: !!X.tts, ...(await X.report()), conf: X.lim, price: PRICE, jobs: X.admin ? (await X.jobs()).slice(0, 16).map(view) : [] };
+    if (p === "/t/home") return { ok: true, admin: X.admin, sets: await X.sets(true), ...await (async K => { const m = l => K.includes(l.id) ? { ...l, skip: 1 } : l; return { arts: (await X.arts(true)).map(m), arls: X.admin ? (await X.lessons()).map(m) : [] }; })(await X.skips()), tts: !!X.tts, ...(await X.report()), conf: X.lim, price: PRICE, jobs: X.admin ? (await X.jobs()).slice(0, 16).map(view) : [] };
     if (p === "/t/set") { const S = await X.set(String(b.id || ""), true); return S ? { ok: true, S, cw: Object.fromEntries(S.words.map(w => [w.id, emo(w)])) } : { ok: false, err: "lesson" }; }
     if (p === "/t/stu") { const V = await X.stu(+b.aid || 0, String(b.set || "")), S = V && await X.set(String(b.set || ""), true); return S ? { ok: true, ...V, S, L: levels(S), papers: await X.papers(S.id, +b.aid) } : { ok: false, err: V ? "lesson" : "deny" }; }
     if (p === "/t/paper") { if (!(await X.stu(+b.aid || 0, String(b.set || "")))) return { ok: false, err: "deny" }; const r = await X.paper(String(b.set || ""), String(b.id || ""), +b.aid); return r ? { ok: true, ...r } : { ok: false, err: "item" }; }

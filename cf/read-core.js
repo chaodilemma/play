@@ -25,7 +25,7 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
   }
   /* ───── 改寫網站文章 ───── */
   async function source(X, id) {
-    const D = await X.lesson(id), l = (await X.lessons()).find(l => l.id === id); if (!D || !l) return null; const st = Array.isArray(D.story?.L) ? D.story.L : Array.isArray(D.read?.L) ? D.read.L : null, web = typeof D.read === "string" && D.read.startsWith("/") ? await X.page(D.read) : "", pic = (await X.lesson("en/pics"))?.[id] || D.verses.filter(v => v.img).map(v => [String(v.img).replace(/^img\/|\.\w+$/g, ""), v.t || ""]), bible = /詩篇|聖經/.test(`${D.title}${D.src || ""}`) || id.startsWith("ps");
+    const D = await X.lesson(id), l = (await X.lessons()).find(l => l.id === id); if (!D || !l) return null; const st = Array.isArray(D.story?.L) ? D.story.L : Array.isArray(D.read?.L) ? D.read.L : null, web = typeof D.read === "string" && D.read.startsWith("/") ? await X.page(D.read) : "", seg = (await X.lesson("en/pics"))?.[id] ? null : D.walk && await X.lesson(id + "w"), pic = (await X.lesson("en/pics"))?.[id] || (seg?.segs?.length ? seg.segs : null)?.filter(s => s.img).map(s => [String(s.img).replace(/^img\/|\.\w+$/g, ""), s.t || ""]) || D.verses.filter(v => v.img).map(v => [String(v.img).replace(/^img\/|\.\w+$/g, ""), v.t || ""]), bible = /詩篇|聖經/.test(`${D.title}${D.src || ""}`) || id.startsWith("ps");
     const parts = [`原文：${(Array.isArray(D.text) ? D.text : D.verses.map(v => v.r.join(""))).join("\n")}`, `白話：${(Array.isArray(D.bai) ? D.bai : D.verses.map(v => v.b)).join("\n")}`]; if (st) parts.push(`故事（說給孩子聽的版本）：${st.filter(x => !x.y).map(x => x.x).join("")}`); if (web) parts.push(`全文：${web}`); return { id, t: D.title, bible, pic: pic.filter(p => /^[\w-]{1,30}$/.test(p[0])), text: cut(parts.join("\n\n"), 7000) };
   }
   async function write(X, src, know) {
@@ -55,9 +55,12 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
     if (p === "/t/r/new") {
       if (on.length >= 5) return bad("jobs"); const J = { id: X.now.toString(36) + Math.floor(X.rnd() * 1296).toString(36), st: "scan", v: { k: b.k === "book" ? "book" : "art", name: cut(b.t, 30), words: [], tries: 0, i: 0, n: 0 } };
       if (J.v.k === "book") { const text = cut(b.text, 6000), n = b.n | 0; if (!text && !(n >= 1 && n <= 10)) return bad("arg"); Object.assign(J.v, { text, n: text ? 1 : n, lines: [] }); if (!text) J.st = "wait"; }
-      else { const l = AID.test(id) && (await X.lessons()).find(l => l.id === id); if (!l) return bad("lesson"); if (on.some(j => j.v.k === "art" && j.v.id === id)) return bad("same"); Object.assign(J.v, { id, name: l.t }); J.st = "write"; }
+      else { const l = AID.test(id) && (await X.lessons()).find(l => l.id === id); if (!l) return bad("lesson"); if (on.some(j => j.v.k === "art" && j.v.id === id)) return bad("same"); Object.assign(J.v, { id, name: l.t }); J.st = "write"; await X.setSkip(id, false); }
       await X.jobPut(J); return { ok: true, id: J.id };
     }
+    /* 新文章做不做由老師決定：r=1 不做，收起來不再提醒；r=0 拿回來。wait 給老師後台標數字 */
+    if (p === "/t/r/skip") { if (!(AID.test(id) && (await X.lessons()).some(l => l.id === id))) return bad("lesson"); await X.setSkip(id, !!b.on); return { ok: true }; }
+    if (p === "/t/r/wait") { const L = await X.lessons(), A = await X.arts(true), K = await X.skips(), ask = L.filter(l => !K.includes(l.id) && !A.some(a => a.id === l.id) && !on.some(j => j.v.k === "art" && j.v.id === l.id)).length, see = A.filter(a => !a.open && !K.includes(a.id)).length; return { ok: true, n: ask + see, ask, see }; }
     /* 照片一頁一頁傳，最後一頁到了才開工 */
     if (p === "/t/r/page") { const J = await X.jobGet(id), i = b.i | 0, g = b.img; if (!J || J.st !== "wait" || i < 0 || i >= J.v.n) return bad("item"); if (!(typeof g === "string" && g.length > 100 && g.length < 14e5 && /^[A-Za-z0-9+/=]+$/.test(g))) return bad("arg"); await X.jobPage(id, i, g); J.v.got = [...new Set([...(J.v.got || []), i])]; if (J.v.got.length >= J.v.n) J.st = "scan"; await X.jobPut(J); return { ok: true, st: J.st }; }
     if (p === "/t/r/line") { if (await X.over()) return bad("lim3"); return { ok: true, ...await again(X, b) }; }
@@ -66,9 +69,9 @@ const READC = ({ obj, T, B, cut, okEm, SC, COINS }) => {
     if (p === "/t/r/get") return { ok: true, E, who: await X.see(id) };
     if (p === "/t/r/open" || p === "/t/r/save") {
       const N = p === "/t/r/save" ? clean({ ...E, ...b.E, k: E.k, of: b.E?.of || E.of, set: E.set, re: E.re }, E) : E, W = "who" in b ? who(b.who) : await X.see(id); if (!N.t) return bad("title"); if (!flat(N).length) return bad("lines"); if (b.open && W && !W.length) return bad("who");
-      if ("who" in b) { await X.setSee(id, W); if (E.set) await X.setSee(E.set, W); } await X.putArt(id, N, b.open ? 1 : 0); if (E.set && b.open !== undefined) { const S = await X.set(E.set, true); if (S && (!b.open || S.fill.length)) await X.putSet(E.set, S, b.open ? 1 : 0); } return { ok: true, id, E: N, lost: !!(E.au && !N.au) };
+      if ("who" in b) { await X.setSee(id, W); if (E.set) await X.setSee(E.set, W); } await X.putArt(id, N, b.open ? 1 : 0); if (b.open || p === "/t/r/open") await X.setSkip(id, !b.open); if (E.set && b.open !== undefined) { const S = await X.set(E.set, true); if (S && (!b.open || S.fill.length)) await X.putSet(E.set, S, b.open ? 1 : 0); } return { ok: true, id, E: N, lost: !!(E.au && !N.au) };
     }
-    if (p === "/t/r/del") { const S = E.set && await X.set(E.set, true); if (S) { delete S.art; await X.putSet(E.set, S, null); } await X.delArt(id); return { ok: true }; }
+    if (p === "/t/r/del") { const S = E.set && await X.set(E.set, true); if (S) { delete S.art; await X.putSet(E.set, S, null); } await X.delArt(id); await X.setSkip(id, !id.startsWith("bk")); return { ok: true }; }
     /* 錄成 AI 聲音：一句一次，已經錄過同一句就跳過；-1 是篇名 */
     if (p === "/t/r/snd") { if (!X.tts) return bad("tts"); const i = b.i | 0, t = i < 0 ? E.t : flat(E)[i]?.[0]; if (!t) return bad("item"); const o = (await X.snd(id)).find(x => x.i === i); if (o?.t !== t) await X.putSnd(id, i, t, await X.tts(t)); return { ok: true, i }; }
     if (p === "/t/r/hush") { await X.delSnd(id); return { ok: true }; }

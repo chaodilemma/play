@@ -1,4 +1,4 @@
-/* Play經典！生活實驗室：單字、單字後台、自動製作（第三版，2026/12/25：加英文朗讀）
+/* Play經典！生活實驗室：單字、單字後台、自動製作（第四版，2026/12/26：新文章提醒，做不做由老師決定）
    小程式名稱 play-word，和 play-lab 共用同一個資料庫（D1，變數名 DB）：登入、金幣都是同一份，所以不必再登入一次。
    秘密變數 CLAUDE_KEY 是 Claude API 金鑰，由子蘇自己設定，程式裡沒有。變數 MODEL 不設就用 claude-sonnet-5-6。
    排程（Cron）每五分鐘一次：接著做完還沒做完的單字組，並把新上架的文章連進來。
@@ -18,7 +18,7 @@ async function build(env, { aid, T = false, tid = 0 }) {
   if (!made) { await DB.batch(TABLES.map(t => DB.prepare(`CREATE TABLE IF NOT EXISTS ${t} WITHOUT ROWID`))); made = true; }
   const lim = { ...CORE.LIM, ...JSON.parse((await one("SELECT v FROM wconf WHERE k='lim'"))?.v || "{}") }, usd = (i, o) => (i * CORE.PRICE[0] + o * CORE.PRICE[1]) / 1e6, base = env.CONTENT || ORIGIN + "/play/data/", mine = tid ? "a.cls IN (SELECT id FROM cls WHERE owner=?1)" : "(1=1 OR ?1<0)";
   const use = (kind, u) => run("INSERT INTO wuse(aid,d,hand,ask,ti,tk) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(aid,d) DO UPDATE SET hand=hand+?3,ask=ask+?4,ti=ti+?5,tk=tk+?6", aid, day, kind === "hand" ? 1 : 0, kind === "ask" ? 1 : 0, u?.input_tokens || 0, u?.output_tokens || 0);
-  const file = async f => { const c = SETS.get(f); if (c && now - c.at < 60000) return c.S; const r = await fetch(`${base}${f}.json?t=${Math.floor(now / 60000)}`); if (!r.ok) return c?.S || null; const S = await r.json(); SETS.set(f, { S, at: now }); return S; }, site = async () => (await file("site"))?.words || [], lessons = async () => ((await file("site"))?.lessons || []).filter(l => l.open !== false).map(({ id, t, sub }) => ({ id, t, sub }));
+  const file = async f => { const c = SETS.get(f); if (c && now - c.at < 60000) return c.S; const r = await fetch(`${base}${f}.json?t=${Math.floor(now / 60000)}`); if (!r.ok) return c?.S || null; const S = await r.json(); SETS.set(f, { S, at: now }); return S; }, site = async () => (await file("site"))?.words || [], lessons = async () => ((await file("site"))?.lessons || []).filter(l => l.open !== false).map(({ id, t, sub, at }) => ({ id, t, sub, at }));
   /* 給誰看：沒有列在 wsee 就是登入的人都看得到；列了就只有名單上的孩子 */
   let seen = null; const see = async () => seen ??= Object.fromEntries((await all("SELECT id,who FROM wsee")).map(r => [r.id, JSON.parse(r.who)])), may = async id => { const w = (await see())[id]; return T || !w || w.includes(aid); }, enStat = async () => (await file("site"))?.english || [], S60 = (E, r) => ({ id: r.id, t: E.t, zh: E.zh, of: E.of, k: E.k || "art", img: E.P.find(p => p.img)?.img || "", em: E.P.flatMap(p => p.em || []).slice(0, 3), n: E.P.reduce((a, p) => a + p.s.length, 0), set: E.set, open: r.open, at: r.at, au: E.au ? 1 : 0 });
   const X = {
@@ -49,6 +49,7 @@ async function build(env, { aid, T = false, tid = 0 }) {
     /* 自動製作的工作單。jobLock：同一張單同時只有一個在做，三分半鐘沒消息就換人接 */
     jobs: async () => (await all("SELECT id,st,v,at FROM wjob ORDER BY at DESC LIMIT 30")).map(r => ({ ...r, v: JSON.parse(r.v) })), jobGet: async id => { const r = await one("SELECT id,st,v,at FROM wjob WHERE id=?1", id); return r && { ...r, v: JSON.parse(r.v) }; }, jobLock: async J => (await run("UPDATE wjob SET lk=?2 WHERE id=?1 AND lk<?3", J.id, now, now - 21e4)).meta.changes > 0,
     jobPut: async (J, G, free) => { const s = [Q("INSERT INTO wjob(id,st,v,at) VALUES(?1,?2,?3,?4) ON CONFLICT(id) DO UPDATE SET st=?2,v=?3,at=?4,lk=CASE WHEN ?5 THEN 0 ELSE lk END", J.id, J.st, JSON.stringify(J.v), Date.now(), free ? 1 : 0)]; (G || []).forEach((g, i) => s.push(Q("INSERT INTO wjimg(id,i,b) VALUES(?1,?2,?3)", J.id, i, g))); await DB.batch(s); }, jobImg: async (id, i) => (await one("SELECT b FROM wjimg WHERE id=?1 AND i=?2", id, i))?.b, jobClear: async id => run("DELETE FROM wjimg WHERE id=?1", id), jobDel: async id => DB.batch([Q("DELETE FROM wjimg WHERE id=?1", id), Q("DELETE FROM wjob WHERE id=?1", id)]),
+    skips: async () => (await all("SELECT k FROM wconf WHERE k LIKE 'skip:%'")).map(r => r.k.slice(5)), setSkip: async (id, on) => run(on ? "INSERT INTO wconf(k,v) VALUES(?1,'1') ON CONFLICT(k) DO NOTHING" : "DELETE FROM wconf WHERE k=?1", "skip:" + id),
     linkTurn: async id => (await run("INSERT INTO wconf(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2 WHERE CAST(v AS INTEGER)<?3", "lk:" + id, String(now), now - 216e5)).meta.changes > 0,
     /* 學生進度和用量。其他老師只看得到自己班的學生；錢只給管理者看 */
     report: async () => {

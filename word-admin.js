@@ -9,10 +9,10 @@ const setT = id => H.sets.find(s => s.id === id);
 async function load(quiet) { const r = await call("/t/home"); if (!r.ok) { if (!quiet || !H) A.innerHTML = `<div class="w" style="padding:60px 24px"><h1>單字後台打不開</h1><p style="margin:10px 0 18px">${esc(msg(r))}</p><button class="b" id="ag">再試一次</button></div>`, $("#ag").onclick = () => load(); return; } H = r; draw(); drive(); }
 function draw() {
   if (ED) return editor(); if (ENG.ed) return; const T = [...(H.admin ? [["add", "加單字"], ["eng", "英文朗讀"]] : []), ["stu", "學生進度"], ...(H.admin ? [["use", "用量和上限"]] : [])]; if (!T.some(t => t[0] === tab)) tab = T[0][0];
-  A.innerHTML = `<header class="th"><div class="w"><h1>單字後台</h1>${T.map(([k, t]) => `<button data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="teacher.html">老師後台</a><a href="home.html">回網站</a></div></header><main class="w" id="v"></main>`; $$("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); ({ add, stu, use, eng: v => ENG.tab(v, KIT) })[tab]($("#v"));
+  A.innerHTML = `<header class="th"><div class="w"><h1>單字後台</h1>${T.map(([k, t]) => `<button data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="teacher.html">老師後台</a><a href="home.html">回網站</a></div></header><div class="w" id="nw"></div><main class="w" id="v"></main>`; ENG.news(); $$("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); ({ add, stu, use, eng: v => ENG.tab(v, KIT) })[tab]($("#v"));
 }
 /* 給英文朗讀分頁（english-admin.js）用的工具 */
-const KIT = { A, D, E, H: () => H, call, msg, box, tell, load, draw, setT, shrink: (...a) => shrink(...a) }; window.PJ_KIT = KIT;
+const KIT = { A, D, E, H: () => H, call, msg, box, tell, load, draw, setT, go: t => { tab = t; draw(); }, shrink: (...a) => shrink(...a) }; window.PJ_KIT = KIT;
 /* ───── 加單字 ───── */
 const STP = [["scan", "讀照片"], ["pick", "挑文章"], ["make", "出題"], ["check", "檢查"], ["save", "送到前台"]];
 function add(v) {
@@ -34,7 +34,7 @@ function jobs() {
 /* 這一頁開著時一步接一步推；同一步由小程式鎖住，不會做兩次 */
 async function drive() {
   if (live || !H.admin) return; live = true; let n = 0;
-  for (;;) { const j = [...H.jobs].reverse().find(j => !["done", "err", "wait"].includes(j.st)); if (!j) break; const r = await call("/t/run", { id: j.id }); if (!r.ok) { if (++n > 5) break; await wait(8000); continue; } n = 0; Object.assign(j, { err: undefined, ...r.job }); if (tab === "add" && !ED) jobs(); if (tab === "eng" && !ENG.ed) ENG.jobs(); if (["done", "err"].includes(j.st)) { const h = await call("/t/home"); if (h.ok) { H = h; if (tab === "add" && !ED) { jobs(); sets(); } if (tab === "eng" && !ENG.ed) { ENG.jobs(); ENG.list(); } } } else if (r.job.busy) await wait(6000); else if (r.job.err) await wait(20000); }
+  for (;;) { const j = [...H.jobs].reverse().find(j => !["done", "err", "wait"].includes(j.st)); if (!j) break; const r = await call("/t/run", { id: j.id }); if (!r.ok) { if (++n > 5) break; await wait(8000); continue; } n = 0; Object.assign(j, { err: undefined, ...r.job }); if (tab === "add" && !ED) jobs(); if (tab === "eng" && !ENG.ed) ENG.jobs(); if (["done", "err"].includes(j.st)) { const h = await call("/t/home"); if (h.ok) { H = h; if (!ED && !ENG.ed) ENG.news(); if (tab === "add" && !ED) { jobs(); sets(); } if (tab === "eng" && !ENG.ed) { ENG.jobs(); ENG.list(); } } } else if (r.job.busy) await wait(6000); else if (r.job.err) await wait(20000); }
   live = false;
 }
 function sets() {
