@@ -102,6 +102,6 @@ function start() {
   $$(".lp", box).forEach(b => fresh.some(e => e.id === b.dataset.e) && b.classList.remove("lit")); fresh.forEach((e, i) => setTimeout(() => { e.wait = 0; cur = e; go(e.s); paint([e.id]); fresh.slice(i + 1).forEach(f => $(`.lp[data-e="${f.id}"]`, box).classList.remove("lit")); Snd.chime(); }, 700 + i * (fresh.length > 3 ? 700 : 1300)));
 }
 (async () => {
-  header([["home.html", "首頁"]]); backBar(); footer("地圖、插圖：沐林√國語文"); beat(); $("#lg").textContent = who() === "s" ? "" : who() === "t" ? "老師的帳號不留紀錄，所以燈不會亮。" : "沒有登入，燈只亮在這台裝置。"; stations(); requestAnimationFrame(loop); addEventListener("resize", () => { const v = matchMedia("(max-width:760px)").matches; v !== V ? stations() : size(); });
+  header([who() ? ["home.html", "首頁"] : ["index.html", "回大門"]]); backBar(); footer("地圖、插圖：沐林√國語文"); beat(); $("#lg").textContent = who() === "s" ? "" : who() === "t" ? "老師的帳號不留紀錄，所以燈不會亮。" : "沒有登入，燈只亮在這台裝置。"; stations(); requestAnimationFrame(loop); addEventListener("resize", () => { const v = matchMedia("(max-width:760px)").matches; v !== V ? stations() : size(); });
   try { await load(); } catch (e) { return $("#cnt").textContent = "地圖沒有讀到進度，重新整理再試一次。"; } start();
 })();

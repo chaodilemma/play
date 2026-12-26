@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play經典！生活實驗室｜沐林√國語文</title>
-<meta name="description" content="讓經典活起來，讓生活動起來。跟著小沐讀詩篇和古文，讀完在生活裡試一次。">
+<meta name="description" content="從經典出發，讀得懂，也寫得出來。蘇東坡八篇、每天一則古文，免登入就能玩、讀、寫。">
 <meta property="og:title" content="Play經典！生活實驗室">
-<meta property="og:description" content="讓經典活起來，讓生活動起來。免登入，先讀詩篇第一篇。">
+<meta property="og:description" content="從經典出發，讀得懂，也寫得出來。免登入，先讀蘇東坡〈記承天夜遊〉。">
 <meta property="og:image" content="https://chaodilemma.github.io/play/img/og.jpg">
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=01f28864"><link rel="stylesheet" href="tags.css?v=3d57a3cb">
+<link rel="stylesheet" href="app.css?v=01f28864"><link rel="stylesheet" href="tags.css?v=3d57a3cb"><link rel="stylesheet" href="door.css?v=7dc21d3b">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
@@ -19,7 +19,7 @@
 <div class="pic" id="pic"><i class="al" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></i></div>
 <div class="in">
 <h1>Play經典！<br>生活實驗室</h1>
-<p class="say">讓經典活起來，讓生活動起來。</p><p style="color:#fff">讀古文，也讀英文。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
+<p class="say">從經典出發，<br>讀得懂，也寫得出來。</p><p style="color:#fff">讀古文，也讀英文。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
 <form id="f">
 <label class="fld">EMAIL 或代號<input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="老師幫你登記的那一個" required></label>
 <label class="fld">姓名<input name="name" autocomplete="name" required></label>
@@ -27,15 +27,27 @@
 <button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
 <p class="msg bad" role="alert" id="m" hidden></p>
 </form>
+<a class="b wh go1 gst" href="lesson.html?id=dp008">免登入，先讀一篇</a>
 <div class="inn"><p class="hi"></p><a class="b lamp" href="home.html">進去</a><a class="b" id="tb" href="teacher.html" hidden>老師後台</a><p class="sm"><a href="#" id="lo">登出</a></p></div>
 <div id="a2"></div>
 <p class="sm gst" style="color:var(--pale)">帳號由老師開，紀錄只有老師看得到。<br>老師請<a href="teacher.html" style="color:var(--gold)">從這裡登入</a>。</p>
 </div>
 </section>
-<section class="w sec two" id="two" aria-label="從哪裡開始">
-<a class="dr" id="d1" href="daily.html"><span class="im"><img src="img/dp007_c.webp" alt=""></span><span class="tx"><b>讀古文</b><span class="mut">一分鐘動畫，再答一題，每天換新的</span></span></a>
+<section class="w sec two thr" id="two" aria-label="從哪裡開始">
+<a class="dr" id="d1" href="daily.html"><span class="im"><img src="img/door_day.webp" alt=""></span><span class="tx"><b>每天一則古文</b><span class="mut">一分鐘動畫，再答一題，每天換新的</span></span></a>
+<a class="dr" id="d3" href="dongpo.html"><span class="im"><img src="img/dp007_c.webp" alt=""></span><span class="tx"><b>蘇東坡：八篇</b><span class="mut">跟著他走過六個地方，寫完一篇，亮一盞燈</span></span></a>
 <a class="dr" id="d2" href="#pic"><span class="im en"><u>boat<small>舟</small></u><u>crane<small>鶴</small></u><u>tree<small>木</small></u></span><span class="tx"><b>玩英文單字</b><span class="mut" id="d2t">先試玩：聽英文，在圖裡找東西</span></span></a>
 </section>
+<section class="w sec" id="first">
+<h2><span class="gst">免登入，</span>先讀一篇</h2>
+<div class="fst"><a class="try" href="lesson.html?id=dp008"><img src="img/dp008.webp" alt="月光下，蘇東坡和張懷民在院子裡走路"><span><span><b>記承天夜遊：一池月光，撈得起來嗎？</b><span class="sm mut">蘇東坡睡不著，出門找朋友。全文八十三個字，一次就走完。</span></span><span class="b">從這一篇開始</span></span></a>
+<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">兩千多年前的詩，有六個小遊戲，還能聽朗讀和歌。</span></span><span class="b line">也可以讀這篇</span></span></a></div>
+</section>
+<section class="w sec">
+<h2>蘇東坡八篇，每篇走三步</h2>
+<ol class="stp"><li><b>玩</b>先玩一個小遊戲，玩的就是這一段在說的事。</li><li><b>讀</b>聽原文，唸到哪個字，哪個字就亮。難字點一下，意思跳出來。</li><li><b>寫</b>回答一個問題，寫幾句自己的話，最後拼成一篇文章。</li></ol>
+</section>
+<section class="w sec" id="daily" hidden></section>
 <section class="w sec">
 <h2>一句古文，今天就能試試看</h2>
 <p style="margin:6px 0 24px">拿詩篇第一篇的一句話來示範。</p>
@@ -49,17 +61,9 @@
 </ol>
 </div>
 </section>
-<section class="w sec" id="daily" hidden></section>
-<section class="w sec row" style="gap:32px">
-<div style="flex:3 1 480px">
-<h2 style="margin-bottom:16px"><span class="gst">免登入，</span>先讀一篇</h2>
-<a class="try" href="lesson.html?id=ps001"><img src="img/cover.webp" alt="小沐站在果樹旁，另一邊是被風吹散的糠"><span><span><b>詩篇第一篇：像樹？像糠？</b><span class="sm mut">有原文、字詞、朗讀和歌，小三以上到大人都適合</span></span><span class="b">開始<span class="gst">試</span>讀</span></span></a>
-<div class="ask gst" style="margin-top:24px"><img src="img/mu2.png" alt="小沐"><div><h3 style="font-size:21px">想要一個帳號？</h3><p style="margin:2px 0 10px">加沐林的 LINE，寫上年級；大人也可以申請。</p><a class="b" id="line">加 LINE 申請</a></div></div>
-</div>
-<div style="flex:2 1 320px">
-<h2 style="margin-bottom:16px">聽節目</h2>
-<iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。<span class="gst">登入以後，裡面每天放一章。</span></p><p style="margin-top:8px"><a class="inn" href="home.html#day" style="margin-right:1em">聽今天的一章</a><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div>
-</div>
+<section class="w sec">
+<h2>聽節目</h2>
+<div class="row lis"><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="dawn"><h3>《筆下晨曦》</h3><p class="mut">對聖經有興趣的人，也可以聽子蘇和子謐的讀經節目。每一集讀一章，新約和舊約輪流，安靜想一想，再一起禱告。</p><p style="margin-top:8px"><a class="inn" href="home.html#day" style="margin-right:1em">聽今天的一章</a><a id="sp2" target="_blank" rel="noopener">到 Spotify 看全部集數</a></p></div></div>
 </section>
 <section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
 </main>
@@ -74,7 +78,7 @@ const door = () => { document.documentElement.classList.toggle("on", !!who()); $
 door(); addEventListener("pageshow", door); addEventListener("storage", door); $("#lo").onclick = e => { e.preventDefault(); logout(); };
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
 footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
-site().then(s => { $("#sp").src = s.spotify; $("#sp2").href = s.dawn.replace("/embed", "").split("?")[0]; $("#line").href = s.line; });
+site().then(s => { $("#sp").src = s.spotify; $("#sp2").href = s.dawn.replace("/embed", "").split("?")[0]; });
 $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
