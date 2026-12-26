@@ -181,5 +181,5 @@ Object.assign(WG, (() => {
     };
     function roadY(x) { for (let i = 0; i < 60; i++) { const [a, b] = road(i / 60), [q, r] = road((i + 1) / 60); if (x >= a && x <= q) return mix(b, r, (x - a) / (q - a || 1)); } return H * .93; }
   }
-  return { hat: hatwalk, hush, shot, pack, K: { ...WG.K, fang, hatDraw: hat, horse, magpie } };
+  return { hat: hatwalk, hush, shot, pack, K: { ...WG.K, fang, hatDraw: hat, horse, magpie, sky, range, tree } };
 })());
