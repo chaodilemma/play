@@ -2,7 +2,7 @@
    院子是一張很高的圖：上半是站著看的院子，下半是低頭看的地面，oy 是往下捲多少 */
 Object.assign(WG, (() => {
   const { leaf, stalk, seed } = WG.T, { ask, label, hand, kid, rr, st, INK } = WG.K, ez = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-  const SU = { robe: "#4B7BAF", hair: "#23262B", belt: "#F0A02E" }, HM = { robe: "#7F9E72", hair: "#2B2420", belt: "#E8D3A0" };
+  const SU = { robe: "#4B7BAF", hair: "#23262B", belt: "#F0A02E" }, HM = { robe: "#A65F4E", hair: "#4A3C2E", belt: "#6E9A86" };
   /* 農曆十二日的月亮：左邊還缺一點點 */
   const moon12 = (c, x, y, r, a = 1) => { c.save(); c.globalAlpha *= a; const q = c.createRadialGradient(x, y, r, x, y, r * 5); q.addColorStop(0, "rgba(255,240,190,.45)"); q.addColorStop(1, "rgba(255,240,190,0)"); c.fillStyle = q; c.beginPath(); c.arc(x, y, r * 5, 0, 7); c.fill(); circ(c, x, y, r, "#FFF0BE"); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.arc(0, 0, r + .6, 1.571, 4.712); c.ellipse(0, 0, r * .82, r + .6, 0, 4.712, 1.571, true); c.closePath(); c.fillStyle = "#3B5170"; c.fill(); c.restore(); };
   const night = (c, W, H, h = H) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0C1C3C"); g.addColorStop(1, "#3C6088"); c.fillStyle = g; c.fillRect(0, 0, W, H); for (let i = 0; i < 60; i++) circ(c, seed(i) * W, seed(i + 80) * h * .7, 1 + seed(i + 30) * 1.2, `rgba(255,255,240,${.3 + seed(i + 5) * .5})`); };
