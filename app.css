@@ -123,3 +123,5 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 /* 細細走的五扇門 */
 .sg5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px}.sg5>*{background:#fff;border-radius:10px;overflow:hidden;color:var(--ink);text-decoration:none;display:block;padding-bottom:12px}.sg5 img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.sg5 b,.sg5 span{display:block;padding:0 16px}.sg5 b{font:400 20px/1.4 var(--hun);margin-top:12px}.sg5 span{color:var(--mut);font-size:15px}.sg5 div{background:#DCE6E4;color:#4A5F6C;padding-top:4px}
+/* 東坡走過的路：首頁和每一篇下面的入口 */
+.dpm{display:flex;align-items:center;gap:20px;background:#10293D;color:#fff;border-radius:12px;overflow:hidden;text-decoration:none;margin:14px 0 18px}.dpm img{flex:none;width:min(300px,38%);aspect-ratio:16/9;object-fit:cover}.dpm>span{padding:12px 18px 12px 0}.dpm b{display:block;font:400 26px/1.35 var(--hun)}.dpm span span{color:var(--pale)}.dpm:hover b,.dpm:focus-visible b{color:var(--gold)}@media(max-width:560px){.dpm{gap:14px}.dpm b{font-size:21px}.dpm span span{font-size:15px}}

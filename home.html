@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=8112ed71">
+<link rel="stylesheet" href="app.css?v=01f28864">
 </head>
 <body>
 <header id="hd"></header>
@@ -22,6 +22,7 @@
 <div class="w" id="a2"></div>
 <section class="w sec" id="find"><h2>選一篇來讀</h2>
 <div class="card pick"><form data-set="psalm"><label class="fld">聖經<select></select></label><button class="b">打開</button></form><form data-set="classic"><label class="fld">古文<select></select></label><button class="b">打開</button></form></div>
+<a class="dpm" href="dongpo.html" style="margin-top:22px"><img src="img/dpmap.webp" alt=""><span><b>東坡走過的路</b><span>六個地方、八篇文章。寫完一篇，地圖上就亮一盞燈。</span></span></a>
 <h2 style="margin-top:44px">剛上架</h2><div class="new" id="new"></div></section>
 <section class="w sec" id="listen"><h2>聽節目</h2><p class="mut" style="margin-bottom:20px">子蘇和子謐聊經典，適合和爸媽一起聽。</p><iframe class="sp" id="sp" title="Play經典！生活實驗室 Spotify 節目" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section>
 <section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
@@ -52,7 +53,7 @@ header([["index.html", "大門"], ["#daily", "每天一則"], ["#words", "英文
 /* 接著上次學、老師的回信 */
 function mine(me, s) {
   const L = s.lessons.filter(l => l.learn); if (who() !== "s" || !L.length) return; const re = me.re || [], rd = me.rd || [], RN = ["再練一次", "唸對了", "唸得流利", "像朗讀一樣"], l = L.find(x => x.id === me.last?.lesson) || L[0];
-  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${ttl(l)}</p></div><a class="b" href="${me.last && !/^(a|t|gt)\d|^tz/.test(me.last.item) ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a><p class="sm" style="flex:1 1 100%;margin-top:-4px"><a href="notes.html">我的筆記</a>　<a href="wrong.html">錯題區</a></p></div>${re.length + rd.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${rd.slice(0, 3).map(x => `<p><a href="play.html?id=${x.lesson}&s=r&n=${x.n}">聽了你唸的第${"一二三四五六七八九十"[x.n - 1]}節：${RN[x.lv]}${x.pay ? `，得到 ${x.pay} 枚金幣` : ""}</a></p>`).join("")}${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
+  $("#mine").innerHTML = `<div class="row" style="padding-top:40px"><div class="card" style="flex:3 1 420px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 260px"><h2 style="font-size:24px">${me.last ? "接著上次學" : "開始線上學習"}</h2><p>${ttl(l)}</p></div><a class="b" href="${me.last && !/^(a|t|gt)\d|^tz/.test(me.last.item) && !l.only ? "learn" : "lesson"}.html?id=${l.id}">${me.last ? "繼續" : "開始"}</a><p class="sm" style="flex:1 1 100%;margin-top:-4px"><a href="notes.html">我的筆記</a>　<a href="wrong.html">錯題區</a></p></div>${re.length + rd.length ? `<div class="ask" style="flex:2 1 320px"><img src="img/mu1.png" alt="小沐" style="width:64px"><div><h2 style="font-size:21px">老師回你了</h2>${rd.slice(0, 3).map(x => `<p><a href="play.html?id=${x.lesson}&s=r&n=${x.n}">聽了你唸的第${"一二三四五六七八九十"[x.n - 1]}節：${RN[x.lv]}${x.pay ? `，得到 ${x.pay} 枚金幣` : ""}</a></p>`).join("")}${re.slice(0, 3).map(x => `<p><a href="learn.html?id=${x.lesson}&i=${x.item}">${esc((x.re || ["再試一次", "過關", "更上一層"][x.lv] || "").slice(0, 28))}${(x.re || "").length > 28 ? "…" : ""}</a></p>`).join("")}</div></div>` : ""}</div>`;
 }
 (async () => {
   const [L, me] = await Promise.all([weekLab(), who() === "s" ? api("/me", auth()) : { ok: true, lab: [] }]);
