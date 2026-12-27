@@ -12,7 +12,7 @@
   const say1 = t => { for (const k in A) A[k].pause(); const a = A[t]; a.currentTime = 0; a.play().catch(e => e?.name !== "AbortError" && robot(t)); };
   let Q = null, k = 0, n = 0, miss = 0, lock = 0, tm = 0; const live = () => B.map((b, i) => i).filter(i => !B[i].hidden);
   const off = () => { Q = null; P.classList.remove("hunt"); B.forEach(b => b.classList.remove("ok", "on", "no")); show(""); };
-  const ask = () => { lock = 0; miss = 0; if (k === n) { P.classList.remove("hunt"); show(`${n} 個都找到了！${who() ? "" : "登入以後，還有拼字、考卷和排句子。"}<div class="btns">${who() ? '<a class="b lamp s" href="home.html#words">去玩單字</a>' : '<button class="b lamp s" data-q="in">去登入</button>'}<button class="b wh s" data-q="re">再玩一次</button></div>`); Q = null; return; } const e = T[Q[k]][1]; show(`聽到的是哪一個？在圖裡點一點。${k} ／ ${n}<div class="btns"><button class="b lamp s" data-q="say">再聽一次</button><button class="b wh s" data-q="off">不玩了</button></div>`); say1(e); };
+  const ask = () => { lock = 0; miss = 0; if (k === n) { P.classList.remove("hunt"); show(`${n} 個都找到了！${who() ? "" : "登入以後，還有拼字、考卷和排句子。"}<div class="btns">${who() ? '<a class="b lamp s" href="home.html#words">去玩單字</a>' : '<button class="b lamp s" data-q="in">去登入</button>'}<button class="b wh s" data-q="re">再玩一次</button><button class="b wh s" data-q="off">收起來</button></div>`); Q = null; return; } const e = T[Q[k]][1]; show(`聽到的是哪一個？在圖裡點一點。${k} ／ ${n}<div class="btns"><button class="b lamp s" data-q="say">再聽一次</button><button class="b wh s" data-q="off">不玩了</button></div>`); say1(e); };
   const play = () => { off(); Q = live().sort(() => Math.random() - .5); n = Q.length; k = 0; P.classList.add("hunt"); P.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); setTimeout(ask, 500); };
   P.addEventListener("click", ev => {
     const q = ev.target.closest("[data-q]")?.dataset.q; if (q) return q === "say" ? say1(T[Q[k]][1]) : q === "off" ? off() : q === "re" ? play() : (off(), $("#f input").focus());
@@ -20,7 +20,8 @@
     if (!Q) { B.forEach(x => x.classList.toggle("on", x === b)); say1(e); show(`${m}英文是 <span class="en">${e}</span>。`); clearTimeout(tm); tm = setTimeout(() => { if (!Q) { b.classList.remove("on"); show(""); } }, 4500); return; }
     if (lock || b.classList.contains("ok")) return; if (i === Q[k]) { lock = 1; b.classList.add("ok"); show(`找到了！${m}英文是 <span class="en">${e}</span>。`); say1(e); k++; setTimeout(() => Q && ask(), 1900); } else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); say1(T[Q[k]][1]); if (++miss >= 2) B[Q[k]].classList.add("on"), setTimeout(() => B.forEach(x => x.classList.remove("on")), 1200); }
   });
-  /* 兩扇門：登入過的人直接進到首頁那一區 */
-  const two = () => { $("#d1").href = who() ? "home.html#new" : "daily.html"; $("#d2").href = who() ? "home.html#words" : "#pic"; $("#d2t").textContent = who() ? "聽、唸、拼字，再考一張考卷" : "先試玩：聽英文，在圖裡找東西"; }; two(); addEventListener("pageshow", two); addEventListener("storage", two);
-  $("#d2").onclick = e => { if (who()) return; e.preventDefault(); clearTimeout(tm); play(); };
+  /* 三張入口卡和下面的卡片：登入過的人直接進到首頁那一區；沒登入的，卡上註明要不要登入 */
+  const two = () => { $("#d1").href = who() ? "home.html#new" : "daily.html"; $("#en3").href = $("#d2").href = who() ? "home.html#words" : "#pic"; $("#d2t").textContent = who() ? "聽、唸、拼字，再考一張考卷" : "先試玩：聽英文，在圖裡找東西"; }; two(); addEventListener("pageshow", two); addEventListener("storage", two);
+  ["免登入", "登入以後玩", "免登入"].forEach((s, i) => { $(`#en${i + 1} i`).textContent = s; });
+  $("#en3").onclick = $("#d2").onclick = e => { if (who()) return; e.preventDefault(); clearTimeout(tm); play(); };
 }

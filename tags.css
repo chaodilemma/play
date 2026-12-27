@@ -11,3 +11,12 @@
 @media(max-width:640px){.two{gap:12px;padding-top:24px}.dr .im{aspect-ratio:16/9}.dr .tx{padding:10px 12px 13px}.dr .tx b{font-size:20px}.dr .tx .mut{font-size:15px;line-height:1.5;display:block}.dr .en{gap:7px}.dr .en u{font-size:15px;padding:5px 8px 6px;border-radius:7px}.dr .en small{font-size:14px}.dr .en u:nth-child(3){display:none}.tgs{font-size:16px;bottom:10px;width:94vw}}
 @media(min-width:900px){.tgs{left:36%}}
 @media(prefers-reduced-motion:reduce){.tg{transition:none}.tg.no{animation:none}}
+
+/* 大圖和三張入口卡：電腦上大圖停在畫面裡，卡片放在桌子前面；手機排在圖下面 */
+.pz{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;position:relative}.pz .pic{flex:1 1 auto}
+.ent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 12px 0;background:var(--night)}
+.ent a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#FFF8E3;color:var(--ink);text-decoration:none;border:3px solid #33241A;border-radius:14px;padding:9px 4px 9px;font-size:16px;line-height:1.45;transition:transform .15s}
+.ent b{font:400 19px/1.35 Huninn,"Noto Sans TC",sans-serif;color:#fff;border-radius:2em;padding:2px .7em 4px;margin-bottom:3px;white-space:nowrap}.ent i{font-style:normal;font-size:15px}
+#en1 b{background:#1B6072}#en2 b{background:#9A5312}#en3 b{background:#1F6A4A}.ent a:hover{transform:translateY(-4px)}.ent a:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+@media(min-width:980px){.pz{position:sticky;top:0;align-self:flex-start;height:min(100vh,1000px);height:min(100svh,1000px);min-height:540px}.ent{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(94%,600px);gap:20px;padding:0;background:none}.ent a{box-shadow:0 5px 0 rgba(16,41,61,.5);font-size:17px;padding:10px 6px 11px}.ent b{font-size:26px}.ent i{font-size:16px}.pic:has(.tgs:not([hidden]))+.ent{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.ent a{transition:none}}
