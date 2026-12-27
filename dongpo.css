@@ -14,3 +14,4 @@
 .pn.up{position:fixed;left:0;right:0;bottom:0;padding:0 8px 8px;z-index:5;animation:up .25s ease-out}.pn.up .pc{box-shadow:0 -6px 24px rgba(0,0,0,.5)}.pn.up .cl{display:grid;place-items:center;position:absolute;right:4px;top:4px;margin:0;width:44px;height:44px;border:0;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}@keyframes up{from{transform:translateY(40%);opacity:0}}}
 @media(prefers-reduced-motion:reduce){.lp.nu svg,.pn.up{animation:none}}
 @media print{@page{size:A4 landscape;margin:8mm}body>*:not(#cert){display:none!important}#cert{position:static;display:block;max-width:none;max-height:none;overflow:visible;padding:0}#cert img{width:auto;height:188mm;margin:0 auto}#cert form,#cert .mut{display:none}}
+.tl .lki{width:14px;height:14px;vertical-align:-2px;margin-right:3px}

@@ -29,14 +29,14 @@ function stations() {
 function size() { const r = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(box.clientWidth * r); cv.height = Math.round(box.clientWidth * r * H / W); }
 /* 燈和題目 */
 function paint(fresh = []) {
-  lit = ALL.filter(e => ME[e.id]); $$("[data-e]", box).forEach(b => { const e = ALL.find(e => e.id === b.dataset.e), m = ME[e.id]; b.classList.toggle("lit", !!m); if (b.classList.contains("lp")) { b.setAttribute("aria-pressed", e === cur); b.classList.toggle("nu", fresh.includes(e.id)); b.setAttribute("aria-label", `${MP[e.s].p}，〈${e.t}〉，${m ? `寫完了，題目是「${m.ti}」` : "還沒寫"}`); } else b.textContent = m ? `「${m.ti}」` : e.t; });
-  const n = lit.length; $("#cnt").textContent = n === 8 ? "八盞燈都亮了，整條路你都走過。" : n ? `亮了${CN8[n]}盞燈，還有${CN8[8 - n]}盞。寫完一篇，就亮一盞。` : "寫完一篇文章，就亮一盞燈，先寫哪一篇都可以。"; panel();
+  lit = ALL.filter(e => ME[e.id]); $$("[data-e]", box).forEach(b => { const e = ALL.find(e => e.id === b.dataset.e), m = ME[e.id]; b.classList.toggle("lit", !!m); if (b.classList.contains("lp")) { b.setAttribute("aria-pressed", e === cur); b.classList.toggle("nu", fresh.includes(e.id)); b.setAttribute("aria-label", `${MP[e.s].p}，〈${e.t}〉，${m ? `寫完了，題目是「${m.ti}」` : "還沒寫"}`); } else b.innerHTML = (LOCKED(e.id) ? LOCKI : "") + esc(m ? `「${m.ti}」` : e.t); });
+  const n = lit.length; $("#cnt").textContent = !who() ? n ? `亮了${CN8[n]}盞燈。登入以後，每一篇都會打開。` : "先寫〈記承天夜遊〉，亮第一盞燈。登入以後，其他七篇也會打開。" : n === 8 ? "八盞燈都亮了，整條路你都走過。" : n ? `亮了${CN8[n]}盞燈，還有${CN8[8 - n]}盞。寫完一篇，就亮一盞。` : "寫完一篇文章，就亮一盞燈，先寫哪一篇都可以。"; panel();
 }
 function pick(e) { cur = e; go(e.s); paint(); }
 function panel() {
   const e = cur, s = MP[e.s], m = ME[e.id], h = `walk.html?id=${e.id}`, C = lit.length === 8 ? '<button class="b lamp" data-c>看證書</button>' : "";
   const tx = m ? m.t.slice(m.t.startsWith(m.ti) ? m.ti.length : 0).trim() : "";
-  $("#pn").innerHTML = `<div class="pc"><img src="${e.img}" alt=""><h2>${m ? `「${esc(m.ti)}」` : `〈${e.t}〉`}</h2><small>${m ? `讀〈${e.t}〉，` : ""}${e.y}，${s.p}，今天的${s.now}</small><p>${m ? `<span class="mt1">${esc(tx.slice(0, 34))}${tx.length > 34 ? "……" : ""}</span>` : e.d}</p>${e.bad ? '<p class="mt1">這一篇的進度沒有讀到，重新整理再看一次。</p>' : ""}<div class="btns">${!e.on ? '<span class="mt1">這一篇還在做，快好了。</span>' : m ? `<a class="b ${C ? "line" : "lamp"}" href="${h}&n=${e.n}">讀我的文章</a><a class="b line" href="${h}">再走一次</a>` : `<a class="b lamp" href="${h}">走進這一篇</a>`}${C}</div><button class="cl" aria-label="收起來">×</button></div>`; $(".cl", $("#pn")).onclick = () => $("#pn").classList.remove("up"); const b = $("[data-c]", $("#pn")); if (b) b.onclick = cert;
+  $("#pn").innerHTML = `<div class="pc"><img src="${e.img}" alt=""><h2>${m ? `「${esc(m.ti)}」` : `〈${e.t}〉`}</h2><small>${m ? `讀〈${e.t}〉，` : ""}${e.y}，${s.p}，今天的${s.now}</small><p>${m ? `<span class="mt1">${esc(tx.slice(0, 34))}${tx.length > 34 ? "……" : ""}</span>` : e.d}</p>${e.bad ? '<p class="mt1">這一篇的進度沒有讀到，重新整理再看一次。</p>' : ""}<div class="btns">${!e.on ? '<span class="mt1">這一篇還在做，快好了。</span>' : LOCKED(e.id) ? `<a class="b lamp" href="${toLogin("lesson.html?id=" + e.id)}">登入，走進這一篇</a><a class="b line" href="apply.html">家長申請帳號</a>` : m ? `<a class="b ${C ? "line" : "lamp"}" href="${h}&n=${e.n}">讀我的文章</a><a class="b line" href="${h}">再走一次</a>` : `<a class="b lamp" href="${h}">走進這一篇</a>`}${C}</div><button class="cl" aria-label="收起來">×</button></div>`; $(".cl", $("#pn")).onclick = () => $("#pn").classList.remove("up"); const b = $("[data-c]", $("#pn")); if (b) b.onclick = cert;
 }
 
 /* ── 小人在路上走 ── */
@@ -98,7 +98,7 @@ async function certPic(name) {
 /* 新亮的燈一盞一盞來，小人走過去 */
 function start() {
   const k = "dpseen-" + scope(), old = (LS.get(k) || "").split(","), fresh = ALL.filter(e => ME[e.id] && !old.includes(e.id)); fresh.forEach(e => e.wait = 1); ALL.forEach(e => { if (ME[e.id] && !e.wait) glow[e.id] = 1; });
-  const seen = ALL.filter(e => ME[e.id] && !e.wait), base = seen.at(-1); walker.a = base ? base.s : 0; cur = base || ALL.find(e => e.on) || ALL[0]; paint(); LS.set(k, ALL.filter(e => ME[e.id]).map(e => e.id).join(",")); if (lit.length === 8 && !LS.get("dpdone-" + scope())) LS.set("dpdone-" + scope(), Date.now());
+  const seen = ALL.filter(e => ME[e.id] && !e.wait), base = seen.at(-1); walker.a = base ? base.s : who() ? 0 : ALL.find(e => e.id === FREE[0]).s; cur = base || (!who() && ALL.find(e => e.id === FREE[0])) || ALL.find(e => e.on) || ALL[0]; paint(); LS.set(k, ALL.filter(e => ME[e.id]).map(e => e.id).join(",")); if (lit.length === 8 && !LS.get("dpdone-" + scope())) LS.set("dpdone-" + scope(), Date.now());
   $$(".lp", box).forEach(b => fresh.some(e => e.id === b.dataset.e) && b.classList.remove("lit")); fresh.forEach((e, i) => setTimeout(() => { e.wait = 0; cur = e; go(e.s); paint([e.id]); fresh.slice(i + 1).forEach(f => $(`.lp[data-e="${f.id}"]`, box).classList.remove("lit")); Snd.chime(); }, 700 + i * (fresh.length > 3 ? 700 : 1300)));
 }
 (async () => {

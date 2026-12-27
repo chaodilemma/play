@@ -7,7 +7,7 @@
 <meta name="description" content="替國小三年級以上的孩子申請 Play經典！生活實驗室的帳號，由家長填寫。">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=01f28864">
+<link rel="stylesheet" href="app.css?v=5ece72a3">
 <style>
 .ap{max-width:820px;margin:0 auto;padding:28px 20px 64px}.ap h1{font-size:34px}.ap>p{margin-top:6px}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;margin:22px 0 8px}.two2 h2{font-size:21px;border-top:3px solid var(--gold);padding-top:10px}.two2 p{margin-top:4px}
@@ -28,7 +28,7 @@
 <main class="ap" id="m">
 <h1>家長申請帳號</h1>
 <p>給國小三年級以上的孩子，由家長填寫。一個孩子填一張。</p>
-<div class="two2"><section><h2>不用帳號也能玩</h2><p>蘇東坡八篇的玩、讀、寫，還有每天一則古文，免登入就能玩。帳號多的是閱讀思考十題、再想深一點、詩篇講義，還有孩子的學習紀錄。</p></section><section><h2>老師不批改作文</h2><p>老師不改作文，也不回信。孩子寫的字存在自己的帳號裡，換一台裝置登入，還能接著寫。</p></section></div>
+<div class="two2"><section><h2>不用帳號也能玩</h2><p>蘇東坡〈記承天夜遊〉的玩、讀、寫，還有每天一則古文，免登入就能玩。有了帳號，東坡其他七篇、詩篇第一篇、閱讀思考十題、再想深一點都會打開，也會記下孩子的學習紀錄。</p></section><section><h2>老師不批改作文</h2><p>老師不改作文，也不回信。孩子寫的字存在自己的帳號裡，換一台裝置登入，還能接著寫。</p></section></div>
 <ol><li>填好這張表</li><li>用 LINE 傳申請編號</li><li>七天內收到回覆</li></ol>
 <div id="had"></div>
 <form class="card" id="f" novalidate>
@@ -57,7 +57,7 @@
 </form>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=b011cfc6"></script>
+<script src="app.js?v=75c5df96"></script>
 <script>
 const F = $("#f"), M = $("#m"), LINE = "@267ezyvn", FE = { name: "請填孩子的姓名。", grade: "請選年級，國小三年級以上才能申請。", school: "請填就讀的學校。", pname: "請填家長的姓名。", rel: "請選您和孩子的關係。", phone: "手機是 09 開頭的十個數字。", email: "EMAIL 的格式不對，請再看一次。", want: "至少選一個。", src: "請選一個。", agree: "請先打勾，才能送出。" };
 const opt = (n, A) => $(`[name=${n}]`).insertAdjacentHTML("beforeend", A.map(x => `<option>${x}</option>`).join("")), chips = (n, t, A) => $("#" + n).innerHTML = A.map(x => `<label><input type="${t}" name="${n}" value="${x}">${x}</label>`).join("");

@@ -34,6 +34,8 @@ const daily = () => daily.p ??= getJSON("data/daily.json").then(J => {
 });
 const dyDone = d => LS.get("dy-" + scope() + "-" + d) === "1", mdw = d => { const t = new Date(d + "T04:00:00Z"); return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日（${"日一二三四五六"[t.getUTCDay()]}）`; };
 function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); LS.set("ext", null); }
+/* 沒有登入只開〈記承天夜遊〉和每天一則，其他篇上鎖；登入完回到原來要看的那一篇 */
+const FREE = ["dp008"], LOCKED = id => !who() && !FREE.includes(id), toLogin = u => "index.html?to=" + encodeURIComponent(u) + "#f", LOCKI = '<svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.500a5 5 0 0 1 10 0V10h1.500v10.500h-13V10zm2.400 0h5.200V7.500a2.600 2.600 0 0 0-5.200 0z"/></svg>';
 /* 外面的家庭：作文自己存、朗讀不交、手寫辨識和請 Claude 看都上鎖 */
 const EXT = () => who() === "s" && LS.get("ext") === "1";
 /* 這台裝置上，每個帳號各放各的錄音和名字。只記 EMAIL 的代號，不記 EMAIL */

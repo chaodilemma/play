@@ -33,7 +33,7 @@ function SATURDAY(U) {
     end = true; draw(); sc.classList.remove("dk"); U.chime(); $(".ti").innerHTML = '<button class="b line" data-r>再聽一次</button>'; $(".ti").classList.add("dn"); S.innerHTML = [...D.x].map((c, i) => `<i${D.ix.includes(i) ? ' data-g' : ""}>${esc(c)}</i>`).join("").replace(/(<i[^>]*>[^<]*<\/i>)(<i>[，。？、！]<\/i>)/g, '<span class="kp">$1$2</span>'); say("亮了！聽東坡怎麼說。");
     const all = async () => { await new Promise(f => setTimeout(f, 500)); await sing(U, S, D.au || (D.own && { f: `a/${X.id}_w.mp3`, tm: D.own })); say(D.b); if (D.snd) { U.au.src = `a/${X.id}_b.mp3`; U.au.play().catch(() => { }); } }; $("[data-r]").onclick = () => all();
     const [p, n, t] = D.go, q = U.pay(miss, "東坡一句"); await all(); if ($("#af").innerHTML) return;
-    $("#af").innerHTML = `<div class="card th6"><h2>${esc(D.q)}</h2><p>${esc(D.s)}</p><p class="mut">想好了，說給家人聽，不用寫下來。</p><div class="btns"><a class="b lamp" href="walk.html?id=${p}&n=${n}&sat=1">玩這一段：${esc(t)}</a><a class="b line" href="lesson.html?id=${p}">讀整篇${esc(D.n.length > 7 ? "〈胸有成竹〉" : D.n)}</a></div><p class="mut cn" role="status"></p></div>`; const c = await q; $(".cn").textContent = c;
+    $("#af").innerHTML = `<div class="card th6"><h2>${esc(D.q)}</h2><p>${esc(D.s)}</p><p class="mut">想好了，說給家人聽，不用寫下來。</p><div class="btns"><a class="b lamp" href="walk.html?id=${p}&n=${n}&sat=1">玩這一段：${esc(t)}</a><a class="b line" href="lesson.html?id=${p}">${LOCKED(p) ? LOCKI : ""}讀整篇${esc(D.n.length > 7 ? "〈胸有成竹〉" : D.n)}</a></div><p class="mut cn" role="status"></p></div>`; const c = await q; $(".cn").textContent = c;
   }
   window.WKD = { D, T };
 }
