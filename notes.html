@@ -15,13 +15,13 @@
 <header id="hd"></header>
 <main class="w" style="padding-top:34px;padding-bottom:60px" id="m"><h1>我的筆記</h1><p class="mut" id="tip"></p><div class="fl3" hidden></div><div id="l"><p class="mut" style="margin-top:20px">讀取中…</p></div></main>
 <footer id="ft"></footer>
-<script src="app.js?v=2b55d838"></script>
+<script src="app.js?v=b011cfc6"></script>
 <script src="parts.js?v=1ee5cd4e"></script>
-<script src="mark.js?v=fffbf2b8"></script>
+<script src="mark.js?v=a35695c9"></script>
 <script src="brush.js?v=bf7e4774"></script>
 <script>
 header([["index.html", "大門"], ...(who() ? [["home.html", "首頁"]] : [])]); backBar(); footer("學習紀錄只有老師看得到"); beat(); if (who() === "s" && LS.get("coin") != null) purse(+LS.get("coin"));
-$("#tip").textContent = who() === "s" ? "你畫過的重點、寫下的想法都在這裡。子蘇老師也看得到，會從「看不懂」的句子知道上課要講什麼。" : who() === "t" ? "這是你自己畫的，學生看不到。學生的筆記在老師後台。" : "沒有登入，筆記只存在這台裝置。登入以後，換裝置也看得到。";
+$("#tip").textContent = EXT() ? "你畫過的重點、寫下的想法都在這裡，換一台裝置登入也看得到。" : who() === "s" ? "你畫過的重點、寫下的想法都在這裡。子蘇老師也看得到，會從「看不懂」的句子知道上課要講什麼。" : who() === "t" ? "這是你自己畫的，學生看不到。學生的筆記在老師後台。" : "沒有登入，筆記只存在這台裝置。登入以後，換裝置也看得到。";
 (async () => {
   const r = await noteList(); if (r.err === "kick" || r.err === "idle") return out(r.err === "idle" ? "idle" : "other"); if (!Array.isArray(r)) return $("#l").innerHTML = `<p style="margin-top:20px">${esc(r.err === "path" ? "筆記還沒開張，再等一下。" : errText(r))}</p>`;
   const N = r.filter(n => !n.doc.endsWith(":x") && ((n.v.m || []).length || n.v.ink)), F = $(".fl3"), K = { "": "全部", ...Object.fromEntries(Object.entries(MARK.HC).map(([k, x]) => [k, x[1]])), n: "我寫的" }; let f = new URLSearchParams(location.search).get("c") || "";

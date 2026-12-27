@@ -33,23 +33,24 @@ td .tag{cursor:pointer;border:0;font-weight:500}details{background:#fff;border-r
 </head>
 <body>
 <div id="app"></div><dialog id="d"></dialog>
-<script src="app.js?v=2b55d838"></script>
-<script src="mark.js?v=fffbf2b8"></script>
+<script src="app.js?v=b011cfc6"></script>
+<script src="mark.js?v=a35695c9"></script>
 <script src="brush.js?v=bf7e4774"></script>
-<script src="angel-admin.js?v=644ca822"></script>
+<script src="angel-admin.js?v=4a66421d"></script>
 <script src="read-admin.js?v=56aaaee0"></script>
+<script src="people.js?v=ba40dfbe"></script>
 <script>
 const DYT = {}, A = $("#app"), D = $("#d"); let T = null, tab = "learn", S = null, K = null, LS0 = "", SS0 = "", CUR = null;
-const GR = ["", "國小三年級", "國小四年級", "國小五年級", "國小六年級", "國中七年級", "國中八年級", "國中九年級", "其他"];
+const GR = ["", "國小三年級", "國小四年級", "國小五年級", "國小六年級", "國中七年級", "國中八年級", "國中九年級", "高中一年級", "高中二年級", "高中三年級", "其他"];
 const KN = [["stu", "學生講義 PDF", "要印出來寫的學生用，可以不放"], ["tch", "教師版講義 PDF", "只有老師能下載"], ["stuw", "學生版 Word", "只有老師能下載"], ["tchw", "教師版 Word", "只有老師能下載"]];
 const dt = t => t ? new Date(t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "還沒登入";
 const mins = ms => { const m = Math.round((ms || 0) / 6e4); return m < 60 ? m + " 分" : Math.floor(m / 60) + " 小時 " + (m % 60) + " 分"; };
 const mb = n => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB";
 const call = async (p, o) => { const r = await api(p, { ttok: LS.get("ttok"), ...o }); if (r.err === "kick") { clearLogin(); login("登入時間到了，請再登入一次。"); } return r; };
 const close = () => D.close(), box = h => { D.innerHTML = h; if (!D.open) D.showModal(); $$("[data-x]", D).forEach(b => b.onclick = close); };
-const cname = id => T.cls.find(c => c.id === id)?.name || "未分班", sname = id => T.stu.find(s => s.id === id)?.name || "";
+const cname = id => T.cls.find(c => c.id === id)?.name || "未分組", sname = id => T.stu.find(s => s.id === id)?.name || "";
 const sel = (n, L, v) => `<select name="${n}">${L.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
-const clsL = () => [...(T.admin ? [[0, "未分班"]] : []), ...T.cls.map(c => [c.id, c.name])], grL = GR.map(g => [g, g || "不填"]);
+const clsL = () => [...(T.admin ? [[0, "未分組"]] : []), ...T.cls.filter(c => c.id !== T.extc).map(c => [c.id, c.name])], grL = GR.map(g => [g, g || "不填"]);
 function login(m = "") {
   A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1><a href="index.html">回大門</a></div></header><form class="lg"><div class="card"><h2>老師登入</h2><label class="fld" style="margin-top:14px">EMAIL<input type="email" name="email" autocomplete="username" placeholder="管理者不用填"></label><label class="fld" style="margin-top:12px">密碼<input type="password" name="pw" autocomplete="current-password" required></label><p class="msg bad" role="alert">${esc(m)}</p><button class="b" style="width:100%">登入</button></div></form>`;
   $("form", A).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; const r = await api("/t/login", { email: f.email.value, pw: f.pw.value.trim() }); b.disabled = false;
@@ -59,7 +60,7 @@ function login(m = "") {
 async function load() { const r = await call("/t/all"); if (!r.ok) { if (r.err !== "kick") A.innerHTML = `<div class="lg card"><p>${esc(errText(r))}</p><button class="b" onclick="load()">再試一次</button></div>`; return; } T = r; S = await site(); (await daily().catch(() => ({ L: [] }))).L.forEach(x => DYT[x.id] = x.t); draw(); wordN(); }
 /* 「單字」旁邊的數字：還沒決定做不做的新文章，加上寫好等著看的稿。小程式沒回應就不顯示 */
 async function wordN() { if (!T.admin) return; try { const r = await (await fetch("https://play-word.chaodilemma.workers.dev/t/r/wait", { method: "POST", body: JSON.stringify(auth()) })).json(), a = $('a[href="word-admin.html"]'); if (!r.ok) return; T.wn = r.n; if (a) a.textContent = r.n ? `單字 ${r.n}` : "單字"; } catch { } }
-const TABS = () => [["learn", "學習"], ["stu", "學生"], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["note", "筆記"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
+const TABS = () => [["learn", "學習"], ["stu", "學生" + (T.ap?.some(a => !a.st) ? ` ${T.ap.filter(a => !a.st).length}` : "")], ["read", "聽朗讀" + (T.reads > 0 ? ` ${T.reads}` : "")], ["note", "筆記"], ["lab", "實驗紀錄"], ["wall", "班上的樹"], ...(T.admin ? [["angel", "小天使"], ["file", "講義"], ["video", "影片"], ["labs", "每週實驗題"], ["tchr", "班級和老師"]] : [])];
 function draw() {
   A.innerHTML = `<header class="th"><div class="w"><h1>老師後台</h1>${TABS().map(([k, t]) => `<button class="t" data-t="${k}" aria-current="${k === tab}">${t}</button>`).join("")}<a href="word-admin.html">單字${T.wn > 0 ? ` ${T.wn}` : ""}</a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener">國中國文資料庫</a><a href="home.html">回網站</a><a href="#" id="lo">登出</a></div></header><main class="w" style="padding-top:32px;padding-bottom:56px" id="v"></main>`;
   $$("[data-t]", A).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); }); $("#lo").onclick = e => { e.preventDefault(); logout(); }; VIEW[tab]($("#v"));
@@ -75,7 +76,7 @@ function form(title, body, go, act, extra = "") {
   $("form", D).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; const r = await act(Object.fromEntries(new FormData(f))); b.disabled = false; if (r && !r.ok) $(".msg", f).textContent = errText(r); };
 }
 const sure = (t, p, go, fn) => { box(`<h2>${t}</h2><p>${p}</p><p class="msg bad"></p><div class="btns"><button class="b red" id="go">${go}</button><button class="b line" data-x>取消</button></div>`); $("#go").onclick = async () => { const r = await fn(); if (r.ok) { close(); load(); } else $(".msg", D).textContent = errText(r); }; };
-const stuForm = s => `<div class="g"><label class="fld">姓名<input name="name" value="${esc(s?.name)}" required maxlength="40"></label><label class="fld">EMAIL，沒有就取一個代號<input name="email" value="${esc(s?.email)}" required maxlength="190" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="例如 xiaoguo"></label><label class="fld">他是${sel("role", [["", "孩子"], ["par", "家長"], ["tch", "老師"]], s?.role)}</label><label class="fld">年級${sel("grade", grL, s?.grade)}</label><label class="fld">班級${sel("cls", clsL(), s?.cls ?? T.cls[0]?.id ?? 0)}</label></div>`;
+const stuForm = s => `<div class="g"><label class="fld">姓名<input name="name" value="${esc(s?.name)}" required maxlength="40"></label><label class="fld">EMAIL，沒有就取一個代號<input name="email" value="${esc(s?.email)}" required maxlength="190" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="例如 xiaoguo"></label><label class="fld">他是${sel("role", [["", "孩子"], ["par", "家長"], ["tch", "老師"]], s?.role)}</label><label class="fld">年級${sel("grade", grL, s?.grade)}</label>${s?.ext ? `<input type="hidden" name="cls" value="${s.cls}">` : `<label class="fld">組別${sel("cls", clsL(), s?.cls ?? cls0())}</label>`}</div>`;
 const LV = ["再試一次", "過關", "更上一層"], AB = "ＡＢＣＤ", bare = h => String(h).replace(/<[^>]*>/g, ""), TXT = k => k === "ask" || k === "write" || k === "med";
 const fin = (i, w) => !!w && w.v != null && (i.k === "pick" || i.k === "choice" ? w.ok === 1 : i.k === "leaf" ? w.v >= i.n : true);
 /* 一個學生的金幣和全部紀錄 */
@@ -100,7 +101,7 @@ const VIEW = {
   async wall(v) {
     v.innerHTML = '<p class="mut">讀取中…</p>'; const r = await call("/t/w/list"); if (tab !== "wall") return; if (!r.ok) return r.err === "kick" ? 0 : v.innerHTML = `<h2>班上的樹</h2><div class="card" style="margin-top:16px"><p>${r.err === "path" ? "Cloudflare 的小程式還是第四版，換上第五版以後，這一頁就能用。" : esc(errText(r))}</p></div>`;
     const Q = {}; for (const l of S.lessons.filter(l => l.learn)) { const d = await getJSON(`data/${l.id}.json`).catch(() => null); if (d) Q[l.id] = d; } const q = x => { const [n, j] = x.item.slice(1).split("-").map(Number), d = Q[x.lesson]; return `${d?.title || ""}${d?.one ? "　" : `第${"一二三四五六七八九十"[n - 1]}節：`}${j > 5 ? "自己出一題" : d?.ask?.[n - 1]?.[j - 1] || ""}`; }, W = r.list.filter(x => x.ok === 0), O = r.list.filter(x => x.ok === 1), N = r.list.filter(x => x.ok < 0), li = (x, b) => `<div class="note hl"><div><strong style="font-size:19px">${esc(x.t)}</strong><br><span class="sm mut">${esc(x.n)}（${esc(cname(x.cls))}，${esc(x.name)}的帳號）　${esc(q(x))}　${dt(x.at)}</span></div><div class="btns">${b}</div></div>`, bt = (i, ok, t, c = "line") => `<button class="b ${c} s" data-i="${i}" data-k="${ok}">${t}</button>`;
-    v.innerHTML = `<div class="hl"><h2>班上的樹</h2><div class="btns">${T.cls.filter(c => T.stu.some(s => s.cls === c.id)).map(c => S.lessons.filter(l => l.learn && !l.only).map(l => `<a class="b line s" href="play.html?id=${l.id}&s=c&cls=${c.id}">看${esc(c.name)}的樹</a>`).join("")).join("")}</div></div><p class="mut">學生想給同學看的句子會先到這裡。你按「打開」，花苞才會變成葉子，同學才看得到名字和句子。留意有沒有寫到別人的名字，或家裡的事。</p>
+    v.innerHTML = `<div class="hl"><h2>班上的樹</h2><div class="btns">${T.cls.filter(c => c.id !== T.extc && T.stu.some(s => s.cls === c.id)).map(c => S.lessons.filter(l => l.learn && !l.only).map(l => `<a class="b line s" href="play.html?id=${l.id}&s=c&cls=${c.id}">看${esc(c.name)}的樹</a>`).join("")).join("")}</div></div><p class="mut">學生想給同學看的句子會先到這裡。你按「打開」，花苞才會變成葉子，同學才看得到名字和句子。留意有沒有寫到別人的名字，或家裡的事。</p>
 <div class="card" style="margin-top:16px"><div class="hl"><h3 style="font-size:22px">等你看的，${W.length} 句</h3>${W.length > 1 ? '<button class="b s" id="all">都看過了，全部打開</button>' : ""}</div>${W.map(x => li(x, bt(x.id, 1, "打開", "") + bt(x.id, -1, "不放在班上"))).join("") || '<p class="mut">都看完了。</p>'}</div>
 ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.length} 句</summary>${O.map(x => li(x, bt(x.id, -1, "收回來"))).join("")}</details>` : ""}${N.length ? `<details style="margin-top:16px"><summary>不放在班上的，${N.length} 句（學生自己的樹上還在）</summary>${N.map(x => li(x, bt(x.id, 1, "打開"))).join("")}</details>` : ""}`;
     const set = async (ids, ok) => { for (let i = 0; i < ids.length; i += 90) { const z = await call("/t/w/set", { ids: ids.slice(i, i + 90), ok }); if (!z.ok) return alertBox(errText(z)); } VIEW.wall(v); }; $$("[data-i]", v).forEach(b => b.onclick = () => { b.disabled = true; set([+b.dataset.i], +b.dataset.k); }); const a = $("#all"); if (a) a.onclick = () => { a.disabled = true; set(W.map(x => x.id), 1); };
@@ -131,19 +132,7 @@ ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.le
     $("#ss").onchange = e => { SS0 = e.target.value; CUR = null; VIEW.learn(v); }; const q = $("#ll"); if (q) q.onchange = () => { LS0 = q.value; SS0 = ""; CUR = null; VIEW.learn(v); };
     $$("table [data-o],.qs [data-o]", v).forEach(b => b.onclick = () => { show(b.dataset.o); $("#rv").scrollIntoView({ block: "nearest" }); }); show(CUR && K.w.some(w => `${w.aid}|${w.item}` === CUR && w.v != null) ? CUR : null);
   },
-  stu(v) {
-    v.innerHTML = `<div class="hl"><h2>學生和家人</h2><button class="b" id="add">開新帳號</button></div>` + (T.stu.length ? `<div class="tw"><table><thead><tr><th>姓名</th><th>班級</th><th>近 7 天</th><th>全部時間</th><th>最近登入</th><th>金幣</th><th></th></tr></thead><tbody>${T.stu.map(s => `<tr><th scope="row">${esc(s.name)}<br><span class="sm mut" style="font-weight:400">${esc(s.email)}</span></th><td>${s.role ? `<span class="tag o">${RL[s.role]}</span> ` : ""}${esc(cname(s.cls))}${s.grade ? `<br><span class="sm mut">${esc(s.grade)}</span>` : ""}</td><td>${mins(s.use7)}</td><td>${mins(s.use)}</td><td>${s.active ? s.online ? '<span class="tag">在線上</span>' : dt(s.last_login) : '<span class="tag x">停用</span>'}</td><td>${s.coin == null ? "—" : `${s.coin}<br><span class="sm mut">共拿 ${s.got}</span>`}</td><td><div class="btns" style="flex-wrap:nowrap"><button class="b s" data-lg="${s.id}">紀錄</button><button class="b line s" data-e="${s.id}">管理</button></div></td></tr>`).join("")}</tbody></table></div>` : `<div class="card" style="margin-top:16px"><p>還沒有學生。按「開新帳號」，填好姓名和 EMAIL（或代號），系統會給一組密碼。</p></div>`);
-    $("#add").onclick = () => !T.admin && !T.cls.length ? alertBox("還沒有分到班級，請先找管理者。") : form("開新帳號", stuForm(), "開帳號", async o => { const r = await call("/t/stu/new", o); if (r.ok) { showPw(r); load(); } return r; });
-    $$("[data-lg]", v).forEach(b => b.onclick = () => stuLog(T.stu.find(x => x.id === +b.dataset.lg)));
-    $$("[data-e]", v).forEach(b => b.onclick = () => {
-      const s = T.stu.find(x => x.id === +b.dataset.e);
-      form(esc(s.name), stuForm(s) + `<div class="btns"><button type="button" class="b line s" id="rs">重設密碼</button><button type="button" class="b line s" id="vs">看使用紀錄</button><button type="button" class="b line s" id="of">${s.active ? "停用帳號" : "恢復帳號"}</button><button type="button" class="b line s" id="dl">刪除</button></div>`, "存起來", async o => { const r = await call("/t/stu/set", { id: s.id, ...o }); if (r.ok) { close(); load(); } return r; });
-      $("#rs").onclick = () => sure("重設密碼？", `${esc(s.name)}原來的密碼會失效，正在用的裝置也會登出。`, "重設", async () => { const r = await call("/t/stu/reset", { id: s.id }); if (r.ok) setTimeout(() => showPw(r)); return r; });
-      $("#of").onclick = async () => { const r = await call("/t/stu/set", { id: s.id, active: s.active ? 0 : 1 }); if (r.ok) { close(); load(); } else $(".msg", D).textContent = errText(r); };
-      $("#dl").onclick = () => sure(`刪除${esc(s.name)}的帳號？`, "使用紀錄、金幣、實驗紀錄和寫過的講義會一起刪掉，不能復原。只是暫時不上課的話，用「停用帳號」就好。", "刪除", () => call("/t/stu/del", { id: s.id }));
-      $("#vs").onclick = async () => { const r = await call("/t/stu/visits", { id: s.id }), W = { idle: "閒置登出", logout: "自己登出", other: "換裝置", reset: "重設密碼", off: "停用" }; if (r.ok) box(`<h2>${esc(s.name)}的使用紀錄</h2>${r.list.length ? r.list.map(x => `<p class="note">${dt(x.start)}　用了 ${mins(x.active)}<span class="mut">　${x.ended ? W[x.why] || "" : "使用中"}，${/Mobi|Android|iPhone|iPad/.test(x.ua) ? "手機或平板" : "電腦"}</span></p>`).join("") : "<p>還沒有登入過。</p>"}<div class="btns" style="margin-top:12px"><button class="b line" data-x>關掉</button></div>`); };
-    });
-  },
+  stu: v => PEOPLE(v),
   /* 學生的筆記：先看「看不懂」，上課就知道要講哪裡；再看每個人寫了什麼 */
   async note(v) {
     v.innerHTML = "<h2>學生的筆記</h2><p>讀取中…</p>"; const r = await api("/t/n/all", auth()); if (tab !== "note") return; if (!r.ok) return v.innerHTML = `<h2>學生的筆記</h2><p style="margin-top:12px">${esc(r.err === "path" ? "小程式還沒換成新版，貼上以後就會打開。" : errText(r))}</p>`;
@@ -174,10 +163,10 @@ ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.le
   },
   tchr(v) {
     const own = [[0, "我自己"], ...T.tchr.map(t => [t.id, t.name])];
-    v.innerHTML = `<div class="hl"><h2>班級</h2><button class="b" id="ac">新增班級</button></div><div class="card" style="margin-top:16px">${T.cls.length ? T.cls.map(c => `<div class="note hl"><div><strong>${esc(c.name)}</strong><span class="mut">　${T.stu.filter(s => s.cls === c.id).length} 人，由${esc(own.find(o => o[0] === c.owner)?.[1] || "我自己")}帶</span></div><button class="b line s" data-c="${c.id}">修改</button></div>`).join("") : "<p>還沒有班級。學生可以先放在「未分班」。</p>"}</div>
+    v.innerHTML = `<div class="hl"><h2>班級</h2><button class="b" id="ac">新增班級</button></div><div class="card" style="margin-top:16px">${T.cls.length ? grpO().map(c => `<div class="note hl"><div><strong>${esc(c.name)}</strong><span class="mut">　${T.stu.filter(s => s.cls === c.id).length} 人，由${esc(own.find(o => o[0] === c.owner)?.[1] || "我自己")}帶</span></div><button class="b line s" data-c="${c.id}">修改</button></div>`).join("") : "<p>還沒有班級。學生可以先放在「未分組」。</p>"}</div>
 <div class="hl" style="margin-top:40px"><h2>其他老師</h2><button class="b" id="at">新增老師</button></div><p class="mut">其他老師只看得到自己帶的班，也可以替自己班上開學生帳號。</p><div class="card" style="margin-top:16px">${T.tchr.length ? T.tchr.map(t => `<div class="note hl"><div><strong>${esc(t.name)}</strong> ${t.active ? "" : '<span class="tag x">停用</span>'}<br><span class="sm mut">${esc(t.email)}，${dt(t.last_login)}</span></div><div class="btns"><button class="b line s" data-r="${t.id}">重設密碼</button><button class="b line s" data-o="${t.id}">${t.active ? "停用" : "恢復"}</button><button class="b line s" data-d="${t.id}">刪除</button></div></div>`).join("") : "<p>還沒有其他老師。</p>"}</div>`;
     const cf = c => form(c ? "修改班級" : "新增班級", `<div class="g"><label class="fld">班級名稱<input name="name" value="${esc(c?.name)}" required maxlength="40"></label><label class="fld">帶班老師${sel("owner", own, c?.owner || 0)}</label></div>`, "存起來", async o => { const r = await call("/t/cls/set", { id: c?.id, ...o }); if (r.ok) { close(); load(); } return r; }, c ? '<button type="button" class="b line" id="cd">刪除班級</button>' : "");
-    $("#ac").onclick = () => cf(); $$("[data-c]", v).forEach(b => b.onclick = () => { const c = T.cls.find(x => x.id === +b.dataset.c); cf(c); $("#cd").onclick = () => sure(`刪除「${esc(c.name)}」？`, "班上的學生會移到「未分班」，帳號和紀錄都還在。", "刪除", () => call("/t/cls/del", { id: c.id })); });
+    $("#ac").onclick = () => cf(); $$("[data-c]", v).forEach(b => b.onclick = () => { const c = T.cls.find(x => x.id === +b.dataset.c); cf(c); $("#cd").onclick = () => sure(`刪除「${esc(c.name)}」？`, "班上的學生會移到「未分組」，帳號和紀錄都還在。", "刪除", () => call("/t/cls/del", { id: c.id })); });
     $("#at").onclick = () => form("新增老師", '<div class="g"><label class="fld">姓名<input name="name" required maxlength="40"></label><label class="fld">EMAIL<input type="email" name="email" required></label></div>', "開帳號", async o => { const r = await call("/t/tchr/new", o); if (r.ok) { showPw(r, 1); load(); } return r; });
     const by = b => T.tchr.find(t => t.id === +Object.values(b.dataset)[0]);
     $$("[data-r]", v).forEach(b => b.onclick = () => { const t = by(b); sure("重設密碼？", `${esc(t.name)}原來的密碼會失效。`, "重設", async () => { const r = await call("/t/tchr/reset", { id: t.id }); if (r.ok) setTimeout(() => showPw(r, 1)); return r; }); });
@@ -186,7 +175,7 @@ ${O.length ? `<details style="margin-top:16px"><summary>已經打開的，${O.le
   }
 };
 /* 學習表上的人：孩子在前，家長、老師在後 */
-const ROLE = { par: "家長", tch: "老師" }, LEARN = () => T.stu.filter(x => x.active).sort((a, b) => !!a.role - !!b.role);
+const ROLE = { par: "家長", tch: "老師" }, LEARN = () => T.stu.filter(x => x.active && !x.ext).sort((a, b) => !!a.role - !!b.role);
 /* 全篇總覽：每個人每一節做到第幾站 */
 function ALL(v, LL) {
   SS0 = "*"; const by = {}; K.w.forEach(w => (by[w.aid] ??= {})[w.item] = w); const act = LEARN(), l = LL.find(x => x.id === LS0), need = {}; K.w.forEach(w => { if (w.need && T.stu.some(x => x.id === w.aid)) { const x = K.L.secs.find(y => y.items.some(i => i.id === w.item)); if (x) need[x.id] = (need[x.id] || 0) + 1; } });

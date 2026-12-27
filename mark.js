@@ -103,7 +103,7 @@ const MARK = (() => {
     document.body.append(pill, bar);
   }
   const zoom = n => { if (!sh) return; big = n; sh.classList.toggle("mkbig", !!n); document.documentElement.classList.toggle("nosc", !!n); sh.style.setProperty("--mz", [1, .85, 1, 1.25, 1.5, 1.8, 2.2][n]); if (n) sh.scrollTop = 0; tools(); later(); };
-  const pick = t => { tool = t; if (t !== "sel") hid = false; tools(); draw(); }, say = t => { const p = $("p", bar); p.textContent = t || TIP[tool] + (who() === "s" ? (tool === "sel" || innerWidth > 640 ? "　老師看得到你的筆記。" : "") : who() ? "" : "　沒有登入，只存在這台裝置。"); };
+  const pick = t => { tool = t; if (t !== "sel") hid = false; tools(); draw(); }, say = t => { const p = $("p", bar); p.textContent = t || TIP[tool] + (who() === "s" ? (!EXT() && (tool === "sel" || innerWidth > 640) ? "　老師看得到你的筆記。" : "") : who() ? "" : "　沒有登入，只存在這台裝置。"); };
   function tools() {
     if (!bar) return; bar.hidden = !open || !sh; pill.hidden = open || !sh || !see; $$("[data-t]", bar).forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tool)); $("[data-u]", bar).disabled = !U.length; $("[data-w]", bar).disabled = !M.length; $("[data-h]", bar).textContent = hid ? "顯示筆跡" : "收起筆跡"; $("[data-h]", bar).disabled = !M.length; $("[data-z]", bar).textContent = big ? "縮回來" : "放大"; $$("[data-s]", bar).forEach(b => b.hidden = !big); $("[data-w]", bar).hidden = !!big;
     pad.className = "mkp" + (tool === "sel" ? "" : tool === "n" ? " on mkw" : " on"); nts.className = "mkt" + (tool === "sel" || tool === "n" ? "" : " off"); say(); document.documentElement.style.setProperty("--mkh", bar.hidden ? "0px" : bar.offsetHeight + "px");

@@ -5,13 +5,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const LS = { get: k => { try { return localStorage.getItem("pj-" + k); } catch (e) { return LS[k] ?? null; } }, set: (k, v) => { LS[k] = v; try { v == null ? localStorage.removeItem("pj-" + k) : localStorage.setItem("pj-" + k, v); } catch (e) { } } };
 const PLAY = '<svg width="38%" viewBox="0 0 18 20" aria-hidden="true"><path d="M3 1l15 9-15 9z" fill="#10293D"/></svg>', PAUSE = '<svg width="36%" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1h5v18H2zM11 1h5v18h-5z" fill="#10293D"/></svg>';
 const COINSVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f6c843" stroke="#b7791f" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="#f9d96a" stroke="#c98b1c" stroke-width="1.2"/></svg>';
-const ERR = { bad: "資料對不上，請再檢查一次。", off: "這個帳號停用了，請和老師聯絡。", setup: "網站還沒設定好，請和老師聯絡。", email: "EMAIL 或代號的格式不對。代號用英文小寫開頭，三個字以上，可以加數字。", name: "請填姓名。", dup: "這個 EMAIL 或代號已經有人用了。", mem: "先勾選至少一位成員。", date: "日期或天數不對，請再看一次。", blank: "線索還有空格沒填。", slot: "每個句型都要有空格，用兩個「＿」。", none: "句型和要做的事，至少各留一行。", net: "連不上網路，請等一下再試。", deny: "這個帳號不能做這件事。", big: "內容太長了，請縮短一些。", item: "這一題換過了，請重新整理網頁。", lesson: "這一篇的線上講義還沒放上來。", short: "再多寫一點，然後再交。", coin: "金幣不夠換。", many: "今天交很多次了，明天再繼續。", rec: "這段錄音已經收回，或孩子重新交了一次，請重新整理。", file: "聲音已經刪掉了。", full: "你掛在班上的句子滿了，先拿下幾片再掛。" };
+const ERR = { bad: "資料對不上，請再檢查一次。", off: "這個帳號停用了，請和老師聯絡。", setup: "網站還沒設定好，請和老師聯絡。", email: "EMAIL 或代號的格式不對。代號用英文小寫開頭，三個字以上，可以加數字。", name: "請填姓名。", dup: "這個 EMAIL 或代號已經有人用了。", mem: "先勾選至少一位成員。", date: "日期或天數不對，請再看一次。", blank: "線索還有空格沒填。", slot: "每個句型都要有空格，用兩個「＿」。", none: "句型和要做的事，至少各留一行。", net: "連不上網路，請等一下再試。", deny: "這個帳號不能做這件事。", big: "內容太長了，請縮短一些。", item: "這一題換過了，請重新整理網頁。", lesson: "這一篇的線上講義還沒放上來。", short: "再多寫一點，然後再交。", coin: "金幣不夠換。", many: "今天交很多次了，明天再繼續。", rec: "這段錄音已經收回，或孩子重新交了一次，請重新整理。", file: "聲音已經刪掉了。", full: "你掛在班上的句子滿了，先拿下幾片再掛。", ext: "交給老師聽，給沐林的學生用。錄音留在這台裝置，自己隨時可以聽。", ap: "這一筆已經處理過了，請重新整理。", ap3: "這支手機今天申請三次了，明天再送。", apmax: "今天申請的人很多，請明天再送。" };
 const errText = r => r.err === "lock" ? `試太多次了，請等 ${r.wait} 分鐘再登入。` : ERR[r.err] || "沒有成功，請再試一次。";
 async function api(path, o = {}, raw) {
   try {
     const r = await fetch(API + path, { method: "POST", body: JSON.stringify(o) });
     if (raw && r.ok) return { ok: true, text: await r.text() };
-    return await r.json();
+    const j = await r.json(); if (path === "/c/get" && j.L && EXT()) j.L = JSON.parse(JSON.stringify(j.L).replace(/完成後交給老師，老師會回信。/g, "寫好就存起來。").replace(/交給老師/g, "存起來").replace(/寫給老師|老師回信/g, "寫下來"));   /* 只換題目上的字，孩子寫的不動 */
+    return j;
   } catch (e) { return { ok: false, err: "net" }; }
 }
 const who = () => LS.get("ttok") ? "t" : LS.get("tok") ? "s" : "";
@@ -32,7 +33,9 @@ const daily = () => daily.p ??= getJSON("data/daily.json").then(J => {
   return { L: [...J.list, ...J.sat, SUN], n: S.length - 1, today: T, at: i => S[i].x, date: i => S[i].d, next: we(d) ? w(d) ? "明天玩「東坡一句」。" : "明天把這星期的題目再練一次。" : "明天有新的一則。" };
 });
 const dyDone = d => LS.get("dy-" + scope() + "-" + d) === "1", mdw = d => { const t = new Date(d + "T04:00:00Z"); return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日（${"日一二三四五六"[t.getUTCDay()]}）`; };
-function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); }
+function clearLogin() { LS.set("tok", null); LS.set("ttok", null); LS.set("me", null); LS.set("coin", null); LS.set("acct", null); LS.set("ext", null); }
+/* 外面的家庭：作文自己存、朗讀不交、手寫辨識和請 Claude 看都上鎖 */
+const EXT = () => who() === "s" && LS.get("ext") === "1";
 /* 這台裝置上，每個帳號各放各的錄音和名字。只記 EMAIL 的代號，不記 EMAIL */
 const acctKey = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("play:" + String(e).trim().toLowerCase())))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
 const scope = () => who() === "s" ? "s-" + (LS.get("acct") || LS.get("me") || "") : who() === "t" ? "t" : "g";

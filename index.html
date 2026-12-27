@@ -11,7 +11,7 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=01f28864"><link rel="stylesheet" href="tags.css?v=3d57a3cb"><link rel="stylesheet" href="door.css?v=7dc21d3b">
+<link rel="stylesheet" href="app.css?v=01f28864"><link rel="stylesheet" href="tags.css?v=3d57a3cb"><link rel="stylesheet" href="door.css?v=0cdceb8f">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
@@ -26,6 +26,7 @@
 <label class="fld">密碼<input type="password" name="pw" autocomplete="current-password" inputmode="numeric" required></label>
 <button class="b lamp" style="min-height:50px;font-size:18px;margin-top:4px">登入</button>
 <p class="msg bad" role="alert" id="m" hidden></p>
+<p class="ap0">還沒有帳號？<a href="apply.html">家長在這裡申請</a></p>
 </form>
 <a class="b wh go1 gst" href="lesson.html?id=dp008">免登入，先讀一篇</a>
 <div class="inn"><p class="hi"></p><a class="b lamp" href="home.html">進去</a><a class="b" id="tb" href="teacher.html" hidden>老師後台</a><p class="sm"><a href="#" id="lo">登出</a></p></div>
@@ -68,7 +69,7 @@
 <section class="w sec" id="sites"><h2>子蘇的其他網站</h2><div class="xt ot"><a href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt=""><span><b>沐林√國語文</b><span class="mut">文章、歌曲、每週選題</span></span></a><a href="https://chaodilemma.github.io/mulin/tiku/" target="_blank" rel="noopener"><img src="img/tiku.webp" alt=""><span><b>國中國文資料庫</b><span class="mut">文言、白話閱讀練習，需要題庫帳號</span></span></a></div></section>
 </main>
 <footer id="ft"></footer>
-<script src="app.js?v=2b55d838"></script>
+<script src="app.js?v=b011cfc6"></script>
 <script src="dcard.js?v=07aecf30"></script>
 <script src="tags.js?v=9869b9f9"></script>
 <script>
@@ -83,7 +84,7 @@ $("#f").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true; say("");
   const r = await api("/login", { email: f.email.value, name: f.name.value, pw: f.pw.value.trim() }); b.disabled = false;
   if (!r.ok) return say(r.err === "bad" ? "EMAIL（或代號）、姓名、密碼，有一個對不上。" + (r.left > 0 && r.left < 4 ? `再錯 ${r.left} 次，要等十五分鐘。` : "") : errText(r));
-  clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); LS.set("acct", await acctKey(f.email.value)); location.href = "home.html";
+  clearLogin(); LS.set("tok", r.tok); LS.set("me", r.me.name); LS.set("acct", await acctKey(f.email.value)); LS.set("ext", r.me.ext ? "1" : null); location.href = "home.html";
 };
 </script>
 </body></html>
