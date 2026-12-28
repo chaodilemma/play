@@ -29,13 +29,13 @@
   /* 三張入口卡和下面的卡片：登入過的人直接進到首頁那一區；沒登入的，卡上註明要不要登入 */
   const two = () => { $("#d1").href = who() ? "home.html#new" : "daily.html"; $("#en3").href = $("#d2").href = who() ? "home.html#words" : "#pic"; $("#d2t").textContent = who() ? "聽、唸、拼字，也讀英文故事" : "先試玩：聽英文，在圖裡找東西"; }; two(); addEventListener("pageshow", two); addEventListener("storage", two);
   ["免登入", "登入以後玩", "單字免登入"].forEach((s, i) => { $(`#en${i + 1} i`).textContent = s; });
-  /* 按了入口卡，先演一小段再進去；看過一次以後只演後半段。文言聖經要登入，沒登入的停在樹下；英文沒登入的，演完退回大圖開始玩 */
+  /* 按了入口卡，先演一小段再進去，每次都從頭演；演了一秒以後點一下畫面可以跳過。文言聖經要登入，沒登入的停在樹下；英文沒登入的，演完退回大圖開始玩 */
   const EN = { 1: "#en1", 2: "#en2", 3: "#en3" }, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const STAY = `<h2>這一篇登入以後玩</h2><p>〈詩篇第一篇〉有六個小遊戲，還能聽朗讀和歌。</p><div class="btns"><a class="b lamp" href="${toLogin("lesson.html?id=ps001")}">登入</a><a class="b wh" href="lesson.html?id=dp008">先讀免登入的〈記承天夜遊〉</a></div><button type="button">回首頁</button>`;
   /* 首頁都排好以後，趁空檔一張一張先把動畫的圖拿好；省流量模式不先拿 */
   if (!still && !navigator.connection?.saveData) addEventListener("load", () => setTimeout(async () => { for (const k in EN) await ENT.ready(k); }, 600));
   for (const k in EN) { const a = $(EN[k]), pre = () => ENT.ready(k); a.addEventListener("pointerenter", pre, { once: true }); a.addEventListener("touchstart", pre, { once: true, passive: true });
     a.addEventListener("click", e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; const back = k === "3" && !who(), stay = k === "2" && !who() && STAY; if (still) { if (back) { e.preventDefault(); clearTimeout(tm); play(); } return; }
-      e.preventDefault(); clearTimeout(tm); if (back) { off(); scrollTo(0, 0); } quiet(); ENT.go(k, seen => { if (seen) LS.set("ent" + k, "1"); if (back) play(); else if (!stay || !seen) location.href = a.href; }, { short: !!LS.get("ent" + k), stay, back }); }); }
+      e.preventDefault(); clearTimeout(tm); if (back) { off(); scrollTo(0, 0); } quiet(); ENT.go(k, seen => { if (back) play(); else if (!stay || !seen) location.href = a.href; }, { stay, back }); }); }
   $("#d2").onclick = e => { if (who()) return; e.preventDefault(); clearTimeout(tm); play(); };
 }

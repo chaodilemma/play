@@ -152,8 +152,10 @@ const ENT = (() => {
   /* 首頁大圖裡那本書在螢幕上的哪裡（原圖 1760×990，書的中心 880, 845） */
   const spot = () => { const p = document.getElementById("pic"), r = p.getBoundingClientRect(), s = Math.max(r.width / 1760, r.height / 990), x = cl(r.left + (r.width - 1760 * s) * .56 + 880 * s, 0, innerWidth), y = cl(r.top + (r.height - 990 * s) * .5 + 845 * s, 0, innerHeight); p.style.transformOrigin = `${x - r.left}px ${y - r.top}px`; return { x, y, p }; };
   /* O.short＝看過了，只演後半段；O.stay＝停在畫面上等登入；O.back＝演完退回大圖 */
+  /* 最後 0.8 秒放慢成 1.3 秒，慢慢進下一頁 */
+  const END = .5, soft = (t, L) => { const u = t - L + .8; return u <= 0 ? t : L - .8 * Math.pow(1 - Math.min(1, u / 1.3), 1.625); };
   function draw(k, C, t, o, O) {
-    const sh = O.short, V = O.nav && C.nav || C, T = O.T ? O.T(t) : sh ? V.s0 + t * (O.stay ? 1 : V.s1) : t, D = Math.hypot(W, H), cq = O.back ? 1 - ez((T - 2.58) / .54) : 1, q = Math.min(ez((t - (sh ? 0 : .12)) / (sh ? .16 : .34)), cq), mv = 1 - ez((t - .1) / (sh ? .2 : .55)), bx = W / 2, by = (700 - TOP) * S;
+    const sh = O.short, V = O.nav && C.nav || C, T = O.T ? O.T(t) : sh ? V.s0 + t * (O.stay ? 1 : V.s1) : O.nav ? soft(t, V.L) : t, D = Math.hypot(W, H), cq = O.back ? 1 - ez((T - 2.58) / .54) : 1, q = Math.min(ez((t - (sh ? 0 : .12)) / (sh ? .16 : .34)), cq), mv = 1 - ez((t - .1) / (sh ? .2 : .55)), bx = W / 2, by = (700 - TOP) * S;
     o.p.style.transform = q < 1 && (!sh || cq < 1) ? `scale(${1 + (cq < 1 ? cq : ez(t / .46)) * 1.5})` : ""; let ti = 0; c.setTransform(Q, 0, 0, Q, 0, 0); c.clearRect(0, 0, W, H);
     if (q > 0) { c.save(); if (q < 1) { c.beginPath(); c.arc(o.x, o.y, q * D, 0, 7); c.clip(); } const sk = img(`img/ent_sky${k}.webp`), m = Math.max(W, H) * 1.02; c.drawImage(sk, (W - m) / 2, H - m * .985, m, m); const z = 1 - .3 * mv; c.translate(bx + (o.x - bx) * mv, by + (o.y - by) * mv); c.scale(z * S, z * S); c.translate(-500, -700); ti = C.draw(T, O); c.restore(); if (q < 1) { c.lineWidth = 6; c.strokeStyle = `rgba(255,226,150,${1 - q})`; c.beginPath(); c.arc(o.x, o.y, q * D, 0, 7); c.stroke(); } }
     el.children[1].style.opacity = ti;
@@ -168,10 +170,10 @@ const ENT = (() => {
     /* 圖還沒到就不等了：半秒內拿不到，直接走 */
     const ok = await Promise.race([load(k).then(() => need(k).every(s => img(s).naturalWidth)), new Promise(r => setTimeout(r, 500, 0))]); if (!ok) { busy = 0; return leave(0); }
     const o = spot(), C = build(k, O); document.body.append(el); document.documentElement.classList.add("entg"); if (O.back) document.documentElement.classList.add("entg3"); a.play().catch(() => { });
-    const V = O.nav && C.nav || C, L = O.short ? (V.L - V.s0) / V.s1 : V.L, pn = el.querySelector(".pn"); let t0 = 0, done = 0, now = 0, skip = 0;
+    const V = O.nav && C.nav || C, L = O.short ? (V.L - V.s0) / V.s1 : V.L + (O.nav ? END : 0), pn = el.querySelector(".pn"); let t0 = 0, done = 0, now = 0, skip = 0;
     const out = () => { if (done) return; done = 1; if (O.back) { clear(); return leave(1); } draw(k, C, L, o, O); const me = el; leave(1); setTimeout(() => el && el === me && clear(), 9000); };
     const shut = () => { clear(); from?.focus?.(); }, key = e => { if (!el) return removeEventListener("keydown", key); if (e.key === "Escape") { removeEventListener("keydown", key); shut(); } };
-    if (O.stay) { addEventListener("keydown", key); el.onclick = e => { if (e.target.closest(".pn a")) return; if (e.target.closest(".pn button") || !pn.hidden && !e.target.closest(".pn")) shut(); else skip = 1; }; } else el.onclick = out;
+    if (O.stay) { addEventListener("keydown", key); el.onclick = e => { if (e.target.closest(".pn a")) return; if (e.target.closest(".pn button") || !pn.hidden && !e.target.closest(".pn")) shut(); else if (now > 1) skip = 1; }; } else el.onclick = () => now > 1 && out(); /* 一秒內的點擊不算，免得連點兩下就跳走 */
     const f = n => { if (!el || done) return; t0 = t0 || n; now = (n - t0) / 1e3; if (skip && now < 1.9) { t0 -= (1.9 - now) * 1e3; now = 1.9; } if (!O.stay) now = Math.min(now, L); draw(k, C, now, o, O); if (O.stay && pn.hidden && now > (O.short ? .5 : 2.15)) { pn.hidden = false; pn.querySelector("a").focus({ preventScroll: true }); leave(1); } O.stay || now < L ? requestAnimationFrame(f) : out(); }; requestAnimationFrame(f);
   }
   return { go, clear, ready, async still(k, t, O = {}) { clear(); await load(k); if (!O.back && !O.stay) O.nav = 1; const o = spot(), C = build(k, O); document.body.append(el); if (O.back) document.documentElement.classList.add("entg3"); draw(k, C, t, o, O); if (O.stay) el.querySelector(".pn").hidden = false; } };
