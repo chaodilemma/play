@@ -11,13 +11,13 @@
 <link rel="icon" href="img/icon.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#10293D"><meta name="apple-mobile-web-app-title" content="Play經典"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=5ece72a3"><link rel="stylesheet" href="tags.css?v=c73183f0"><link rel="stylesheet" href="door.css?v=012735df">
+<link rel="stylesheet" href="app.css?v=5ece72a3"><link rel="stylesheet" href="tags.css?v=1bd3b85c"><link rel="stylesheet" href="door.css?v=012735df">
 <script>try{if((localStorage.getItem("pj-tok")||localStorage.getItem("pj-ttok"))&&!/[?&]why=/.test(location.search))document.documentElement.className="on"}catch(e){}</script></head>
 <body>
 <main>
 <section class="door night">
-<div class="pz"><div class="pic" id="pic"><i class="al" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></i></div>
-<nav class="ent" aria-label="從這裡進去"><a id="en1" href="lesson.html?id=dp008"><b>古文</b><strong>記承天夜遊</strong><i class="gst"></i></a><a id="en2" href="lesson.html?id=ps001"><b>文言聖經</b><strong>詩篇第一篇</strong><i class="gst"></i></a><a id="en3" href="#pic"><b>英文</b><strong>玩單字</strong><i class="gst"></i></a></nav></div>
+<div class="pz"><div class="pic" id="pic"><i class="al" role="img" aria-label="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛向月窗，孩子們伸手去接"></i><a class="mk" href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener"><img src="img/logo.png" alt="沐林√國語文" width="520" height="160"></a></div>
+<nav class="ent" aria-label="從這裡進去"><a id="en1" href="lesson.html?id=dp008"><b>古文</b><strong>記承天夜遊</strong><i class="gst"></i></a><a id="en2" href="lesson.html?id=ps001"><b>文言聖經</b><strong>詩篇第一篇</strong><i class="gst"></i></a><a id="en3" href="#pic"><b>英文</b><strong>單字和閱讀</strong><i class="gst"></i></a></nav></div>
 <div class="in">
 <h1>Play經典！<br>生活實驗室</h1>
 <p class="say">從經典出發，<br>讀得懂，也寫得出來。</p><p style="color:#fff">讀古文和文言聖經，也讀英文。</p><p class="sm" style="color:var(--pale)">小三以上，國中、高中到大人都適合。</p>
@@ -72,7 +72,8 @@
 <footer id="ft"></footer>
 <script src="app.js?v=75c5df96"></script>
 <script src="dcard.js?v=07aecf30"></script>
-<script src="tags.js?v=da901282"></script>
+<script src="ent.js?v=443ade44"></script>
+<script src="tags.js?v=9073af95"></script>
 <script>
 const why = new URLSearchParams(location.search).get("why"), say = (t, bad = true) => { const m = $("#m"); m.textContent = t; m.hidden = !t; m.classList.toggle("bad", bad); };
 /* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */
