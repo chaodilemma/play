@@ -19,3 +19,5 @@
 .dpx p.kai+p.kai{margin-top:14px}.dpx p.mdn{line-height:1.9}
 .bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.gc .bt2 .b{padding:6px 6px;justify-content:center;text-align:center;font-size:16px;line-height:1.35}
 .gc .bt2 .ft{font:400 26px/1.2 var(--hun);min-height:58px;touch-action:manipulation}
+/* 東坡問，你來答 */
+.qaks{margin-top:18px}.qaks .qak{border-top:1px solid #D5E0DF;padding:14px 0 6px;margin-top:12px}.qaks .qak .kai{font-size:27px;line-height:1.6}.qaks .qak .btns{margin-top:8px}.qaks .qan{color:var(--leaf)}.qaks .qan small{display:block;font:400 17px/1.7 "Noto Sans TC",sans-serif;color:var(--mut)}.qaks audio{display:block;width:min(100%,420px);margin-top:8px}.qaks .b.red{background:var(--red);border-color:var(--red);color:#fff}
