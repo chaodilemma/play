@@ -1,12 +1,12 @@
-/* 上鎖影片的播放器：播放、進度、速度（最快兩倍）、全螢幕。m：f 檔名、n 大小、q 鑰匙、d 秒數 */
+/* 上鎖影片的播放器：播放、進度、速度（最快兩倍）、全螢幕。m：f 檔名、n 大小、q 鑰匙、d 秒數；r=1 的影片放在 R2 */
 const RATES = [1, 1.25, 1.5, 2], FS1 = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>', FS0 = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>', IP = '<svg viewBox="0 0 18 20" width="20" height="20" aria-hidden="true"><path d="M3 1l15 9-15 9z" fill="currentColor"/></svg>', IS = '<svg viewBox="0 0 18 20" width="20" height="20" aria-hidden="true"><path d="M2 1h5v18H2zM11 1h5v18h-5z" fill="currentColor"/></svg>';
 const Lock = {
   async sw() {      // 解鎖小幫手；有些 App 裡的瀏覽器沒有，就改成整支先拿
     if (!("serviceWorker" in navigator)) return false; try { await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; if (navigator.serviceWorker.controller) return true; await new Promise((y, n) => { navigator.serviceWorker.addEventListener("controllerchange", y, { once: true }); setTimeout(n, 4000); }); return true; } catch (e) { return !!navigator.serviceWorker.controller; }
   },
-  url: m => `v/${m.f}.mp4?n=${m.n}&q=${m.q}`,
+  url: m => `v/${m.f}.mp4?n=${m.n}&q=${m.q}${m.r ? "&r=1" : ""}`,
   async whole(m, tell) {
-    const C = 524288, r = await fetch(`v/${m.f}.x`); if (!r.ok) throw r.status; const rd = r.body.getReader(), all = m.n + Math.ceil(m.n / C) * 16, B = new Uint8Array(all); let p = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; B.set(value, p); p += value.length; tell(Math.floor(p / all * 100)); }
+    const C = 524288, r = await fetch(`${m.r ? "https://play-film.chaodilemma.workers.dev/" : "v/"}${m.f}.x`); if (!r.ok) throw r.status; const rd = r.body.getReader(), all = m.n + Math.ceil(m.n / C) * 16, B = new Uint8Array(all); let p = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; B.set(value, p); p += value.length; tell(Math.floor(p / all * 100)); }
     const k = await crypto.subtle.importKey("raw", Uint8Array.from(atob(m.q.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]), out = []; for (let i = 0; i * C < m.n; i++) { const iv = new Uint8Array(12); new DataView(iv.buffer).setUint32(8, i); out.push(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, k, B.subarray(i * (C + 16), Math.min((i + 1) * (C + 16), all)))); } return URL.createObjectURL(new Blob(out, { type: "video/mp4" }));
   }
 };
