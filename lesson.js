@@ -6,7 +6,7 @@
   let L; try { if (!info) throw 0; L = await getJSON(`data/${id}.json`); } catch (e) { M.innerHTML = '<div class="w sec"><h1>這一篇還沒做好</h1><p style="margin:10px 0 20px">回去選別篇。</p><a class="b" href="' + (who() ? "home.html#find" : "index.html") + '">回去</a></div>'; return; }
   const V = vids(await pub(), id, L), inn = info.learn && who(), url = n => inn ? `learn.html?id=${id}&s=${n}` : `lesson.html?id=${id}&v=${n}`, r = Q.get("v");
   document.title = `${L.title}　${L.sub}｜Play經典！生活實驗室`;
-  if (L.one) return onePage(M, L, id, inn);
+  if (L.fold) return foldPage(M, L, id, inn); if (L.one) return onePage(M, L, id, inn);
   const F = Object.fromEntries(L.films.map(f => [f.id, f])), im = (src, y) => `<span class="im"><img src="${src}" alt="">${y ? `<span class="pl">${PLAY}</span>` : ""}</span>`;
 
   /* 試讀頁 */
@@ -69,6 +69,6 @@ ${W5 ? `<section class="w sec"><h2>${L.only ? "細細走，玩、讀、寫" : "�
 /* 沒登入點進上鎖的篇：先看得到這一篇在問什麼，再請他登入或申請 */
 function lockedPage(M, s, l) {
   const u = `lesson.html?id=${l.id}`, f = s.lessons.find(x => x.id === FREE[0]); document.title = `${l.t}｜Play經典！生活實驗室`; footer("Play經典！生活實驗室"); const hb = $("#hd a.b"); if (hb) hb.href = toLogin(u);
-  M.innerHTML = `<section class="night"><div class="w on1 lk1"><span class="lkc"><img src="${esc(l.img)}" alt="">${LOCKI}</span><div><h1>${esc(l.t)}</h1><p class="lkq">${esc(l.sub)}</p><p style="margin:14px 0 18px">登入以後，這一篇就會打開，${l.set === "psalm" ? "六節都有小遊戲，還能聽朗讀和歌" : "可以玩、可以讀，還能寫成自己的文章"}。</p><div class="btns"><a class="b lamp" href="${toLogin(u)}">登入</a><a class="b line" href="apply.html">還沒有帳號，家長在這裡申請</a></div></div></div></section>
+  M.innerHTML = `<section class="night"><div class="w on1 lk1"><span class="lkc"><img src="${esc(l.img)}" alt="">${LOCKI}</span><div><h1>${esc(l.t)}</h1><p class="lkq">${esc(l.sub)}</p><p style="margin:14px 0 18px">登入以後，這一篇就會打開，${l.lk ? l.lk : l.set === "psalm" ? "六節都有小遊戲，還能聽朗讀和歌" : "可以玩、可以讀，還能寫成自己的文章"}。</p><div class="btns"><a class="b lamp" href="${toLogin(u)}">登入</a><a class="b line" href="apply.html">還沒有帳號，家長在這裡申請</a></div></div></div></section>
 <section class="w sec"><h2>不用登入，現在就能玩</h2><div class="fr2"><a class="mt" href="lesson.html?id=${f.id}"><img src="${esc(f.img)}" alt=""><b>${esc(f.t)}</b><span class="mut">${esc(f.sub)}</span></a><a class="mt" href="daily.html"><img src="img/door_day.webp" alt=""><b>每天一則古文</b><span class="mut">一分鐘動畫，再答一題，每天換新的</span></a>${l.ser === "蘇東坡" ? '<a class="mt" href="dongpo.html"><img src="img/dpmap.webp" alt=""><b>東坡走過的路</b><span class="mut">看看東坡在哪些地方，寫了哪些文章</span></a>' : ""}</div></section>`;
 }

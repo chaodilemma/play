@@ -21,3 +21,7 @@
 .gc .bt2 .ft{font:400 26px/1.2 var(--hun);min-height:58px;touch-action:manipulation}
 /* 東坡問，你來答 */
 .qaks{margin-top:18px}.qaks .qak{border-top:1px solid #D5E0DF;padding:14px 0 6px;margin-top:12px}.qaks .qak .kai{font-size:27px;line-height:1.6}.qaks .qak .btns{margin-top:8px}.qaks .qan{color:var(--leaf)}.qaks .qan small{display:block;font:400 17px/1.7 "Noto Sans TC",sans-serif;color:var(--mut)}.qaks audio{display:block;width:min(100%,420px);margin-top:8px}.qaks .b.red{background:var(--red);border-color:var(--red);color:#fff}
+
+/* 詩篇：對照、朗讀、問一問、默想 */
+.hbc,.rdc,.fq5,.msc{margin-top:18px}.hbc table{width:100%;max-width:640px;border-collapse:collapse;margin-top:12px}.hbc th{text-align:left;color:var(--leaf);font-weight:700;padding:6px 12px;border-bottom:2px solid #8FAAA0}.hbc td{font:400 23px/1.6 var(--kai);padding:8px 12px;border-bottom:1px solid #D5E0DE}.hbc .med,.msc .med{margin-top:14px}.q5{padding-left:1.4em;margin-top:10px}.q5 li{padding:8px 0;line-height:1.7}.q5 li::marker{color:var(--leaf);font-weight:700}.q5 .mine{margin-top:4px}.fq5 .act,.msc .act{align-items:center;margin-top:10px}.msc .pr{font-size:23px;line-height:1.8}
+.rdc>.btns{margin-top:12px}

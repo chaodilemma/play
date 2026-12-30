@@ -6,6 +6,8 @@ const RD = {
   take(r) { if (!r.ok) return; this.up = true; this.list = Object.fromEntries(r.list.map(x => [x.n, x])); this.got = r.got; this.set = r.set; },
   async load() { if (who() === "s") this.take(await api("/r/get", { ...auth(), lesson: pid })); }
 };
+/* 可以錄的節：〈詩篇第一篇〉是 verses，一篇分段的放在 rv */
+const RV = () => { const d = typeof SD !== "undefined" ? SD : D; return d.rv || d.verses; };
 const top4 = () => Math.max(...RD.set.g), secs = s => s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`;
 const toB64 = b => new Promise((y, n) => { const f = new FileReader(); f.onload = () => y(f.result.slice(f.result.indexOf(",") + 1)); f.onerror = n; f.readAsDataURL(b); }), fromB64 = (t, m) => new Blob([Uint8Array.from(atob(t), c => c.charCodeAt(0))], { type: m });
 /* 這一節我的聲音：先找這台裝置，沒有再拿交給老師的那一份 */
@@ -16,7 +18,7 @@ async function recorder() {
 }
 /* 老師點出來的字：整節寫出來，字底下畫線，旁邊附讀音 */
 function marked(n, M) {
-  const x = D.verses[n - 1], S = new Set(M); let i = 0; const h = x.r.map(l => `<span>${[...l].map(c => S.has(i++) ? `<mark>${esc(c)}</mark>` : esc(c)).join("")}</span>`).join(""), A = [...x.r.join("")], W = x.w.filter(([w]) => { for (let p = x.r.join("").indexOf(w); p >= 0; p = x.r.join("").indexOf(w, p + 1)) if ([...w].some((_, k) => S.has(p + k))) return true; });
+  const x = RV()[n - 1], S = new Set(M); let i = 0; const h = x.r.map(l => `<span>${[...l].map(c => S.has(i++) ? `<mark>${esc(c)}</mark>` : esc(c)).join("")}</span>`).join(""), A = [...x.r.join("")], W = x.w.filter(([w]) => { for (let p = x.r.join("").indexOf(w); p >= 0; p = x.r.join("").indexOf(w, p + 1)) if ([...w].some((_, k) => S.has(p + k))) return true; });
   return `<p class="kai mk">${h}</p><p>畫線的字再聽一次${W.length ? "：" + W.map(w => `${esc(w[0])}　${esc(w[1])}`).join("；") : `：${M.filter(k => /[^，。；：、！？「」]/.test(A[k] || "，")).map(k => esc(A[k])).join("、")}`}</p>`;
 }
 /* 一節的錄音：錄、聽、交、看老師怎麼說。done 每次有變動就叫一次 */
