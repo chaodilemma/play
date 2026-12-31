@@ -79,7 +79,7 @@ const why = new URLSearchParams(location.search).get("why"), say = (t, bad = tru
 /* 已經登入的人回到大門：不登出，登入欄位換成「進去」；按「上一頁」退回來也一樣 */
 const door = () => { document.documentElement.classList.toggle("on", !!who()); $(".hi").innerHTML = who() ? `${esc(LS.get("me") || "")}，歡迎回來。` : ""; $("#tb").hidden = who() !== "t"; };
 /* 從上鎖的篇來登入：登入完直接回那一篇（只認本站這三種頁面） */
-const TO = (new URLSearchParams(location.search).get("to") || "").match(/^(lesson|walk|play)\.html\?id=[a-z]{2}\d{3}(&[a-z]=\w{1,3})*$/)?.[0]; if (TO) { if (who()) location.replace(TO); else say("登入以後，就會打開剛才那一篇。", false); }
+const TO = (new URLSearchParams(location.search).get("to") || "").match(/^(stream\.html|(lesson|walk|play)\.html\?id=[a-z]{2}\d{3}(&[a-z]=\w{1,3})*)$/)?.[0]; if (TO) { if (who()) location.replace(TO); else say("登入以後，就會打開剛才那一篇。", false); }
 door(); addEventListener("pageshow", door); addEventListener("storage", door); $("#lo").onclick = e => { e.preventDefault(); logout(); };
 if (why) { say(why === "idle" ? "一個小時沒有動作，先幫你登出了。" : "這個帳號在別的裝置登入了，要用這一台請再登入一次。"); history.replaceState(null, "", "index.html"); }
 footer("文字與節目：子蘇&子謐"); a2hs($("#a2"), "door");
