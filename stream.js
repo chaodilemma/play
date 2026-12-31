@@ -1707,7 +1707,7 @@ async function boot() {
     if (!r.ok && r.err !== 'net' && r.err !== 'kick' && r.err !== 'idle') return stopMsg('走進溪邊', esc(NET.err(r)), '<a class="btn" href="home.html">回首頁</a>');
     if (r.ok) merge(); else { $('#wnote').textContent = '現在連不上網路，先照這台裝置的進度玩，連上以後會自己存。'; $('#wgo').disabled = false; openWorld(1); return; }
     beat();
-  } else if (!Object.keys(S.wjob).length) { S.locks[1] = 5; S.done[1] = true; S.seen.w1 = 1; setJob('shepherd_m'); }
+  } else { await NET.load(); if (!Object.keys(S.wjob).length) { S.locks[1] = 5; S.done[1] = true; S.seen.w1 = 1; setJob('shepherd_m'); } }
   if (NET.w === 't') { const b = $('.tbar'); ['① 聽悄悄話', '② 配字柴', '③ 踩踏石', '④ 喊「弗」', '⑤ 圍火聊天', '寶盒'].forEach((t, i) => { const q = document.createElement('button'); q.className = 'btn ghost s'; q.textContent = t; q.onclick = () => window.XB.jump(i); b.append(q); }); const q = document.createElement('button'); q.className = 'btn ghost s'; q.textContent = '故事屋'; q.onclick = () => window.XB.story(); b.append(q); }
   $('#wgo').disabled = false; openWorld();
 }

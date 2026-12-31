@@ -22,6 +22,7 @@ const XNET = window.XNET = (() => {
   N.waiting = () => Q.length;
   /* 打開時：先補存，再把雲端的拿回來 */
   N.load = async () => {
+    if (w === "t") { const r = await call("/t/c/get"); if (r.ok) N.mv = r.L.mv || null; else kicked(r); return r; }
     if (w !== "s") return { ok: true }; await flush(); const r = await call("/c/get"); if (!r.ok) { kicked(r); return r; }
     Object.assign(N, { open: r.open || 0, W: r.w, got: r.got, mv: r.L.mv || null, left: r.purse.left }); if (r.coin?.length) gotCoin(r); else purse(r.purse.left); takeR(await call("/r/get")); return r;
   };
