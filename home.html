@@ -46,8 +46,9 @@ header([["index.html", "大門"], ["#daily", "每天一則"], ["#words", "英文
   });
   $("#new").innerHTML = s.lessons.slice().sort((a, b) => b.at < a.at ? -1 : 1).slice(0, 6).map((l, i, A) => `<a class="nw" href="lesson.html?id=${l.id}"><img src="${esc(l.img)}" alt=""><span><b>${ttl(l)}</b><span class="sm mut">${l.at.slice(5).replace("-", " 月 ").replace(/^0/, "").replace(" 0", " ")} 日上架，${esc(l.grade)}</span></span></a>`).join("");
 })();
-/* 小天使與小主人：老師把他加進某一輪才出現 */
+/* 小天使與小主人：老師把他加進某一輪才出現；管理者的卡片直接到後台 */
 (async () => {
+  if (who() === "t" && LS.get("me") === "管理者") $("#ang").innerHTML = `<a class="ang" href="teacher.html#angel"><img src="img/mu1.png" alt=""><span><b>小天使與小主人</b><span>到後台看這一輪的配對和進度。</span></span><em>管理</em></a>`;
   if (who() !== "s") return; const r = await api("/a/get", auth()), R = r.ok && (r.rounds.find(x => x.ph === "guess" && !x.end) || r.rounds.find(x => x.ph !== "guess") || r.rounds[0]); if (!R) return; const n = R.box.filter(m => !m.open).length, md = d => `${+d.slice(5, 7)} 月 ${+d.slice(8)} 日`;
   $("#ang").innerHTML = `<a class="ang" href="angel.html"><img src="img/mu1.png" alt=""><span><b>小天使與小主人</b><span>${n ? `窗台上有 ${n} 封信還沒拆。` : R.ph === "wait" ? `${md(R.start)}開始，先看看你要照顧誰。` : R.ph === "guess" ? R.end ? "看看大家寫的，還有謝卡。" : "今天揭曉，猜猜你的小天使是誰。" : R.care.some(k => k.sent.some(m => m.d === r.today && m.ok >= 0)) || !R.care.length ? "今天的信送出去了，看看有沒有回信。" : "今天還沒寫信給小主人。"}</span></span><em>打開</em></a>`;
 })();
