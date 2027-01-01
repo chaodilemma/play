@@ -25,13 +25,13 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ---------- 注音：每個字右邊直排 ---------- */
 const READ = {'為': 'ㄨㄟˊ', '善': 'ㄕㄢˋ', '者': 'ㄓㄜˇ', '昌': 'ㄔㄤ', '惡': 'ㄜˋ', '之': 'ㄓ', '謀': 'ㄇㄡˊ', '兮': 'ㄒㄧ', '弗': 'ㄈㄨˊ', '從': 'ㄘㄨㄥˊ',
-  '罪': 'ㄗㄨㄟˋ', '人': 'ㄖㄣˊ', '途': 'ㄊㄨˊ', '蹤': 'ㄗㄨㄥ', '侮': 'ㄨˇ', '慢': 'ㄇㄢˋ', '位': 'ㄨㄟˋ', '不': 'ㄅㄨˋ', '居': 'ㄐㄩ', '福': 'ㄈㄨˊ', '祉': 'ㄓˇ', '來': 'ㄌㄞˊ', '降': 'ㄐㄧㄤˋ'};
+  '罪': 'ㄗㄨㄟˋ', '人': 'ㄖㄣˊ', '途': 'ㄊㄨˊ', '蹤': 'ㄗㄨㄥ', '侮': 'ㄨˇ', '慢': 'ㄇㄢˋ', '位': 'ㄨㄟˋ', '不': 'ㄅㄨˋ', '居': 'ㄐㄩ', '福': 'ㄈㄨˊ', '祉': 'ㄓˇ', '以': 'ㄧˇ', '耶': 'ㄧㄝˊ', '和': 'ㄏㄜˊ', '華': 'ㄏㄨㄚˊ', '律': 'ㄌㄩˋ', '法': 'ㄈㄚˇ', '悅': 'ㄩㄝˋ', '思': 'ㄙ', '維': 'ㄨㄟˊ', '夜': 'ㄧㄝˋ', '繼': 'ㄐㄧˋ', '日': 'ㄖˋ', '來': 'ㄌㄞˊ', '降': 'ㄐㄧㄤˋ'};
 function zc(c, o) {
   o = o || {}; const r = READ[c]; if (!r) return esc(c);
   const t = (r.match(/[ˊˇˋ˙]/) || [''])[0], b = r.replace(/[ˊˇˋ˙]/, '');
   return '<span class="zc' + (o.now ? ' now' : '') + (o.hide ? ' hid' : '') + '"><b>' + esc(c) + '</b><i><u>' + b.split('').join('</u><u>') + '</u>' + (t ? '<em>' + t + '</em>' : '') + '</i></span>';
 }
-const zh = (t, f) => '<span class="zs">' + [...t].map((c, i) => zc(c, f ? f(c, i) : null)).join('') + '</span>';
+const zh = (t, f) => '<span class="zs' + ([...t].length >= 9 ? ' lg' : '') + '">' + [...t].map((c, i) => zc(c, f ? f(c, i) : null)).join('') + '</span>';
 
 /* ---------- 第一回的內容 ---------- */
 const WY = '惡者之謀兮弗從';
@@ -80,7 +80,8 @@ TFILMS[1] = {v: 'video/t1.mp4', sub: 'video/t1.vtt', poster: 'r1.webp', len: '�
 /* 金幣：每一項只發一次 */
 const COINS = {
   1: [['film', '看第一節短片', 10], ['tale', '讀完故事', 20], ['k0', '第一道鎖：聽悄悄話', 10], ['k1', '第二道鎖：配字柴', 10], ['k2', '第三道鎖：踩踏石', 10], ['k3', '第四道鎖：喊「弗」', 10], ['k4', '第五道鎖：圍著火聊天', 10], ['ear', '喊「弗」五題，都沒讓他湊到耳邊', 10], ['rd', '朗讀交給老師', 40], ['wr', '寫一寫交給老師', 20]],
-  2: [['film', '再看一次第一節短片', 10], ['tale', '讀完故事', 20], ['k0', '第一道鎖：看腳印', 10], ['k1', '第二道鎖：字的行李', 10], ['k2', '第三道鎖：踩踏石', 10], ['k3', '第四道鎖：放門簾', 10], ['k4', '第五道鎖：三個動作', 10], ['ear', '放門簾五題，門簾都沒有捲上去', 10], ['rd', '朗讀交給老師', 40], ['wr', '寫一寫交給老師', 20]]
+  2: [['film', '再看一次第一節短片', 10], ['tale', '讀完故事', 20], ['k0', '第一道鎖：看腳印', 10], ['k1', '第二道鎖：字的行李', 10], ['k2', '第三道鎖：踩踏石', 10], ['k3', '第四道鎖：放門簾', 10], ['k4', '第五道鎖：三個動作', 10], ['ear', '放門簾五題，門簾都沒有捲上去', 10], ['rd', '朗讀交給老師', 40], ['wr', '寫一寫交給老師', 20]],
+  3: [['film', '看第二節短片', 10], ['tale', '讀完故事', 20], ['k0', '第一道鎖：提燈找人', 10], ['k1', '第二道鎖：翻石頭', 10], ['k2', '第三道鎖：踩踏石過小溪', 10], ['k3', '第四道鎖：轉日夜', 10], ['k4', '第五道鎖：哪一個在前面', 10], ['ear', '轉日夜五題，天空都沒有停住', 10], ['rd', '朗讀交給老師', 40], ['wr', '寫一寫交給老師', 20]]
 };
 /* 每一回的金幣分開記：第一回照舊的名字，第二回以後在後面加回數 */
 const ck = (k, n) => (n = n || W.n) === 1 ? k : k + '@' + n, sc = (k, n) => S.coin[ck(k, n)];
@@ -275,11 +276,79 @@ TALES[2] = [
 ];
 TFILMS[2] = {v: 'video/t2.mp4', sub: 'video/t2.vtt', poster: 'q3.webp', len: '兩分二十秒', mv: 't2', song: [[123.74, '~罪人之途兮弗蹤~'], [127.84, '~侮慢之位不居兮~'], [132.04, '~福祉來降~']], t: [["手機又亮了",[[[7.94,"小禾聽到這裡，"],[9.08,"書桌上的手機又亮了一下。"],[11.47,"她把手機翻過去，"],[12.79,"蓋在桌上，問小沐："],[14.57,"「約書亞搖了頭，"],[16.33,"他們就算了嗎？」"],[18.29,"小沐說："],[19.26,"「才沒有。悄悄話沒有用，"],[21.36,"他們就穿上涼鞋，"],[22.5,"準備出發了。」"]]]],["營地的晚上",[[[24.73,"那個人走了以後，"],[25.89,"外面叮叮噹噹響起來，"],[28.31,"許多人捲好帳棚，"],[30.01,"背起鍋子，排成一長列，"],[32.63,"等天亮就要出發。"],[34.8,"隊伍裡有約書亞的鄰居，"],[36.66,"也有他的朋友，"],[38.14,"每個人都向他招手。"],[40.56,"約書亞的腳抬了起來，"],[42.54,"小沐趕緊衝過去，"],[44.06,"頂住他的涼鞋。"],[46.02,"~罪人之途兮弗蹤~，"],[48.26,"約書亞把腳放回原地，"],[50.26,"一步也沒有跟上去。"]],[[52.89,"他轉身要回去睡覺，"],[54.57,"經過一頂帳棚，"],[55.75,"裡面的人正在學他說話，"],[57.81,"笑得東倒西歪。"],[60.18,"他們看見約書亞，"],[61.2,"就拍拍身邊的毯子說："],[63.78,"「別生氣，進來坐嘛！」"],[66.82,"~侮慢之位不居兮~，"],[69.2,"約書亞放下門簾，"],[70.84,"繼續往前走。"]]]],["天亮以後",[[[73.73,"天亮了，約書亞和迦勒站到大家面前，"],[77.03,"請大家不要害怕，"],[78.57,"也不要回頭。"],[80.25,"大家越聽越生氣，"],[81.61,"有人彎下腰撿起石頭，"],[83.81,"旁邊的人也跟著撿，"],[85.31,"要拿石頭丟他們。"],[87.22,"約書亞的腿一直發抖，"],[89.06,"但是他沒有逃走。"]],[[91.14,"就在這個時候，"],[92.02,"會幕亮了起來。"],[94.31,"會幕是大家敬拜神的大帳棚，"],[96.87,"光從那裡照出來，"],[98.41,"照得每個人都睜不開眼睛，"],[100.21,"舉著石頭的手全停在半空中。"],[103.78,"~福祉來降~，"],[104.86,"約書亞抬起頭，"],[106.16,"看見光也照在自己身上。"]],[[109.95,"小禾聽到這裡，"],[110.95,"才發現自己一直握著拳頭。"],[113.83,"她問小沐："],[114.66,"「後來呢？他們有沒有走到那片土地？」"],[119.28,"小沐說："],[120.02,"「走到了，不過多等了四十年。」"]]]]]};
 Object.assign(LT, {"Z11": "小禾把手機翻過去，蓋在桌上，請小沐繼續講下去。", "X51": "他們收拾好了，要回埃及去。我們去路口看看。", "X52": "地上有你的腳印。站好，別讓人潮把你推走。", "X53": "先聽他要去哪裡，再決定跟不跟。", "X54": "「蹤」就是跟著腳印走。壞主意走在前面，我們就停下來。", "X55": "地上有七個行李。把字放進意思對的那一個，繩子就會綁緊。", "X56": "九塊踏石，三句經文。你踩到哪個字，句子裡的那個字就會亮。", "X57": "裡面的人在取笑約書亞。答對一題，門簾就放下來一截。", "X58": "不居！", "X59": "再大聲一點，他們的笑聲就變小了。", "X60": "門簾全部放下來了。你聽，外面好安靜。", "X61": "天快亮了，約書亞有一個問題想問你。", "X62": "會幕亮了！快看，他們舉著石頭的手都停住了。", "X63": "第一節的四句，全部亮起來了！", "F01": "才沒有。悄悄話沒有用，他們就穿上涼鞋，準備出發了。", "F02": "走到了，不過多等了四十年。", "H21": "那邊有我的鄰居，也有我的朋友。", "H22": "我的腳剛才抬起來了，還好沒有跟上去。", "H23": "他們在學我說話，我都聽見了。", "H24": "我不坐，我要回去睡覺了。", "H25": "「從」、「蹤」、「居」，這三個動作是怎麼排的？", "H26": "你想想看，哪一個動作最難離開？", "H27": "對，先聽進去，再跟著走，最後就坐下來了。", "H28": "我的腿還在發抖，可是我不走。", "H29": "你看，光也照在我身上。", "T11": "大家都走了，你留下來做什麼？往埃及的路在這邊！", "T12": "把石頭裝進袋子，天亮用得到，跟我來。", "T13": "迦勒的鍋子沒有人看，跟我去拿，他不會知道。", "T14": "不走就算了，你自己留下來吧。", "T15": "對嘛，跟著大家走就好了。", "T21": "「那邊土地很好，可以放心前進。」哈哈哈，我學得像不像？", "T22": "別生氣，進來坐嘛！", "T23": "坐一下又不會怎麼樣。", "T24": "喂，我們還沒笑完呢！", "U11": "老奶奶走不動了，我們過去扶她。", "U12": "孩子們口渴了，一起去提水。", "U13": "謝謝你，有你幫忙真好。", "U14": "欸，你怎麼站著不動？老奶奶還在等呢。", "U21": "哈哈，他連走路的樣子都好好笑！", "U22": "毯子鋪好了，就差你一個。", "U23": "欸，門簾怎麼放下來了？", "K11": "約書亞搖了頭，他們就算了嗎？", "K12": "後來呢？他們有沒有走到那片土地？", "K13": "我們班也有人學阿哲打噴嚏，大家都在笑。", "C01": "約書亞，你也睡不著嗎？", "C02": "天一亮，我就跟你去勸大家。", "C03": "那片土地真的很好，我親眼看過。", "C04": "別怕，我站在你旁邊。", "C05": "謝謝你，我的鍋子還在。"});
+/* ========================================================================
+   第三回：月光下的河邊（以耶和華之律法為悅，思之維之，夜以繼日）
+   ======================================================================== */
+CH.push({
+  n: 3, name: '月光下的河邊', place: '月光下的河邊', home: '河邊', title: ['河邊白髮念不停', '葡萄籽兒全會背'],
+  wy: '以耶和華之律法為悅，思之維之，夜以繼日。', wa: 'v3',
+  lines: [['以耶和華之律法為悅，', '他喜歡神教導的話。', 'v3a'], ['思之維之，', '把這些話想了又想。', 'v3b'], ['夜以繼日。', '白天想，晚上接著想。', 'v3c']],
+  say: '他喜歡神教導的話，把這些話想了又想，白天想，晚上接著想。',
+  lname: ['提燈找人', '翻石頭', '踩踏石過小溪', '轉日夜', '哪一個在前面'], more: '',
+  vs: {t: '第二節', V: ['以耶和華之律法為悅，', '思之維之，', '夜以繼日。'], a: 'audio/v2.mp3', done: '三句都亮起來，第二節讀完了。', lead: '第二節三句，跟老師唸一遍。'},
+  /* ① 提燈找人：每個人喜歡什麼 */
+  who: [
+    {id: 'G01', ok: 'G02', nm: '牧童', at: '石頭灘上的人', img: 'g_boy', h: 106, x: 190, y: 725, ap: [234, 734], g: 'm', opts: ['以羊為悅', '以狼為悅', '以草為悅'], pos: [[118, 772], [200, 806], [285, 770]], why: '小羊一叫，他就想跑過去抱，他最喜歡的是羊。', no: ['', '狼會來咬羊，他才不喜歡。', '草是給羊吃的，他想抱的是羊。']},
+    {id: 'Y01', ok: 'Y02', nm: '烤餅的奶奶', at: '火堆旁邊的人', img: 'g_granny', h: 88, x: 262, y: 648, ap: [308, 662], g: 'f', opts: ['以餅為悅', '以火為悅', '以鍋為悅'], pos: [[172, 700], [262, 718], [340, 690]], why: '一揉麵團就想哼歌，她最喜歡的是做餅。', no: ['', '火只是用來烤餅的，她沒有說喜歡火。', '她說的是麵團，沒有提到鍋子。']},
+    {id: 'E01', ok: 'E02', nm: '打水的小孩', at: '小溪旁邊的人', img: 'g_kid', h: 90, x: 462, y: 742, ap: [418, 746], g: 'f', opts: ['以水為悅', '以家為悅', '以船為悅'], pos: [[380, 700], [384, 766], [440, 800]], why: '腳踩進水裡就不想回家，她最喜歡的是水。', no: ['', '她說不想回家，家沒有排在第一個。', '她踩的是河水，沒有說到船。']},
+    {id: 'D01', ok: 'D02', nm: '吹笛子的人', at: '帳棚前面的人', img: 'g_flute', h: 100, x: 300, y: 470, ap: [345, 478], g: 'm', opts: ['以笛為悅', '以夢為悅', '以鼓為悅'], pos: [[232, 500], [318, 528], [372, 455]], why: '大家都睡了，他還想再吹一遍，他最喜歡的是笛子。', no: ['', '要作夢就得去睡覺，他還不想睡。', '他手裡拿的是笛子，沒有鼓。']},
+    {id: 'H32', ok: '', nm: '約書亞', at: '坐著看書的人', img: 'old_sit', h: 108, x: 455, y: 394, ap: [412, 402], g: 'm', opts: ['以律法為悅', '以月亮為悅', '以睡覺為悅'], pos: [[395, 382], [380, 432], [440, 428]], why: '同一卷書念了好多年，還想再念，他最喜歡的是神教導他的話。', no: ['', '月亮幫他照亮書上的字，他看的是書。', '這麼晚了，他還坐在河邊沒有睡。']}
+  ],
+  /* ② 字和意思；最後一個數字是在第幾句 */
+  verbs: [['律法', '神教導人的話', 0], ['悅', '喜歡', 0], ['為', '當作', 0], ['思', '想', 1], ['之', '它', 1], ['繼', '接著', 2]],
+  /* ③ 注音 */
+  zy: [{c: '以', s: 0, p: 0, z: 'ㄧˇ', opts: ['ㄧˇ', 'ㄧˋ', 'ㄋㄧˇ']}, {c: '耶', s: 0, p: 1, z: 'ㄧㄝˊ', opts: ['ㄧㄝˊ', 'ㄧㄝˇ', 'ㄩㄝˊ']}, {c: '律', s: 0, p: 5, z: 'ㄌㄩˋ', opts: ['ㄌㄩˋ', 'ㄌㄩˇ', 'ㄌㄧˋ']}, {c: '為', s: 0, p: 7, z: 'ㄨㄟˊ', opts: ['ㄨㄟˊ', 'ㄨㄟˋ', 'ㄨㄟˇ']}, {c: '悅', s: 0, p: 8, z: 'ㄩㄝˋ', opts: ['ㄩㄝˋ', 'ㄩㄝ', 'ㄉㄨㄟˋ']},
+    {c: '思', s: 1, p: 0, z: 'ㄙ', opts: ['ㄙ', 'ㄙˋ', 'ㄒㄧ']}, {c: '維', s: 1, p: 2, z: 'ㄨㄟˊ', opts: ['ㄨㄟˊ', 'ㄨㄟˇ', 'ㄌㄨㄛˊ']}, {c: '繼', s: 2, p: 2, z: 'ㄐㄧˋ', opts: ['ㄐㄧˋ', 'ㄐㄧˊ', 'ㄐㄩㄝˊ']}],
+  /* ④ 轉日夜的五題 */
+  quiz: [
+    {q: '「悅」是什麼意思？', opts: ['喜歡', '說話', '月亮'], ans: 0, expo: ['「悅」是喜歡，「以律法為悅」就是最喜歡神教導人的話。', '「說」才是說話，「悅」的左邊是「忄」，和心有關。', '「月」才是月亮，「悅」的左邊是「忄」，和心有關。']},
+    {q: '「夜以繼日」用今天的話怎麼說？', opts: ['晚上不敢自己出門', '白天黑夜都不停止', '每天早早上床睡覺'], ans: 1, expo: ['「繼」是接著，和敢不敢出門沒有關係。', '「繼」是接著，白天做完，晚上接著做，就是白天黑夜都不停止。', '早早上床睡覺，晚上就停下來了。']},
+    {q: '哪一個「之」和「思之維之」的「之」一樣，意思是「它」？', opts: ['惡者之謀', '罪人之途', '求之不得', '侮慢之位'], ans: 2, expo: ['「惡者之謀」是做壞事的人「的」主意。', '「罪人之途」是罪人「的」路。', '「求之不得」是想要「它」卻得不到，「思之維之」是把「它」想了又想。', '「侮慢之位」是愛取笑人的人「的」座位。']},
+    {q: '哪一個人在「思之維之」？', opts: ['一看完題目馬上就翻頁', '一句話反覆想了好幾遍', '一邊聽故事一邊玩手機'], ans: 1, expo: ['馬上翻頁，還沒有開始想。', '「思」和「維」都是想，反覆想了好幾遍，就是「思之維之」。', '一邊玩手機，心就跑掉了。']},
+    {q: '約書亞早就會背了，為什麼還要念？', opts: ['怕自己在河邊睡著著涼', '想讓大家聽見他的聲音', '喜歡這些話還想再多想', '要比賽誰念得又快又長'], ans: 2, expo: ['故事說他睡不著，沒有說他怕著涼。', '他念得很小聲，只有口袋裡的小沐聽見。', '他說：「你最喜歡的歌，會只唱一次嗎？」喜歡的話，會背了還想再念。', '河邊只有他和小沐，沒有人跟他比賽。']}
+  ],
+  /* ⑤ 哪一個在前面 */
+  qa: {q: '詩裡先寫「悅」，再寫「思、維」，最後寫「夜以繼日」。他為什麼能從白天想到晚上？', opts: ['因為有人在旁邊監督', '因為他心裡真的喜歡', '因為他晚上都不用睡', '因為想完就可以休息'], ans: 1,
+    expo: ['故事裡沒有人看著他，是他自己走到河邊念的。', '', '人都要睡覺，他是那幾天睡不著，才走到河邊。', '他念完一遍又念一遍，沒有急著休息。'],
+    why: '「悅」排在最前面，是後面兩件事的原因。心裡喜歡，才會想了又想，忘記天已經黑了。',
+    say: '翻開講義，想一想：哪一句話值得放進口袋，帶著走一天？'},
+  team: {lab: {tent: '提燈找人', verb: '翻石頭', read: '踩踏石', zy: '踩踏石', quiz: '轉日夜'}, foe: '月亮', imgs: ['o_moon', 'o_moon', 'o_moon'], far: '離山後面還有 ', near: '躲到山後面了', win: '月亮陪你們到天亮了', shout: '月亮躲到山後面了', cry: '夜以繼日', back: '把月亮請回來', all: '陪月亮到天亮', open: '月亮離山後面有四步，答錯一題，它就往山後面走一步。', end: '月亮就會陪你們到天亮'}
+});
+SCN[3] = {
+  map: IMG + 'map3.webp', mapD: IMG + 'map3d.webp', alt: '約但河邊的晚上，左邊有帳棚和營火，中間一條小溪，右邊有一塊大石頭', vo: AUD, amb: 'w_river', ambD: 'w_dawn', film: 's2',
+  poly: [[120, 482], [165, 468], [250, 424], [262, 394], [350, 386], [385, 362], [440, 354], [485, 370], [488, 396], [442, 436], [394, 466], [376, 494], [724, 488], [700, 466], [652, 444], [606, 405], [602, 350], [642, 346], [654, 406], [720, 434], [848, 430], [848, 500], [850, 560], [884, 600], [880, 650], [832, 690], [742, 700], [744, 655], [704, 612], [700, 584], [732, 546], [370, 548], [396, 582], [410, 622], [446, 654], [500, 692], [514, 722], [508, 752], [474, 792], [466, 850], [380, 886], [250, 900], [62, 880], [60, 772], [104, 742], [110, 690], [100, 662], [226, 650], [236, 612], [306, 606], [310, 560], [288, 540], [200, 535], [120, 500]],
+  way: [[250, 505], [345, 440], [345, 500], [335, 560], [335, 620], [420, 440], [400, 620], [300, 690], [420, 700], [200, 690], [440, 770], [250, 760], [130, 720], [380, 520], [560, 520], [725, 516], [800, 516], [790, 580], [840, 620], [780, 670], [700, 450], [780, 455], [620, 390]],
+  spawn: {x: 262, y: 508}, sprout: {x: 348, y: 636}, chestAt: [388, 694],
+  st: {
+    story: {x: 205, y: 472, r: 42, name: '故事屋'}, dress: {x: 335, y: 402, r: 34, ldy: -46, name: '換裝的地方'}, chest: {x: 422, y: 662, r: 34, name: '寶盒'},
+    L0: {x: 398, y: 428, r: 32, li: 0}, L1: {x: 262, y: 782, r: 38, li: 1}, L2: {x: 322, y: 528, r: 30, li: 2}, L3: {x: 772, y: 462, r: 36, li: 3}, L4: {x: 800, y: 602, r: 38, li: 4}
+  },
+  /* 約書亞：小溪上游 → 開了第三道鎖，坐到大石頭旁邊 → 天亮以後，走到小苗旁邊 */
+  jos: k => k < 3 ? [455, 394] : [664, 446], josD: [292, 706], josN: 'old_sit', josDay: 'old_stand',
+  npcs: [{x: 455, y: 394, img: 'old_sit', h: 108, say: ['H31', 'H32'], sayD: ['H39', 'H38'], who: 'jo'},
+    {x: 190, y: 725, img: 'g_boy', h: 106, say: ['G01', 'G02'], sayD: ['G02', 'G01'], from: 1}, {x: 262, y: 648, img: 'g_granny', h: 88, say: ['Y02'], sayD: ['Y02', 'Y01'], from: 1},
+    {x: 462, y: 742, img: 'g_kid', h: 90, say: ['E02'], sayD: ['E02', 'E01'], from: 1}, {x: 300, y: 470, img: 'g_flute', h: 100, say: ['D02'], sayD: ['D02', 'D01'], from: 1}],
+  intro: [{id: 'Z21', who: 'nar', pic: IMG + 's1.webp'}, {id: 'K21', who: 'xh', pic: IMG + 's1.webp'}, {id: 'F11', who: 'xm', pic: IMG + 's2.webp'}, 'job', 'X71', 'enter'],
+  dawn: '夜以繼日', dawnAt: {x: 380, y: 340},
+  first: '先走到帳棚前面的故事屋，看短片、讀故事，再來開第一道鎖。', next: '小溪上游，約書亞的旁邊。',
+  skins: {old: {name: '白髮約書亞', walk: 'old_stand', ok: 'old_wave', bad: 'old_stone', hold: 'o_lamp3', v: {pick: 'H32', bad: 'H33', idle: 'H31', unlock: 'H38'}}},
+  stk: [['old_sit', '還想再念', 'H32', 'jo'], ['old_stone', '想了又想', 'H34', 'jo'], ['old_wave', '天亮了', 'H39', 'jo'], ['g_boy', '最喜歡羊', 'G02', 'npc'], ['g_granny', '剛烤好的餅', 'Y02', 'npc'], ['g_kid', '水好涼', 'E02', 'npc'], ['g_flute', '再吹一次', 'D02', 'npc'], ['mu_shout', '夜以繼日', 'X79', 'xm']],
+  lk: ['lamp', 'flip', 'zy', 'sky', 'first'],
+  L0: {start: [350, 440], focus: {x: 330, y: 580}},
+  L1: {gx: [140, 232, 324, 416], gy: [712, 788, 862], me: [280, 752], focus: {x: 280, y: 780}, down: 'o_rock3', up: 'o_flat', h: 42},
+  L2: {p0: {x: 318, y: 526}, pts: [[342, 516], [408, 524], [473, 528], [547, 526], [622, 520], [690, 516], [757, 508], [814, 522]], baked: 7, poly: [[250, 440], [838, 430], [842, 604], [250, 604]], stone: IMG + 'o_flat.webp', intro: 'X77', focus: {x: 570, y: 520}},
+  L3: {s3: [[762, 470], [832, 500], [772, 552]], s4: [[762, 462], [830, 486], [768, 536], [832, 566]], me: [718, 474], focus: {x: 720, y: 250}, opt: 'o_flat', h: 30},
+  L4: {jos: [716, 640], me: [786, 612], pos: [[742, 566], [812, 548], [852, 610], [808, 668]], focus: {x: 780, y: 590}, h: 30}
+};
+/* 故事：〈四十年有多長〉、〈月光下的河邊〉、〈念到第三天〉 */
+TALES[3] = [{"h": "四十年有多長", "img": "s1.webp", "p": ["小禾扳著手指頭算，四十年比她爸爸的年紀還要大。她問小沐：「等那麼久，約書亞不會忘記要去哪裡嗎？」小沐拍拍自己皺皺的肚子說：「我住在他的口袋裡，每天都聽他念，連我都忘不掉。」"]}, {"h": "月光下的河邊", "img": "s2.webp", "p": ["四十年後，約書亞的頭髮白了，換他帶領大家。再過三天，所有的人就要渡過約但河，他晚上睡不著，便走到河邊坐下來，打開一卷書，藉著月光小聲念著神教導他們的話。"]}, {"h": "月光下的河邊", "img": "s4.webp", "p": ["小沐從口袋裡探出頭來問他：「你早就會背了，怎麼還要念？」約書亞笑了，眼角的皺紋擠在一起：「你最喜歡的歌，會只唱一次嗎？」~以耶和華之律法為悅~，他念完一句，嘴角就往上翹一點。"]}, {"h": "月光下的河邊", "img": "s6.webp", "p": ["念到「不要懼怕」，他停了下來，從水邊撿起一顆石頭。四十年前，有人舉著這樣的石頭要丟他；現在石頭靜靜躺在他的手心，他翻過來看一面，又翻過去看另一面。~思之維之~，他把那句話也這樣翻來翻去，想到石頭都被手心握熱了。"]}, {"h": "念到第三天", "img": "s7.webp", "p": ["天亮以後，營地裡的人忙著烤餅、捆行李，約書亞走到哪裡，就念到哪裡。太陽下山，他又回到河邊坐下來。~夜以繼日~，念到第三天，他剛開口念第一個字，小沐就在口袋裡接了第二個字。"]}, {"h": "念到第三天", "img": "s9.webp", "p": ["小禾聽到這裡，也小聲跟著念了一遍。桌上的手機亮了一下，光從桌面的縫裡漏出來，她看了一眼，又轉過頭問小沐：「他們過河了嗎？」小沐說：「過了。過河以前，約書亞還帶我去看了一棵樹。」"]}];
+TFILMS[3] = {v: 'video/t3.mp4', sub: 'video/t3.vtt', poster: 's3.webp', len: '兩分二十秒', mv: 't3', from: '〈四十年有多長〉到〈念到第三天〉', song: [[123.45, '~以耶和華之律法為悅~'], [127.65, '~思之維之~'], [131.95, '~夜以繼日~']], t: [["四十年有多長",[[[7.94,"小禾扳著手指頭算，"],[10.02,"四十年比她爸爸的年紀還要大。"],[13.57,"她問小沐："],[14.45,"「等那麼久，"],[15.71,"約書亞不會忘記要去哪裡嗎？」"],[18.8,"小沐拍拍自己皺皺的肚子說："],[21.18,"「我住在他的口袋裡，"],[22.56,"每天都聽他念，"],[23.94,"連我都忘不掉。」"]]]],["月光下的河邊",[[[26.91,"四十年後，約書亞的頭髮白了，"],[29.81,"換他帶領大家。"],[32.03,"再過三天，所有的人就要渡過約但河，"],[35.55,"他晚上睡不著，"],[37.07,"便走到河邊坐下來，"],[38.89,"打開一卷書，"],[39.9,"藉著月光小聲念著神教導他們的話。"]],[[44.4,"小沐從口袋裡探出頭來問他："],[47.08,"「你早就會背了，"],[48.86,"怎麼還要念？」"],[50.77,"約書亞笑了，"],[51.87,"眼角的皺紋擠在一起："],[53.78,"「你最喜歡的歌，"],[55.44,"會只唱一次嗎？」"],[57.93,"~以耶和華之律法為悅~，"],[60.69,"他念完一句，"],[61.77,"嘴角就往上翹一點。"]],[[64.75,"念到「不要懼怕」，"],[66.65,"他停了下來，"],[67.71,"從水邊撿起一顆石頭。"],[70.2,"四十年前，有人舉著這樣的石頭要丟他；"],[73.42,"現在石頭靜靜躺在他的手心，"],[76.38,"他翻過來看一面，"],[77.9,"又翻過去看另一面。"],[80.36,"~思之維之~，"],[81.72,"他把那句話也這樣翻來翻去，"],[84.06,"想到石頭都被手心握熱了。"]]]],["念到第三天",[[[87.87,"天亮以後，"],[88.83,"營地裡的人忙著烤餅、捆行李，"],[91.81,"約書亞走到哪裡，"],[93.17,"就念到哪裡。"],[94.94,"太陽下山，他又回到河邊坐下來。"],[98.48,"~夜以繼日~，"],[99.64,"念到第三天，"],[100.78,"他剛開口念第一個字，"],[102.46,"小沐就在口袋裡接了第二個字。"]],[[106.35,"小禾聽到這裡，"],[107.33,"也小聲跟著念了一遍。"],[109.51,"桌上的手機亮了一下，"],[111.23,"光從桌面的縫裡漏出來，"],[113.43,"她看了一眼，"],[114.51,"又轉過頭問小沐："],[116.1,"「他們過河了嗎？」"],[117.81,"小沐說："],[118.58,"「過了。過河以前，"],[120.1,"約書亞還帶我去看了一棵樹。」"]]]]]};
+Object.assign(LT, {"X71": "四十年過去了。河邊那個白頭髮的人，就是約書亞。", "X72": "這盞燈給你。照到誰，誰就會告訴你，他喜歡什麼。", "X73": "「以羊為悅」，就是把羊當作最喜歡的。我們去找下一個人。", "X74": "每個人喜歡的都不一樣。約書亞喜歡的，是神教導他的話。", "X75": "石頭的背面有字。翻開兩顆，字和意思對上了，就會一起亮。", "X76": "「思」是想，「維」也是想。兩個字連在一起，就是想了又想。", "X77": "踩著石頭過小溪吧。踩對一個字，經文裡的那個字就會亮。", "X78": "答對一題，天空就往前走一格。別讓約書亞的聲音停下來。", "X79": "夜以繼日！", "X80": "白天接著晚上，晚上又接著白天，他都沒有停。", "X81": "剛好過了一天一夜，現在連我都會背了。", "X82": "第三天了，約書亞有一個問題想問你。", "X83": "第二節的三句，全部亮起來了！", "F11": "我住在他的口袋裡，每天都聽他念，連我都忘不掉。", "F12": "你早就會背了，怎麼還要念？", "F13": "過了。過河以前，約書亞還帶我去看了一棵樹。", "H31": "這麼晚了，你也睡不著嗎？", "H32": "這卷書我念了好多年，還想再念。", "H33": "翻過來，再想一想。", "H34": "四十年前，有人舉著石頭要丟我。現在我拿著它想事情。", "H35": "我停下來等你，你慢慢想。", "H36": "我為什麼能從白天想到晚上？答案就在第一句。", "H37": "你回頭看第一句，最後一個字是什麼？", "H38": "對，因為我心裡喜歡，天黑了也沒有發現。", "H39": "天亮了。念完這一遍，我們就要過河了。", "F14": "你最喜歡的歌，會只唱一次嗎？", "G01": "小羊咩一聲，我就想跑過去抱牠。", "G02": "你怎麼知道？我最喜歡羊了。", "Y01": "麵團在手裡滾來滾去，我就想哼歌。", "Y02": "來，剛烤好的餅，趁熱吃。", "E01": "腳一踩進河裡，我就不想回家。", "E02": "對呀！水好涼，你也來踩。", "D01": "大家都睡了，我還想再吹一遍。", "D02": "你也喜歡聽嗎？那我再吹一次。", "K21": "等那麼久，約書亞不會忘記要去哪裡嗎？", "K22": "他們過河了嗎？", "K23": "我睡覺以前，也會一直想同一件事。", "Z21": "小禾扳著手指頭算，四十年比她爸爸的年紀還要大。", "H40": "以耶和華之律法為悅，思之維之，夜以繼日。"});
 const SKINS = {};
 for (const n in SCN) for (const k in SCN[n].skins || {}) SKINS[k] = Object.assign({n: +n}, SCN[n].skins[k]);
 let SC = SCN[1];
-const inPoly = (x, y) => { const P = SC.poly; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-const lname = li => CH[W.n - 1].lname[li];
+const inPoly = (x, y) => { const P = W.lock && W.lock.poly || SC.poly; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const lname = li => CH[W.n - 1].lname[li], home = () => CH[W.n - 1].home || '營地';
 
 /* ---------- 畫面 ---------- */
 
@@ -344,8 +413,10 @@ function pose(p, ms) {
   W.pose = p; W.poseT = p && ms ? now() + ms : 0;
   const im = ME.el.querySelector('.wbd img'), src = meImg(p);
   if (im.getAttribute('src') !== src) im.src = src;
+  if (!W.carry) carry(null);
 }
-function carry(k) { W.carry = k; const c = ME.el.querySelector('.wcar'); c.hidden = !k; if (k) c.src = k; }
+/* 白髮約書亞的造型，手上一直提著燈 */
+function carry(k) { W.carry = k; const h = k || skin() && SKINS[skin()].hold && simg(SKINS[skin()].hold), c = ME.el.querySelector('.wcar'); c.hidden = !h; if (h) c.src = h; }
 
 /* ---------- 聲音：環境聲、短音效用 Web Audio（循環沒有縫），台詞用 app 的語音 ---------- */
 let AC = null, GAIN = null;
@@ -547,7 +618,8 @@ function moveTick(dt) {
     W.target = null; W.tapObj = null;
   } else if (W.target) {
     const dx = W.target.x - W.me.x, dy = W.target.y - W.me.y, l = Math.hypot(dx, dy);
-    if (l < 4) { W.target = null; const t = W.tapObj; W.tapObj = null; if (t) arrived(t); }
+    if (l < 4 && W.path && W.path.length) W.target = W.path.shift();
+    else if (l < 4) { W.target = null; const t = W.tapObj; W.tapObj = null; if (t) arrived(t); }
     else { vx = dx / l; vy = dy / l; }
   }
   const sp = SPEED * (jobK() === 'runner' && !skin() ? 1.4 : jobK() === 'runner' ? 1.4 : 1) * (W.busy ? 0 : 1);
@@ -583,7 +655,14 @@ function puff(x, y) {
 function walkTo(x, y, o) {
   if (W.busy) return;
   if (!inPoly(x, y)) { const p = nearestIn(x, y); x = p[0]; y = p[1]; }
-  W.target = {x, y}; W.tapObj = o || null; W.lastAct = now();
+  W.path = route(x, y); W.target = W.path.shift(); W.tapObj = o || null; W.lastAct = now();
+}
+const clearTo = (a, b) => { const n = Math.ceil(dist(a, b) / 6); for (let i = 1; i <= n; i++) if (!inPoly(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; };
+function route(x, y) {
+  const me = {x: W.me.x, y: W.me.y}, to = {x, y}; if (!SC.way || clearTo(me, to)) return [to];
+  const P = [me].concat(SC.way.map(p => ({x: p[0], y: p[1]})), [to]), D = P.map(() => 1e9), from = [], done = new Set(); D[0] = 0;
+  for (;;) { let k = -1; for (let i = 0; i < P.length; i++) if (!done.has(i) && D[i] < 1e9 && (k < 0 || D[i] < D[k])) k = i; if (k < 0 || k === P.length - 1) break; done.add(k); for (let i = 0; i < P.length; i++) if (!done.has(i)) { const d = D[k] + dist(P[k], P[i]); if (d < D[i] && clearTo(P[k], P[i])) { D[i] = d; from[i] = k; } } }
+  if (D[P.length - 1] >= 1e9) return [to]; const r = []; for (let i = P.length - 1; i > 0; i = from[i]) r.unshift(P[i]); return r;
 }
 function nearestIn(x, y) {
   let best = [W.me.x, W.me.y], bd = 1e9;
@@ -837,8 +916,8 @@ function refresh() {
   });
   LAMPS.forEach((l, i) => lampOn(i, k >= 1 && CH[W.n - 1].tent[i].m));
   if (FIRE) FIRE.el.style.display = k >= 2 ? '' : 'none';
-  if (SC.mapD) { const src = done ? SC.mapD : SC.map, mp = $('#wmap'); if (mp.getAttribute('src') !== src) mp.src = src; NPCO.forEach(o => { o.say = done ? o.home.sayD : o.home.say; }); if (!W.lock) josImg(done ? 'jos_light' : 'jos_stand'); crowdOn(!done && k < 1); }
-  NPCO.forEach(o => { o.off = o.home.gone != null && k > o.home.gone; o.el.style.display = o.off ? 'none' : ''; });
+  if (SC.mapD) { const src = done ? SC.mapD : SC.map, mp = $('#wmap'); if (mp.getAttribute('src') !== src) mp.src = src; NPCO.forEach(o => { o.say = done ? o.home.sayD : o.home.say; }); if (!W.lock) { const J = NPCO[0]; if (SC.jos) { const p = done ? SC.josD : SC.jos(k); J.x = p[0]; J.y = p[1]; place(J); } josImg(done ? SC.josDay || 'jos_light' : SC.josN || 'jos_stand'); } crowdOn(W.n === 2 && !done && k < 1); }
+  NPCO.forEach(o => { o.off = o.home.gone != null && k > o.home.gone || !!o.home.from && k < o.home.from; o.el.style.display = o.off ? 'none' : ''; });
   sprout(done ? 6 : Math.min(5, k));
   CHEST.el.querySelector('img').src = simg(done ? 'o_chest_open' : 'o_chest');
   CHEST.el.classList.toggle('lit', k >= 5 && !done);
@@ -848,12 +927,12 @@ function refresh() {
 }
 let PSTONES = [];
 const pdir = () => { const c = SC.L2, l = Math.hypot(c.dx, c.dy); return {x: c.dx / l, y: c.dy / l}; };
-const pathPt = i => { const c = SC.L2, d = pdir(); return {x: c.p0.x + d.x * c.gap * i, y: c.p0.y + d.y * c.gap * i}; };
+const pathPt = i => { const c = SC.L2; if (c.pts) return i ? {x: c.pts[i - 1][0], y: c.pts[i - 1][1]} : c.p0; const d = pdir(); return {x: c.p0.x + d.x * c.gap * i, y: c.p0.y + d.y * c.gap * i}; };
 /* 七塊踏石一直都在；踩對的才亮 */
 function pathStones(n) {
   PSTONES.forEach(unobj); PSTONES = [];
   const Z = CH[W.n - 1].zy;
-  for (let i = 0; i < Z.length; i++) { const p = pathPt(i + 1); PSTONES.push(obj({x: p.x, y: p.y, z: 2, html: '<img class="wstone' + (i < n ? ' lit' : '') + '" src="' + SC.L2.stone + '" alt="" style="width:46px">' + (i < n ? '<span class="wsc">' + Z[i].c + '</span>' : '')})); }
+  for (let i = 0; i < Z.length; i++) { if (i >= n && i < (SC.L2.baked || 0)) continue; const p = pathPt(i + 1); PSTONES.push(obj({x: p.x, y: p.y, z: 2, html: '<img class="wstone' + (i < n ? ' lit' : '') + '" src="' + SC.L2.stone + '" alt="" style="width:46px">' + (i < n ? '<span class="wsc">' + Z[i].c + '</span>' : '')})); }
 }
 function chips() {
   const c = $('#wchips');
@@ -922,7 +1001,7 @@ async function intro(n) {
       if (!await xline(st)) break;
     }
     /* 還沒讀過故事：請孩子先走到葡萄架 */
-    if (!sc('tale') && !W.lock && !X.ovOn()) xsay('先走到葡萄架那邊的故事屋，看短片、讀故事，再來開第一道鎖。');
+    if (!sc('tale') && !W.lock && !X.ovOn()) xsay(SC.first || '先走到葡萄架那邊的故事屋，看短片、讀故事，再來開第一道鎖。');
   } finally { W.cine = false; if (X.cur === 'walk') chips(); }
 }
 /* 場景裡的人慢慢走到另一個地方 */
@@ -967,7 +1046,7 @@ function startLock(li) {
   chips(); skillBtn();
   STN.forEach(st => { st.lab.hide = true; st.lab.el.style.display = 'none'; });
   crowdOn(W.n === 2 && li === 0);
-  ({hear: lockHear, verb: lockVerb, zy: lockZy, shout: lockShout, open: lockOpen, foot: lockFoot, curtain: lockCurtain, order: lockOrder})[(SC.lk || ['hear', 'verb', 'zy', 'shout', 'open'])[li]](L);
+  ({lamp: lockLamp, flip: lockFlip, sky: lockSky, first: lockFirst, hear: lockHear, verb: lockVerb, zy: lockZy, shout: lockShout, open: lockOpen, foot: lockFoot, curtain: lockCurtain, order: lockOrder})[(SC.lk || ['hear', 'verb', 'zy', 'shout', 'open'])[li]](L);
 }
 function clearOpts(L) { tapMe(null); (L.opts || []).forEach(o => { if (o.lab) unlabel(o.lab); if (o.bubL) unlabel(o.bubL); if (o.own) unobj(o); }); L.opts = []; W.focus = null; }
 function endLock(abort) {
@@ -1007,7 +1086,7 @@ function nextItem(L, fn) { L.after = false; L.i++; L.msg = ''; fn(); }
 function okFx(L) {
   L.streak++; L.bad = 0; W.lastAct = now();
   pose('ok', 1400);
-  if (L.k === 4 || L.n === 2 && L.k === 0) return; // 旁邊的人會回話
+  if (L.k === 4 || L.n >= 2 && L.k === 0) return; // 旁邊的人會回話
   if (L.streak === 3 || L.streak === 6) {
     if (L.k === 3) fx('w_drums', .7);
     const id = ['X07', 'X08'].find(x => !W.said.has(x)); if (id) { W.said.add(id); xline(id); return; }
@@ -1058,6 +1137,8 @@ function skill() {
   if (L.used) { xsay('這一招，這道鎖已經用過了。下一道鎖會補滿。'); return; }
   if (L.after || L.wait) return;
   const k = jobK();
+  if (L.free && !L.peek) { xsay('先照到人，再用這一招。'); return; }
+  if (L.peek && k === 'scribe') { L.used = true; skillBtn(); meSay('skill', {again: true}); fx('w_scribble', .8); L.peek(); return; }
   if (k === 'shepherd') {
     if (W.armed.sling) { W.armed.sling = false; skillBtn(); return; }
     W.armed.sling = true; skillBtn(); xsay('點一個選項，石頭就會甩過去。');
@@ -1258,7 +1339,7 @@ function smoke(o) {
 /* ========== 第三道鎖：踩踏石（七塊踏石，七個字） ========== */
 function lockZy(L) {
   const c = CH[L.n - 1];
-  L.total = c.zy.length; L.stones = []; L.focus = SC.L2.focus;
+  L.total = c.zy.length; L.stones = []; L.focus = SC.L2.focus; L.poly = SC.L2.poly;
   L.pick = (o, slung) => zyPick(L, o, slung);
   L.strike = () => { const z = c.zy[L.i]; const w = L.opts.filter(o => !o.dim && !o.cut && o.text !== z.z && !o.gone); return w.length ? pick(w) : null; };
   L.end = () => { L.stones.forEach(unobj); recStop(true); };
@@ -1327,7 +1408,7 @@ function zyRead(L) {
   L.after = false; clearOpts(L); L.wait = false; L.runs = 0; RN = L.n;
   const c = CH[L.n - 1], N = c.zy.length;
   walkTo(pathPt(N).x + 26, pathPt(N).y + 4); fx('w_ring_done', .5);
-  qbar('<span class="lab">一起唸</span><p class="q">' + (c.lines ? '三句' : '七個字') + '都站穩了！先聽一遍，再大聲唸給營地的人聽。</p>', false);
+  qbar('<span class="lab">一起唸</span><p class="q">' + (c.lines ? '三句' : '七個字') + '都站穩了！先聽一遍，再大聲唸給' + home() + '的人聽。</p>', false);
   afterBox('<div class="read' + (c.lines ? ' r3' : '') + '">' + rdHtml(L.n) + '</div><p class="hint" style="text-align:center">' + esc(CH[L.n - 1].say) + '</p><div class="row"><button class="btn ghost" id="rdp">再聽一次</button><button class="btn ghost" id="rdr">錄我的聲音</button></div><div id="rdo"></div>', '打開這道鎖', () => { recStop(true); lockOk(L); });
   const w = [...wopt.querySelectorAll('.sw')], run = async () => { if (!c.lines) return sweep(L, w[0], c.wa); w.forEach(x => { x.style.transition = 'none'; x.style.backgroundSize = '0% 40%'; }); for (let i = 0; i < 3; i++) { const k = L.runs + 1; await sweep(L, w[i], c.lines[i][2]); if (L.runs !== k || !w[0].isConnected) return; } };
   $('#rdp').onclick = run; $('#rdr').onclick = () => recGo($('#rdr'), $('#rdo'));
@@ -1727,12 +1808,176 @@ async function orderPick(L, o) {
   afterBox('<div class="tri">' + f('從', 'wh_whisper', '聽進去') + f('蹤', 'jos_step', '跟著走') + f('居', 'f_man1', '坐下來') + '</div><div class="exp"><b>為什麼（' + GAN[qa.ans] + '）說得對？</b><p>' + esc(qa.why) + '</p></div><p class="hint">' + esc(qa.say) + '</p>', '打開這道鎖', () => lockOk(L));
   if (once('H27')) await talk('jo', lineSrc('H27'), lt('H27'), NPCO[0]);
 }
+/* ========== 第三回第一道鎖：提燈找人（以……為悅） ==========
+   夜裡看不清楚臉，提著燈走過去，照到誰，誰就說一句話；再選他「以什麼為悅」。約書亞留在最後。 */
+function lockLamp(L) {
+  const c = CH[L.n - 1], C = SC.L0;
+  L.total = c.who.length; L.focus = null; L.verb = '就選這個'; L.hid = [SPROUT, CHEST].concat(STN.map(s => s.mark)); L.hid.forEach(d => { d.el.style.display = 'none'; });
+  NPCO.forEach(o => { o.el.style.display = 'none'; });
+  L.dark = obj({x: W.me.x, y: W.me.y - 40, z: 1500, cls: 'wdark', html: '<div></div>'});
+  L.P = c.who.map((p, i) => { const o = obj({x: p.x, y: p.y, img: simg(p.img), h: p.h, cls: 'wobj shade'}); o.p = p; o.ix = i; o.bub = label({obj: o, dy: -(p.h + 8), cls: 'bub say'}); return o; });
+  L.extra = [L.dark].concat(L.P, L.P.map(o => o.bub));
+  L.end = () => { carry(null); };
+  L.tick = () => { L.dark.x = W.me.x; L.dark.y = W.me.y - 40; place(L.dark); if (L.stage === 'find' && !L.wait && !L.after && !W.moving && W.focus) lampLit(L, W.focus); };
+  L.pick = o => L.stage === 'find' ? lampLit(L, o) : lampPick(L, o);
+  L.strike = () => { const w = L.stage === 'ask' ? L.opts.filter(o => !o.dim && !o.cut && o.ix !== 0) : []; return w.length ? pick(w) : null; };
+  carry(simg('o_lamp3')); fx('w_fire_up', .5); walkTo(C.start[0], C.start[1]);
+  qbar('<span class="lab">提燈找人</span><p class="wy">' + zh(c.lines[0][0]) + '</p><p class="q">河邊坐著五個人，臉都看不清楚。</p>', false); optBox('');
+  (async () => { if (once('X72')) await xline('X72'); if (W.lock === L) lampFind(L); })();
+}
+function lampFind(L) {
+  const c = CH[L.n - 1], P = L.P.filter(o => !o.found), F = P.length > 1 ? P.filter(o => o.ix < c.who.length - 1) : P;
+  clearOpts(L); L.stage = 'find'; L.free = true; L.wait = false; carry(simg('o_lamp3'));
+  F.forEach((o, i) => addOpt(L, {x: o.x, y: o.y, r: 52, kind: 'step', verb: '照一照', ap: {x: o.p.ap[0], y: o.p.ap[1]}, key: '？', text: o.p.at, tag: '人影', who: o, labHtml: '？', labDy: -(o.p.h + 4)}));
+  qbar('<span class="lab">提燈找人 ' + (L.i + 1) + '／' + L.total + '</span><p class="wy sm">' + zh(c.lines[0][0]) + '</p><p class="q">' + (F.length === 1 && F[0].ix === c.who.length - 1 ? '還有一個人坐在小溪上游，藉著月光看書。' : '河邊還有人影，提著燈走過去照一照。') + '</p>' + pipsHtml(L.total, L.i), false);
+  L.hint = '點一個人影，角色就會提著燈走過去。'; optBox(); skillBtn();
+}
+async function lampLit(L, f) {
+  if (L.wait || L.after || !f || !f.who) return;
+  const o = f.who, p = o.p; L.wait = true; L.stage = 'ask'; L.free = false; o.found = true; o.el.classList.remove('shade'); o.el.classList.add('lit'); fx('w_light', .5); clearOpts(L);
+  L.cur = o; const T = p.g === 'f' ? '她' : '他';
+  qbar('<span class="lab">提燈找人 ' + (L.i + 1) + '／' + L.total + '</span><p class="wy sm">' + zh(CH[L.n - 1].lines[0][0]) + '</p><p class="q">' + p.nm + '說：「' + esc(lt(p.id)) + '」</p><p class="q">' + T + '最喜歡什麼？</p>' + pipsHtml(L.total, L.i), false); optBox('');
+  await talk(p.id[0] === 'H' ? 'jo' : 'npc', lineSrc(p.id), lt(p.id), o, {force: true}); if (W.lock !== L) return;
+  shuf([0, 1, 2]).forEach((ix, k) => addOpt(L, {x: p.pos[k][0], y: p.pos[k][1], r: 34, kind: 'step', ix, key: GAN[k], text: p.opts[ix], tag: '石頭' + GAN[k], img: simg('o_flat'), h: 30, labHtml: GAN[k], labDy: -30}));
+  L.hint = '「以……為悅」就是最喜歡……。走到對的石頭，再按「就選這個」。'; L.wait = false; optBox(); remind(L);
+}
+async function lampPick(L, o) {
+  if (L.after || L.wait || o.dim || o.cut) return;
+  const c = CH[L.n - 1], w = L.cur, p = w.p;
+  if (o.ix !== 0) { const blocked = shieldUp(); fx('w_stone_wobble', .5); dimOpt(o, p.no[o.ix]); if (blocked) bubbleText(ME, '擋住了！'); else bubbleText(ME, '再聽一次他說什麼。'.replace('他', p.g === 'f' ? '她' : '他')); badFx2(L); return; }
+  hush(); L.wait = true; fx('w_ring_done', .7); o.lab.el.classList.add('ok'); o.ok = true; o.why = p.why; okFx(L); optBox(); w.z = 1501; place(w);
+  L.said = p.opts[0]; const last = L.i >= L.total - 1;
+  if (p.ok) await talk('npc', lineSrc(p.ok), lt(p.ok), w, {force: true}); else await sleep(500); if (W.lock !== L) return;
+  if (p.id === 'G01' && once('X73')) await xline('X73'); if (W.lock !== L) return; L.wait = false;
+  if (!last) { afterBox('<div class="exp"><b>' + p.nm + p.opts[0] + '</b><p>' + esc(p.why) + '</p></div>', '找下一個人', () => nextItem(L, () => lampFind(L)), 4200); return; }
+  afterBox('<div class="exp"><b>五個人，各有最喜歡的</b>' + c.who.map(x => '<p>' + x.nm + '　<b class="yj">' + x.opts[0] + '</b></p>').join('') + '</div><p class="hint">「以……為……」就是「把……當作……」。</p>', '打開這道鎖', () => lockOk(L));
+  if (once('X74')) await xline('X74');
+}
+
+/* ========== 第三回第二道鎖：翻石頭（字和意思，一次翻兩顆） ========== */
+function lockFlip(L) {
+  const c = CH[L.n - 1], C = SC.L1;
+  L.total = c.verbs.length; L.focus = C.focus; L.up = []; L.verb = '翻開'; L.free = true;
+  L.hid = [SPROUT, CHEST].concat(STN.map(s => s.mark), NPCO); L.hid.forEach(d => { d.el.style.display = 'none'; });
+  const J = NPCO[0], jx = J.x, jy = J.y; J.x = 372; J.y = 660; place(J); J.el.style.display = ''; josImg('old_stone');
+  L.end = () => { J.x = jx; J.y = jy; place(J); };
+  const cards = shuf(c.verbs.flatMap((v, j) => [{j, t: v[0], z: 1}, {j, t: v[1]}]));
+  cards.forEach((q, i) => addOpt(L, {x: C.gx[i % 4], y: C.gy[Math.floor(i / 4)], r: 38, kind: 'grab', verb: '翻開', j: q.j, word: q.t, zi: q.z, tag: '石頭', img: simg(C.down), h: C.h, labHtml: '', labDy: -(C.h - 4), labCls: 'fl' + (q.z ? ' zy' : '')}));
+  L.opts.forEach(o => flipTo(o, false, true));
+  L.pick = o => flipPick(L, o); L.strike = () => null;
+  /* 書記官：抄本上記得，十二顆石頭全部翻開兩秒 */
+  L.peek = async () => { L.wait = true; const D = L.opts.filter(o => !o.open && !o.pair); D.forEach(o => flipTo(o, true)); await sleep(2400); if (W.lock !== L) return; D.forEach(o => flipTo(o, false)); L.wait = false; };
+  walkTo(C.me[0], C.me[1]); flipBar(L);
+  (async () => { if (once('X75')) await xline('X75'); if (W.lock === L) { L.wait = false; flipBar(L); remind(L); } })();
+}
+function flipTo(o, open, now0) {
+  o.open = open; const im = o.el.querySelector('img'), C = SC.L1;
+  o.lab.hide = !open; o.lab.el.style.display = open ? '' : 'none'; o.lab.el.textContent = open ? o.word : '';
+  if (now0) return; im.animate([{transform: 'translateX(-50%) scaleX(1)'}, {transform: 'translateX(-50%) translateY(-10px) scaleX(.05)'}, {transform: 'translateX(-50%) scaleX(1)'}], {duration: 320});
+  setTimeout(() => { im.src = simg(open ? C.up : C.down); }, 150);
+}
+function flipBar(L, msg) {
+  const c = CH[L.n - 1], done = L.opts.filter(o => o.pair).map(o => o.j), slot = o => '<b class="' + (o ? 'on' : '') + '">' + (o ? esc(o.word) : '？') + '</b>';
+  qbar('<span class="lab">翻石頭 ' + Math.min(L.total, L.i + 1) + '／' + L.total + '</span><p class="wy sm">' + c.lines.map((x, s) => zh(x[0], ch => ({now: c.verbs.some((v, j) => done.includes(j) && v[2] === s && v[0].includes(ch))}))).join('') + '</p><p class="fslot">' + slot(L.up[0]) + '<i>＝</i>' + slot(L.up[1]) + '</p>' + pipsHtml(L.total, L.i), false);
+  L.hint = msg || (L.up.length ? '再翻一顆，找出意思一樣的。' : '走到石頭旁邊，按「翻開」。字和意思對上了，兩顆就一起亮。'); optBox(); skillBtn();
+}
+async function flipPick(L, o) {
+  if (L.wait || L.after || o.open || o.pair) return;
+  fx('w_flip', .8); flipTo(o, true); L.up.push(o); flipBar(L); if (L.up.length < 2) return;
+  const [a, b] = L.up; L.wait = true;
+  if (a.j !== b.j) {
+    const blocked = shieldUp(); if (blocked) bubbleText(ME, '擋住了！多看一眼。');
+    flipBar(L, '「' + a.word + '」和「' + b.word + '」還沒有對上。');
+    L.flub = (L.flub || 0) + 1; if (L.flub === 1 || L.flub % 4 === 0) talk('jo', lineSrc('H33'), lt('H33'), NPCO[0], {force: true});
+    await sleep(blocked ? 3600 : 1700); if (W.lock !== L) return; [a, b].forEach(x => flipTo(x, false)); fx('w_flip', .4); L.up = []; L.wait = false; flipBar(L); return;
+  }
+  await sleep(350); if (W.lock !== L) return; [a, b].forEach(x => { x.pair = true; x.gone = true; x.el.classList.add('lit'); x.lab.el.classList.add('ok'); }); fx('w_ring_done', .7); okFx(L);
+  L.i++; L.up = []; const last = L.i >= L.total; if (last) L.i = L.total; const v = CH[L.n - 1].verbs[a.j];
+  flipBar(L, '「' + v[0] + '」就是「' + v[1] + '」。'); if (!last) { L.wait = false; return; }
+  const c = CH[L.n - 1];
+  afterBox(c.lines.map(x => '<p class="wy">' + zh(x[0]) + '</p><div class="exp"><p>' + esc(x[1]) + '</p></div>').join('') + '<p class="hint">「律法」前面的「之」是「的」；「思之維之」的「之」是「它」。</p>', '打開這道鎖', () => lockOk(L));
+  if (once('X76')) await xline('X76'); if (W.lock === L && once('H34')) await talk('jo', lineSrc('H34'), lt('H34'), NPCO[0]);
+}
+
+/* ========== 第三回第四道鎖：轉日夜（夜以繼日） ==========
+   答對一題，天空往前走一格；答錯，天空停住，約書亞也停下來等。五題答完，剛好一天一夜。 */
+const SKYT = ['深夜', '天快亮了', '上午', '下午', '太陽下山', '又到深夜'], SKYD = [0, .4, 1, 1, .45, 0], SKYR = [0, .75, 0, 0, 1, 0];
+const dialHtml = i => '<div class="dial" id="dial"><div style="transform:rotate(' + (180 + 72 * i) + 'deg)"><img class="su" src="' + simg('o_sun') + '" alt=""><img class="mo" src="' + simg('o_moon') + '" alt=""></div><b>' + SKYT[i] + '</b></div>';
+function skyTo(L, i) {
+  L.day.style.opacity = SKYD[i]; L.dusk.style.opacity = SKYR[i];
+  const d = $('#dial'); if (d) { d.firstChild.style.transform = 'rotate(' + (180 + 72 * i) + 'deg)'; d.lastChild.textContent = SKYT[i]; }
+}
+function lockSky(L) {
+  const c = CH[L.n - 1], C = SC.L3;
+  L.total = c.quiz.length; L.focus = C.focus; L.up = 0; L.verb = '就選這個';
+  const mp = $('#wmap'); mp.src = SC.map;
+  L.day = mp.cloneNode(); L.day.removeAttribute('id'); L.day.src = SC.mapD; L.day.className = 'wmap wday'; L.dusk = document.createElement('div'); L.dusk.className = 'wdusk'; mp.after(L.day, L.dusk);
+  L.hid = STN.map(s => s.mark); L.hid.forEach(d => { d.el.style.display = 'none'; });
+  const J = NPCO[0], jx = J.x, jy = J.y, p = SC.jos(3); J.x = p[0]; J.y = p[1]; place(J); josImg('old_sit');
+  L.end = () => { L.day.remove(); L.dusk.remove(); J.x = jx; J.y = jy; place(J); };
+  L.pick = o => skyPick(L, o); L.strike = () => { const q = c.quiz[L.i], w = L.opts.filter(o => !o.dim && !o.cut && o.ix !== q.ans); return w.length ? pick(w) : null; };
+  walkTo(C.me[0], C.me[1]); qbar('<span class="lab">轉日夜</span><div class="bigrow">' + dialHtml(0) + '<div><p class="wy">' + zh(c.lines[2][0]) + '</p></div></div>', false); optBox(''); skyTo(L, 0);
+  (async () => { if (once('X78')) await xline('X78'); if (W.lock !== L) return; if (once('H40')) await talk('jo', lineSrc('H40'), lt('H40'), J, {force: true}); if (W.lock === L) skyItem(L); })();
+}
+function skyItem(L) {
+  const c = CH[L.n - 1], q = c.quiz[L.i], C = SC.L3, pos = q.opts.length === 3 ? C.s3 : C.s4;
+  clearOpts(L); josImg('old_sit');
+  q.opts.forEach((t, ix) => addOpt(L, {x: pos[ix][0], y: pos[ix][1], r: 32, kind: 'step', ix, key: GAN[ix], text: t, tag: '石頭' + GAN[ix], img: simg(C.opt), h: C.h, labHtml: GAN[ix], labDy: -(C.h + 2)}));
+  qbar('<span class="lab">轉日夜 ' + (L.i + 1) + '／5</span><div class="bigrow">' + dialHtml(L.i) + '<div><p class="wy sm">' + zh(c.lines[2][0]) + '</p><p class="q">' + esc(q.q) + '</p></div></div>' + pipsHtml(5, L.i), false);
+  L.hint = '點一個選項，走到那塊石頭，再按「就選這個」。答對了，天空往前走一格；答錯了，天空就停住。';
+  L.wait = false; optBox(); skillBtn(); remind(L);
+}
+async function skyPick(L, o) {
+  if (L.after || L.wait || o.dim || o.cut) return;
+  const q = CH[L.n - 1].quiz[L.i];
+  if (o.ix !== q.ans) {
+    fx('w_stone_wobble', .5); dimOpt(o, q.expo[o.ix]); const blocked = shieldUp(); badFx2(L); if (blocked) { bubbleText(ME, '擋住了！'); return; }
+    L.up++; josImg('old_stone'); const d = $('#dial'); if (d) { d.classList.remove('stop'); void d.offsetWidth; d.classList.add('stop'); }
+    if (once('H35')) talk('jo', lineSrc('H35'), lt('H35'), NPCO[0], {force: true}); else bubbleText(NPCO[0], '……'); return;
+  }
+  hush(); L.wait = true; josImg('old_sit'); fx('w_stone_step', .8); o.lab.el.classList.add('ok'); o.el.classList.add('lit'); L.streak++; L.bad = 0; pose('ok', 1200);
+  setFocus(null); tapMe(null); L.after = true; walkTo(SC.L3.me[0], SC.L3.me[1]);
+  optBox('<div class="shout"><p class="q">答對了！喊一聲，讓天空往前走。</p><button class="fu" id="fu" type="button"><b class="four">夜以<br>繼日！</b><small>按一下，跟著喊</small></button></div>');
+  grabState(); const b = $('#fu'); b.onclick = () => skyShout(L); if (matchMedia('(hover:hover)').matches) try { b.focus({preventScroll: true}); } catch (e) {}
+}
+async function skyShout(L) {
+  const q = CH[L.n - 1].quiz[L.i], last = L.i >= 4, b = $('#fu'); if (W.lock !== L || !b || b.disabled) return; b.disabled = true; W.lastAct = now(); hush(); fxAt(AUD + 'X79.mp3', 1, 1);
+  const p = label({obj: ME, dy: -112, cls: 'fuo', html: '<b style="font-size:36px">夜以繼日！</b>'}); setTimeout(() => unlabel(p), 1200); pose('ok', 900);
+  await sleep(700); if (W.lock !== L) return; fx('w_turn', .8); skyTo(L, L.i + 1); bubbleText(NPCO[0], CH[L.n - 1].lines[L.i % 3][0].replace(/[，。]/, '') + '……');
+  await sleep(1500); if (W.lock !== L) return;
+  afterBox('<div class="exp"><b>為什麼？</b><p>' + esc(q.expo[q.ans]) + '</p></div>', last ? '聽聽看' : '下一題', () => last ? skyEnd(L) : nextItem(L, () => skyItem(L)));
+  if (L.i === 0 && once('X80')) await xline('X80');
+}
+async function skyEnd(L) {
+  L.after = false; L.wait = true; clearOpts(L); optBox('');
+  if (once('X81')) await xline('X81'); if (W.lock !== L) return; if (once('K23')) await talk('xh', lineSrc('K23'), lt('K23'), null, {force: true}); if (W.lock !== L) return;
+  if (!L.up) L.bonus = award('ear'); lockOk(L);
+}
+
+/* ========== 第三回第五道鎖：哪一個在前面 ========== */
+function lockFirst(L) {
+  const qa = CH[L.n - 1].qa, C = SC.L4; L.total = 1; L.focus = C.focus; L.hid = STN.map(s => s.mark); L.hid.forEach(d => { d.el.style.display = 'none'; });
+  const J = NPCO[0], jx = J.x, jy = J.y; J.x = C.jos[0]; J.y = C.jos[1]; place(J); josImg('old_stand'); L.end = () => { J.x = jx; J.y = jy; place(J); };
+  C.pos.forEach((g, i) => addOpt(L, {x: g[0], y: g[1], r: 32, kind: 'step', ix: i, key: GAN[i], tag: '石頭' + GAN[i], text: qa.opts[i], img: simg('o_flat'), h: C.h, labHtml: GAN[i], labDy: -(C.h + 2)}));
+  L.pick = o => firstPick(L, o); L.strike = () => { const w = L.opts.filter(o => !o.dim && !o.cut && o.ix !== qa.ans); return w.length ? pick(w) : null; };
+  qbar('<span class="lab">哪一個在前面</span><p class="wy tri3"><b>悅</b><b>思維</b><b>夜以繼日</b></p><p class="q">' + esc(qa.q) + '</p>', false);
+  L.verb = '就選這個'; L.hint = '點一個說法，走到那塊石頭，再按「就選這個」。'; L.wait = false; optBox(); skillBtn(); walkTo(C.me[0], C.me[1]);
+  (async () => { if (once('X82')) await xline('X82'); if (W.lock !== L || L.wait || L.after) return; if (once('H36')) await talk('jo', lineSrc('H36'), lt('H36'), J); })();
+}
+async function firstPick(L, o) {
+  if (L.after || L.wait || o.dim || o.cut) return; const qa = CH[L.n - 1].qa;
+  if (o.ix !== qa.ans) { const blocked = shieldUp(); if (blocked) bubbleText(ME, '擋住了！'); fx('w_stone_wobble', .4); badFx2(L); dimOpt(o, qa.expo[o.ix]); if (once('H37')) talk('jo', lineSrc('H37'), lt('H37'), NPCO[0], {force: true}); return; }
+  hush(); L.wait = true; fx('w_ring_done', .6); o.lab.el.classList.add('ok'); o.el.classList.add('lit'); pose('ok', 1600); josImg('old_wave'); L.wait = false;
+  const f = (c, k, t) => '<figure><img src="' + simg(k) + '" alt=""><figcaption><b>' + c + '</b>' + t + '</figcaption></figure>';
+  afterBox('<div class="tri">' + f('悅', 'o_scroll', '心裡喜歡') + f('思維', 'old_stone', '想了又想') + f('夜以繼日', 'o_moon', '白天接著晚上') + '</div><div class="exp"><b>為什麼（' + GAN[qa.ans] + '）說得對？</b><p>' + esc(qa.why) + '</p></div><p class="hint">' + esc(qa.say) + '</p>', '打開這道鎖', () => lockOk(L));
+  if (once('H38')) await talk('jo', lineSrc('H38'), lt('H38'), NPCO[0]);
+}
 /* 會幕亮起來：天亮的地圖慢慢蓋上去，「福祉來降」從上面落下來 */
 async function dawn() {
-  recap(null); W.look = {x: 640, y: 330}; sl.style.visibility = 'hidden'; const mp = $('#wmap'), d = mp.cloneNode(); d.removeAttribute('id'); d.src = SC.mapD; d.style.opacity = 0; mp.after(d);
+  recap(null); W.look = SC.dawnAt || {x: 640, y: 330}; sl.style.visibility = 'hidden'; const mp = $('#wmap'), d = mp.cloneNode(); d.removeAttribute('id'); d.src = SC.mapD; d.style.opacity = 0; mp.after(d);
   await new Promise(r => { if (d.complete) r(); else { d.onload = d.onerror = r; setTimeout(r, 4000); } });
   fx('w_light', .9); d.animate([{opacity: 0}, {opacity: 1}], {duration: FAST ? 20 : 2200, fill: 'forwards'}); await sleep(1500);
-const w = document.createElement('div'); w.className = 'dawnw'; w.innerHTML = [...'福祉來降'].map((c, i) => '<b style="animation-delay:' + (FAST ? 0 : i * .42) + 's">' + zc(c) + '</b>').join(''); wv.append(w);
+const w = document.createElement('div'); w.className = 'dawnw'; w.innerHTML = [...(SC.dawn || '福祉來降')].map((c, i) => '<b style="animation-delay:' + (FAST ? 0 : i * .42) + 's">' + zc(c) + '</b>').join(''); wv.append(w);
   await sleep(1500); mp.src = SC.mapD; ambient(SC.ambD, .4); await sleep(500); d.remove(); await sleep(2600); w.remove(); W.look = null; sl.style.visibility = '';
 }
 
@@ -1823,22 +2068,32 @@ async function lockDone(n, li, ms) {
   const got = award('k' + li, ms ? '答錯 ' + ms + ' 次以後打開' : '全部答對'), k = S.locks[n]; save(); refresh();
   if (first) { sprout(k); SPROUT.el.classList.add('grow'); setTimeout(() => SPROUT.el.classList.remove('grow'), 1600); fx('w_mile_glow', .6); }
   const full = k >= 5 && !S.done[n];
-  const d = ov('<div class="leaf"><img src="' + simg('sp' + (first ? k - 1 : S.done[n] ? 6 : k)) + '" alt=""><img class="new" src="' + simg('sp' + (S.done[n] ? 6 : k)) + '" alt="幼苗長了 ' + k + ' 片葉子"></div><h2>' + (first ? '第' + NUM[k - 1] + '片葉子變綠了！' : '這道鎖又開了一次！') + '</h2>' + (got ? '<p class="gotc">' + COINSVG + ' 得到 ' + got + ' 枚金幣' + (li === 3 && sc('ear') && first ? n === 1 ? '，沒讓他湊到耳邊，再加 10 枚' : '，門簾都沒有捲上去，再加 10 枚' : '') + '</p>' : '') + '<div class="row"><button class="btn" id="ovb">' + (full ? '看看小苗' : '回到營地') + '</button></div>');
+  const d = ov('<div class="leaf"><img src="' + simg('sp' + (first ? k - 1 : S.done[n] ? 6 : k)) + '" alt=""><img class="new" src="' + simg('sp' + (S.done[n] ? 6 : k)) + '" alt="幼苗長了 ' + k + ' 片葉子"></div><h2>' + (first ? '第' + NUM[k - 1] + '片葉子變綠了！' : '這道鎖又開了一次！') + '</h2>' + (got ? '<p class="gotc">' + COINSVG + ' 得到 ' + got + ' 枚金幣' + (li === 3 && sc('ear') && first ? n === 1 ? '，沒讓他湊到耳邊，再加 10 枚' : n === 2 ? '，門簾都沒有捲上去，再加 10 枚' : '，天空都沒有停住，再加 10 枚' : '') + '</p>' : '') + '<div class="row"><button class="btn" id="ovb">' + (full ? '看看小苗' : '回到' + home()) + '</button></div>');
   d.querySelector('#ovb').onclick = () => { ovOff(); chips(); if (full) openChest(); };
 }
 
 /* ---------- 五片葉子長滿：結葡萄、開寶盒 ---------- */
 async function openChest() {
   const n = W.n; W.cine = true;
-  walkTo(566, n === 1 ? 622 : 630); await sleep(900);
+  if (SC.chestAt) walkTo(SC.chestAt[0], SC.chestAt[1]); else walkTo(566, n === 1 ? 622 : 630); await sleep(900);
   sprout(6); SPROUT.el.classList.add('grow'); fx('w_grape_pop', .9);
   await xline('X40');
   CHEST.el.querySelector('img').src = simg('o_chest_open'); fx('w_unlock', .7);
   if (!S.done[n] && KID) NET.put('b' + n, {t: '寶盒打開了'}); S.done[n] = true; save(); await sleep(500);
+  if (n === 3) {
+    recap(IMG + 's8.webp', '念到第三天'); await sleep(2600); const J = NPCO[0]; J.x = SC.josD[0]; J.y = SC.josD[1]; place(J); await dawn(); josImg('old_wave'); await talk('jo', lineSrc('H39'), lt('H39'), J, {force: true}); await xline('X83', {force: true}); refresh(); W.cine = false;
+    if (X.cur === 'walk') giftsN('第三顆葡萄', 'old_stand', '白髮約書亞的長袍', 'g_boy', '八張貼圖、六張字卡', '走到換裝的地方，就能穿上長袍，提著燈走。', '看第二節', 'old', 'H32'); return;
+  }
   if (n === 2) { recap(IMG + 'q8.webp', '天亮以後'); await xline('X62', {force: true}); await dawn(); josImg('jos_light'); await talk('jo', lineSrc('H29'), lt('H29'), NPCO[0], {force: true}); await xline('X63', {force: true}); refresh(); W.cine = false; if (X.cur === 'walk') gifts2(); return; }
   refresh(); W.cine = false;
   const d = ov('<h2>寶盒打開了</h2><div class="gifts"><figure><img src="' + simg('sp6') + '" alt=""><figcaption>第一顆葡萄</figcaption></figure><figure><img src="' + simg('jos_stand') + '" alt=""><figcaption>約書亞的衣服</figcaption></figure><figure><img src="' + simg('wh_back') + '" alt=""><figcaption>八張貼圖、六張字卡</figcaption></figure></div><p>走到換裝帳棚，就能穿上約書亞的衣服。</p><div class="row"><button class="btn" id="wearj">現在就穿上</button><button class="btn ghost" id="gont">下回分解</button></div>');
   d.querySelector('#wearj').onclick = async () => { ovOff(); setSkin('joshua'); pose(''); chips(); fx('w_paper', .5); await xline('X44'); await talk('me', lineSrc('H08'), lt('H08'), ME, {force: true}); tail(); };
+  d.querySelector('#gont').onclick = () => { ovOff(); tail(); };
+}
+function giftsN(g, a, at, b, bt, p, btn, sk, id) {
+  const f = (k, t) => '<figure><img src="' + simg(k) + '" alt=""><figcaption>' + t + '</figcaption></figure>';
+  const d = ov('<h2>寶盒打開了</h2><div class="gifts">' + f('sp6', g) + f(a, at) + f(b, bt) + '</div><p>' + p + '</p><div class="row"><button class="btn" id="wearj">現在就穿上</button><button class="btn ghost" id="gont">' + btn + '</button></div>');
+  d.querySelector('#wearj').onclick = async () => { ovOff(); setSkin(sk); pose(''); chips(); fx('w_paper', .5); await xline('X44'); await talk('me', lineSrc(id), lt(id), ME, {force: true}); tail(); };
   d.querySelector('#gont').onclick = () => { ovOff(); tail(); };
 }
 function gifts2() {
@@ -1849,12 +2104,18 @@ function gifts2() {
 }
 /* 第一節四句：讀懂的亮起來，其他的留到下一回 */
 function verseCard(on, then) {
-  const d = ov('<h2>第一節，你' + (on < 4 ? '讀懂一句了' : '四句都讀懂了') + '</h2><div class="v4">' + V1.map((t, i) => '<p class="' + (i < on ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p>' + CH[W.n - 1].more + '先聽一遍，跟著唸。</p><div class="row"><button class="btn ghost" id="v4p">聽整節</button><button class="btn" id="v4n">下回分解</button></div>');
-  d.querySelector('#v4p').onclick = () => playFile('audio/v1.mp3');
+  const vs = CH[W.n - 1].vs, V = vs ? vs.V : V1;
+  const d = ov('<h2>' + (vs ? vs.t + '，你' + '一二三四'[V.length - 1] + '句都讀懂了' : '第一節，你' + (on < 4 ? '讀懂一句了' : '四句都讀懂了')) + '</h2><div class="v4">' + V.map((t, i) => '<p class="' + (i < on ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p>' + CH[W.n - 1].more + '先聽一遍，跟著唸。</p><div class="row"><button class="btn ghost" id="v4p">聽整節</button><button class="btn" id="v4n">下回分解</button></div>');
+  d.querySelector('#v4p').onclick = () => playFile(vs ? vs.a : 'audio/v1.mp3');
   d.querySelector('#v4n').onclick = () => { stopVoice(); then(); };
 }
 async function tail() {
   W.cine = true; const J = NPCO[0];
+  if (W.n === 3) {
+    await sleep(500);
+    try { if (!await talk('xh', lineSrc('K22'), lt('K22'), null, {force: true})) return; if (!await xline('F13', {force: true})) return; } finally { W.cine = false; }
+    if (X.cur === 'walk') verseCard(4, tailEnd); return;
+  }
   if (W.n === 2) {
     walkTo(560, 640); await sleep(900);
     try { if (!await talk('ca', lineSrc('C04'), lt('C04'), NPCO[1], {force: true})) return; if (!await talk('jo', lineSrc('H28'), lt('H28'), J, {force: true})) return; if (!await talk('xh', lineSrc('K12'), lt('K12'), null, {force: true})) return; if (!await xline('F02', {force: true})) return; } finally { W.cine = false; }
@@ -1871,7 +2132,7 @@ async function tail() {
   verseCard(1, tailEnd);
 }
 function tailEnd() {
-  const N2 = W.n === 2, d = ov('<img class="art" src="' + IMG + (N2 ? 'q9.webp' : 'r3.webp') + '" alt=""><h2>下回分解</h2><p class="nx">' + (N2 ? '四十年過去，約書亞的頭髮白了。再過三天，大家就要渡過約但河，他晚上睡不著，一個人走到河邊坐下來，小聲念著一段話。他念的是什麼？欲知後事如何，且聽下回分解。' : '外面叮叮噹噹響起來，許多人捲好帳棚，背起鍋子，每個人都向約書亞招手。他的腳會不會跟上去？欲知後事如何，且聽下回分解。') + '</p><div class="row"><button class="btn" id="tw">寫一寫</button><button class="btn ghost" id="tm">回到溪邊地圖</button></div>');
+  const N2 = W.n === 2, N3 = W.n === 3, d = ov('<img class="art" src="' + IMG + (N3 ? 's10.webp' : N2 ? 'q9.webp' : 'r3.webp') + '" alt=""><h2>下回分解</h2><p class="nx">' + (N3 ? '過河以前，約書亞帶著小沐沿著溪水走，走到一棵樹底下才停住。他為什麼要帶小沐來看它？欲知後事如何，且聽下回分解。' : N2 ? '四十年過去，約書亞的頭髮白了。再過三天，大家就要渡過約但河，他晚上睡不著，一個人走到河邊坐下來，小聲念著一段話。他念的是什麼？欲知後事如何，且聽下回分解。' : '外面叮叮噹噹響起來，許多人捲好帳棚，背起鍋子，每個人都向約書亞招手。他的腳會不會跟上去？欲知後事如何，且聽下回分解。') + '</p><div class="row"><button class="btn" id="tw">寫一寫</button><button class="btn ghost" id="tm">回到溪邊地圖</button></div>');
   d.querySelector('#tw').onclick = () => openWrite();
   d.querySelector('#tm').onclick = () => { ovOff(); stop(); openWorld(); };
 }
@@ -1879,18 +2140,18 @@ function tailEnd() {
 /* ---------- 故事屋 ---------- */
 function openStory() {
   hush();
-  const d = ov('<h2>故事屋</h2><div class="two"><button class="big2" id="sf"><img src="' + IMG + 'film.webp" alt=""><b>看短片</b><small>〈詩篇第一篇〉第一節，兩分半鐘</small>' + (sc('film') ? '<em>看過了 ✓</em>' : '<em>' + COINSVG + ' 10</em>') + '</button><button class="big2" id="st"><img src="' + IMG + TFILMS[W.n].poster + '" alt=""><b>看故事、讀故事</b><small>' + (W.n === 1 ? '〈差一公分〉、〈營地的晚上〉' : '〈手機又亮了〉到〈天亮以後〉') + '，' + TFILMS[W.n].len + '</small>' + (sc('tale') ? '<em>讀完了 ✓</em>' : '<em>' + COINSVG + ' 20</em>') + '</button></div><div class="row"><button class="btn ghost" id="sx">回到營地</button></div>', true);
+  const d = ov('<h2>故事屋</h2><div class="two"><button class="big2" id="sf"><img src="' + IMG + (SC.film ? 'film2' : 'film') + '.webp" alt=""><b>看短片</b><small>〈詩篇第一篇〉' + (SC.film ? '第二節，兩分鐘' : '第一節，兩分半鐘') + '</small>' + (sc('film') ? '<em>看過了 ✓</em>' : '<em>' + COINSVG + ' 10</em>') + '</button><button class="big2" id="st"><img src="' + IMG + TFILMS[W.n].poster + '" alt=""><b>看故事、讀故事</b><small>' + (TFILMS[W.n].from || (W.n === 1 ? '〈差一公分〉、〈營地的晚上〉' : '〈手機又亮了〉到〈天亮以後〉')) + '，' + TFILMS[W.n].len + '</small>' + (sc('tale') ? '<em>讀完了 ✓</em>' : '<em>' + COINSVG + ' 20</em>') + '</button></div><div class="row"><button class="btn ghost" id="sx">回到' + home() + '</button></div>', true);
   d.querySelector('#sx').onclick = () => { ovOff(); refresh(); };
   d.querySelector('#sf').onclick = openFilm; d.querySelector('#st').onclick = taleFilm;
 }
 function openFilm() {
   stopAmbient();
-  const LK = NET && !window.PVIEW && window.lockedPlay;
-  const d = ov('<h2>〈詩篇第一篇〉第一節</h2>' + (LK ? '<div class="scr"></div>' : '<video controls playsinline src="video/s1.mp4" poster="' + IMG + 'film.webp"></video>') + '<p class="hint" id="fh">看到最後，得到 10 枚金幣。</p><div class="row"><button class="btn ghost" id="fs">全螢幕</button><button class="btn ghost" id="fx">回故事屋</button></div>', true);
+  const LK = NET && !window.PVIEW && window.lockedPlay, F = SC.film || 's1', NT = F === 's2' ? '第二節' : '第一節';
+  const d = ov('<h2>〈詩篇第一篇〉' + NT + '</h2>' + (LK ? '<div class="scr"></div>' : '<video controls playsinline src="video/' + F + '.mp4" poster="' + IMG + (F === 's2' ? 'film2' : 'film') + '.webp"></video>') + '<p class="hint" id="fh">看到最後，得到 10 枚金幣。</p><div class="row"><button class="btn ghost" id="fs">全螢幕</button><button class="btn ghost" id="fx">回故事屋</button></div>', true);
   cinema(d);
   const fin = () => { const g = award('film'); d.querySelector('#fh').textContent = g ? '看完了，得到 10 枚金幣！' : '看完了！'; };
   let v = d.querySelector('video');
-  if (LK) fetch('data/ps001.json').then(r => r.json()).then(j => { const b = d.querySelector('.scr'); if (b) v = lockedPlay(b, j.mv.s1, {t: '第一節短片', end: fin}); }).catch(() => { d.querySelector('#fh').textContent = '影片沒有載入，請檢查網路，再按一次。'; });
+  if (LK) fetch('data/ps001.json').then(r => r.json()).then(j => { const b = d.querySelector('.scr'); if (b) v = lockedPlay(b, j.mv[F], {t: NT + '短片', end: fin}); }).catch(() => { d.querySelector('#fh').textContent = '影片沒有載入，請檢查網路，再按一次。'; });
   else { v.muted = muted; v.play().catch(() => {}); v.onended = fin; v.onerror = () => { d.querySelector('#fh').textContent = '影片沒有載入，請檢查網路，再按一次。'; }; }
   d.querySelector('#fx').onclick = () => { outFs(); if (v) v.pause(); ambient(S.done[W.n] && SC.ambD || SC.amb, .32); openStory(); };
 }
@@ -1935,10 +2196,10 @@ function taleFilm() {
   te.onclick = () => { quit(); taleDone(); };
   v.play().catch(() => {});
 }
-function taleDone() { const g = award('tale'); ovOff(); refresh(); if (g) { fx('w_ring_done', .6); xsay('讀完了，得到 20 枚金幣！第一道鎖在' + (W.n === 1 ? '左邊的帳棚。' : '木門前面的路口。')); } }
+function taleDone() { const g = award('tale'); ovOff(); refresh(); if (g) { fx('w_ring_done', .6); xsay('讀完了，得到 20 枚金幣！第一道鎖在' + (SC.next || (W.n === 1 ? '左邊的帳棚。' : '木門前面的路口。'))); } }
 function tale(i) {
   const TALE = TALES[W.n], t = TALE[i], end = i >= TALE.length - 1; fx('w_paper', .4);
-  const p = t.p.map(x => '<p>' + x.split('~').map((s, k) => k % 2 ? '<span class="wen">' + zh(s) + '</span>' : esc(s)).join('') + '</p>').join('');
+  const p = t.p.map(x => '<p>' + x.split('~').map((s, k) => k % 2 ? '<span class="nw"><span class="wen">' + zh(s) + '</span>，</span>' : esc(k ? s.replace(/^，/, '') : s)).join('') + '</p>').join('');
   const d = ov('<div class="tale"><img src="' + IMG + t.img + '" alt=""><div class="tx"><h2>' + esc(t.h) + '</h2>' + p + '</div></div><div class="row tr"><button class="btn ghost" id="tp">' + (i ? '上一頁' : '看故事影片') + '</button><span class="pg">' + (i + 1) + '／' + TALE.length + '</span><button class="btn" id="tn">' + (end ? '讀完了' : '下一頁') + '</button></div>', true);
   d.querySelector('#tp').onclick = () => i ? tale(i - 1) : taleFilm();
   d.querySelector('#tn').onclick = () => { if (!end) { tale(i + 1); return; } taleDone(); };
@@ -1950,7 +2211,7 @@ function openCoins() {
   hush();
   const COIN = COINS[W.n], go = {film: ['去看', openFilm], tale: ['去讀', taleFilm], rd: ['去唸', () => openRead()], wr: ['去寫', () => openWrite()]}, more = k => k === 'rd' && sc('rd') !== 40 || k === 'wr' && KID;
   const st = k => { const v = sc(k), c = COIN.find(x => x[0] === k); return v === true ? '<b>＋' + c[2] + '</b>' : +v ? '<b>＋' + v + '</b>' : v === 'sent' ? '<i>等老師' + (k === 'rd' ? '聽' : '看') + '</i>' : '<i>' + (k === 'rd' ? '最多 ' : '') + c[2] + '</i>'; };
-  const d = ov('<h2>' + COINSVG + ' ' + coinsOf() + '／150</h2><ul class="clist">' + COIN.map(c => { const v = sc(c[0]), got = v === true || +v > 0; return '<li class="' + (got ? 'on' : '') + '"><span>' + esc(c[1]) + '</span>' + (go[c[0]] && (!v || more(c[0])) ? '<button class="btn ghost s" data-g="' + c[0] + '">' + (v ? c[0] === 'rd' ? '再唸一次' : '看看' : go[c[0]][0]) + '</button>' : '') + st(c[0]) + '</li>'; }).join('') + '</ul>' + (KID && NET.left != null ? '<p class="hint">這是這一回的金幣。你的帳號一共有 ' + NET.left + ' 枚，300 枚換一次抽獎。</p>' : '') + '<div class="row"><button class="btn" id="cx">回到營地</button></div>');
+  const d = ov('<h2>' + COINSVG + ' ' + coinsOf() + '／150</h2><ul class="clist">' + COIN.map(c => { const v = sc(c[0]), got = v === true || +v > 0; return '<li class="' + (got ? 'on' : '') + '"><span>' + esc(c[1]) + '</span>' + (go[c[0]] && (!v || more(c[0])) ? '<button class="btn ghost s" data-g="' + c[0] + '">' + (v ? c[0] === 'rd' ? '再唸一次' : '看看' : go[c[0]][0]) + '</button>' : '') + st(c[0]) + '</li>'; }).join('') + '</ul>' + (KID && NET.left != null ? '<p class="hint">這是這一回的金幣。你的帳號一共有 ' + NET.left + ' 枚，300 枚換一次抽獎。</p>' : '') + '<div class="row"><button class="btn" id="cx">回到' + home() + '</button></div>');
   d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => go[b.dataset.g][1]());
   d.querySelector('#cx').onclick = () => { ovOff(); refresh(); };
 }
@@ -1968,7 +2229,7 @@ async function openRead(n) {
   if (x && x.lv != null && !x.seen) { x.seen = 1; NET.readSeen(); }
 }
 const LVW = ['再試一次', '過關', '更上一層'];
-const WQ = {1: ['有沒有一次，你聽見一個怪怪的主意？寫下你聽見什麼，再用一個動作，寫出你怎麼回應。寫別人的時候不要寫出真名。', '我聽見……'], 2: ['大家都往同一個方向走，你卻停了下來。那時候你的腳停在哪裡？你看見什麼？先寫腳，再把事情說完。寫別人的時候不要寫出真名。', '我的腳停在……']};
+const WQ = {1: ['有沒有一次，你聽見一個怪怪的主意？寫下你聽見什麼，再用一個動作，寫出你怎麼回應。寫別人的時候不要寫出真名。', '我聽見……'], 2: ['大家都往同一個方向走，你卻停了下來。那時候你的腳停在哪裡？你看見什麼？先寫腳，再把事情說完。寫別人的時候不要寫出真名。', '我的腳停在……'], 3: ['有一件事，你白天想，晚上也想。寫出早上、放學路上、睡覺以前，你各做了哪一個動作。先不要說你很喜歡，讓讀的人自己看出來。', '早上，我……']};
 function openWrite(n) {
   n = n || W.n; const wi = 'w' + n, wk = n === 1 ? 'wr' : 'wr' + n, CK = ck('wr', n);
   hush(); const w = KID && NET.W[wi] || {}, re = w.re || w.lv != null;
@@ -1998,7 +2259,7 @@ function openWorld(msg) {
   $('#wspots').innerHTML = STOPS.map(p => '<button class="sp' + (p.n <= MADE && S.done[p.n] ? ' ok' : canGo(p.n) ? ' now' : S.done[p.n - 1] ? ' next' : ' off') + (p.n === n ? ' cur' : '') + '" data-n="' + p.n + '" style="left:' + p.x + '%;top:' + p.y + '%"><b>' + (p.n <= MADE && S.done[p.n] ? '✓' : NUM[p.n - 1]) + '</b><span>' + esc(p.t) + '</span></button>').join('');
   $('#wspots').querySelectorAll('.sp').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (canGo(n)) { enter(n); return; } $('#wnote').textContent = '第' + NUM[n - 1] + '回「' + STOPS[n - 1].t + '」：' + (S.done[n - 1] ? n <= MADE ? '路亮起來了，等老師上課的時候打開。' : '路亮起來了，這一回還在準備。' : '第' + NUM[n - 2] + '回結出葡萄，這條路才會亮起來。'); });
   $('.wtx .lead').textContent = '〈詩篇第一篇〉　第' + NUM[n - 1] + '回　' + c.name; $('.wtx .hui').innerHTML = esc(c.title[0]) + '，<br>' + esc(c.title[1]) + '。';
-  $('#wgo').textContent = done ? '再走進營地' : k ? '繼續，下一道是第' + NUM[k >= 5 ? 4 : k] + '道鎖' : n === 1 ? '走進營地' : '走進第' + NUM[n - 1] + '回';
+  $('#wgo').textContent = done ? '再走進' + (c.home || '營地') : k ? '繼續，下一道是第' + NUM[k >= 5 ? 4 : k] + '道鎖' : n === 1 ? '走進營地' : '走進第' + NUM[n - 1] + '回';
   $('#wgo').onclick = () => enter(n);
   if (!msg) $('#wnote').textContent = ''; news();
 }
@@ -2047,7 +2308,7 @@ window.XB = {
   _: DBG ? {W, S, CH, SC: () => SC, X, STN: () => STN} : null
 };
 /* 兩隊搶答（team.js）要用的東西 */
-window.XBX = {ov, ovOff, ovOn, show, esc, zh, simg, fx, playFile, stopVoice, stopAmbient, sndIcons, openWorld, AUD, CH, V1, WY, rdHtml, made: () => MADE};
+window.XBX = {ov, ovOff, ovOn, show, esc, zh, simg, fx, playFile, stopVoice, stopAmbient, sndIcons, openWorld, AUD, CH, V1, WY, lt, rdHtml, made: () => MADE};
 $('#wteam').onclick = () => window.XBT && XBT.open(NET && NET.w === 't' ? lastT() : W.n);
 const lastT = () => { try { return Math.min(MADE, +localStorage.getItem('xb-tn') || 1); } catch (e) { return 1; } };
 sndIcons(); boot();

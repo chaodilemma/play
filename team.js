@@ -22,10 +22,11 @@ const drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
 /* ---------- 題庫 ---------- */
 function bank(n) {
   const c = CH[n - 1], P = {tent: [], verb: [], zy: [], quiz: []};
-  if (c.call) c.call.forEach(t => P.tent.push({k: 'tent', q: '有人招手說：「' + t.t + '」要跟著走，還是弗蹤？', o: ['跟著走', '弗蹤'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
+  if (c.who) c.who.forEach(t => { const o = mix(t.opts), T = t.g === 'f' ? '她' : '他'; P.tent.push({k: 'tent', q: t.nm + '說：「' + A.lt(t.id) + '」' + T + '以什麼為悅？', o, a: o.indexOf(t.opts[0]), why: t.why, ex: o.map(x => t.no[t.opts.indexOf(x)]), snd: t.id}); });
+  else if (c.call) c.call.forEach(t => P.tent.push({k: 'tent', q: '有人招手說：「' + t.t + '」要跟著走，還是弗蹤？', o: ['跟著走', '弗蹤'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
   else c.tent.forEach(t => P.tent.push({k: 'tent', q: '帳棚裡有人說：「' + t.t + '」這一句是不是「謀」？', o: ['是「謀」', '不是「謀」'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
-  c.verbs.filter(v => v[0] !== '謀').forEach(v => { const o = mix([v[1]].concat(mix(c.verbs.filter(x => x[0] !== v[0]).map(x => x[1])).slice(0, 2))); P.verb.push({k: 'verb', q: '「' + v[0] + '」在這一句裡是什麼意思？', o, a: o.indexOf(v[1]), why: '「' + v[0] + '」的意思是「' + v[1] + '」。', ch: v[0]}); });
-  c.zy.forEach(z => { const o = mix(z.opts); P.zy.push({k: 'zy', q: '「' + z.c + '」在這一句裡怎麼唸？', o, a: o.indexOf(z.z), why: '', ch: z.c, hide: 1}); });
+  c.verbs.filter(v => v[0] !== '謀').forEach(v => { const o = mix([v[1]].concat(mix(c.verbs.filter(x => x[0] !== v[0]).map(x => x[1])).slice(0, 2))); P.verb.push({k: 'verb', q: '「' + v[0] + '」在這一句裡是什麼意思？', o, a: o.indexOf(v[1]), why: '「' + v[0] + '」的意思是「' + v[1] + '」。', ch: v[0], s: v[2]}); });
+  c.zy.forEach(z => { const o = mix(z.opts); P.zy.push({k: 'zy', q: '「' + z.c + '」在這一句裡怎麼唸？', o, a: o.indexOf(z.z), why: '', ch: z.c, s: z.s, hide: 1}); });
   P.zy.forEach(z => { z.why = '「' + z.ch + '」唸「' + z.o[z.a] + '」。'; });
   c.quiz.forEach(z => P.quiz.push({k: 'quiz', q: z.q, o: z.opts, a: z.ans, why: z.expo[z.ans], ex: z.expo}));
   P.quiz.push({k: 'quiz', q: c.qa.q, o: c.qa.opts, a: c.qa.ans, why: c.qa.why, ex: c.qa.expo});
@@ -34,7 +35,7 @@ function bank(n) {
   P.quiz.sort((x, y) => (x.o.length - y.o.length) || (x.q.length - y.q.length));
   return P;
 }
-const wline = q => { const c = CH[G.n - 1]; return c.lines ? c.lines.find(x => x[0].includes(q.ch))[0] : A.WY; };
+const wline = q => { const c = CH[G.n - 1]; return c.lines ? q.s != null ? c.lines[q.s][0] : c.lines.find(x => x[0].includes(q.ch))[0] : A.WY; };
 const line = q => '<p class="tw">' + zh(wline(q), x => ({now: q.ch.includes(x), hide: q.hide && x === q.ch})) + '</p>';
 
 /* ---------- 開場：幾個人、怎麼分 ---------- */
@@ -47,7 +48,7 @@ function setup(n) {
   G = null; let mode = m < 4 ? 'all' : 'duel';
   el.innerHTML = '<div class="bar"><button class="ib" data-a="out" aria-label="回到溪邊地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>第' + NUM[n - 1] + '回　搶答</h1><button class="ib snd" aria-label="聲音"></button></div>' +
     '<div class="tset">' + (A.made() > 1 && (!window.XNET || window.XNET.w === 't') ? '<div class="tcs">' + CH.map(c => '<button data-r="' + c.n + '" aria-pressed="' + (c.n === n) + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>' : '') + '<h2>今天幾個人？</h2><div id="tcl"></div><div class="cnt"><button class="btn ghost" data-a="less" aria-label="少一個">－</button><b id="tn">' + m + '</b><button class="btn ghost" data-a="more" aria-label="多一個">＋</button></div>' +
-    '<div class="tm2"><button data-m="duel"><b>兩隊輪流</b><span>輪流派人答，答錯換對方搶救</span></button><button data-m="all"><b>全班一隊</b><span>' + (n === 1 ? '一起擋住說悄悄話的人' : '一起站穩，別被人潮推走') + '</span></button></div>' +
+    '<div class="tm2"><button data-m="duel"><b>兩隊輪流</b><span>輪流派人答，答錯換對方搶救</span></button><button data-m="all"><b>全班一隊</b><span>' + (n === 1 ? '一起擋住說悄悄話的人' : n === 2 ? '一起站穩，別被人潮推走' : '一起陪月亮到天亮') + '</span></button></div>' +
     '<details><summary>想照名字點人，在這裡打上名字</summary><textarea id="tnm" rows="4" placeholder="一行一個名字"></textarea><p>名字只留在這台電腦，關掉視窗就不見。沒有打名字，就用號碼叫人。</p></details>' +
     '<div class="row">' + (was && was.kids ? '<button class="btn ghost" data-a="resume">接著上一場</button>' : '') + '<button class="btn" data-a="split">開始分隊</button></div></div>';
   el._set = {n, get m() { return m; }, set m(v) { m = Math.max(1, Math.min(20, v)); $('#tn').textContent = m; if (m < 2) pick('all'); }, get mode() { return mode; }};
@@ -79,7 +80,7 @@ function split(redo) {
   if (mode === 'all') G.first = 0;
   fx('w_paper', .5);
   const col = (i, name) => '<div class="tcol ' + TEAM[i].c + '"><h3>' + name + '</h3><p>' + G.T[i].kids.map(k => '<span>' + esc(k) + '</span>').join('') + '</p></div>';
-  const d = ov(mode === 'all' ? '<h2>全班一隊</h2><div class="tspl one">' + col(0, '全班') + '</div><p>他在四步以外，等你們答錯。長滿五片葉子，' + (G.n === 1 ? '就把他擋在外面了' : '他就自己走了') + '。</p><div class="row"><button class="btn" id="tgo">開始</button></div>' :
+  const d = ov(mode === 'all' ? '<h2>全班一隊</h2><div class="tspl one">' + col(0, '全班') + '</div><p>' + (tm().open || '他在四步以外，等你們答錯。') + '長滿五片葉子，' + (tm().end || (G.n === 1 ? '就把他擋在外面了' : '他就自己走了')) + '。</p><div class="row"><button class="btn" id="tgo">開始</button></div>' :
     '<h2>分好隊了</h2><div class="tspl">' + col(0, TEAM[0].t) + col(1, TEAM[1].t) + '</div><p>' + TEAM[G.first].t + '先答。答對長一片葉子，答錯換對方搶救。</p><div class="row"><button class="btn ghost" id="tre">重新分隊</button><button class="btn" id="tgo">開始</button></div>', true);
   if (d.querySelector('#tre')) d.querySelector('#tre').onclick = () => split(true);
   d.querySelector('#tgo').onclick = () => { ovOff(); G.P = bank(G.n); frame(); next(); };
@@ -154,7 +155,7 @@ function right() {
 }
 function tell(h, why, won) {
   busy = true; const ear = G.ear; G.ear = false;
-  $('#tq').innerHTML = '<p class="tag"><b>第' + G.no + '題　' + tm().lab[G.q.k] + '</b></p><h2 class="qq ' + (won === null ? 'x' : 'v') + '">' + esc(h) + '</h2>' + (G.q.k === 'verb' || G.q.k === 'zy' ? '<p class="tw">' + zh(wline(G.q), x => ({now: G.q.ch.includes(x)})) + '</p>' : '<p class="aq">' + esc(G.q.q) + (won === null ? '' : '<br><b>' + esc(G.q.o[G.q.a]) + '</b>') + '</p>') + '<p class="why">' + esc(why) + '</p>' + (won === null ? '' : '<p class="got">' + nm(won) + '長出一片葉子</p>') + (ear ? '<p class="got x">' + tm().shout + (ear > 1 ? '，掉一片葉子' : '') + '。大家喊一聲「' + tm().cry + '」，' + (G.n === 1 ? '把他趕回去' : '站穩自己的腳') + '！</p>' : '') + '<div class="tb"><button class="btn" data-a="next">下一題</button></div>';
+  $('#tq').innerHTML = '<p class="tag"><b>第' + G.no + '題　' + tm().lab[G.q.k] + '</b></p><h2 class="qq ' + (won === null ? 'x' : 'v') + '">' + esc(h) + '</h2>' + (G.q.k === 'verb' || G.q.k === 'zy' ? '<p class="tw">' + zh(wline(G.q), x => ({now: G.q.ch.includes(x)})) + '</p>' : '<p class="aq">' + esc(G.q.q) + (won === null ? '' : '<br><b>' + esc(G.q.o[G.q.a]) + '</b>') + '</p>') + '<p class="why">' + esc(why) + '</p>' + (won === null ? '' : '<p class="got">' + nm(won) + '長出一片葉子</p>') + (ear ? '<p class="got x">' + tm().shout + (ear > 1 ? '，掉一片葉子' : '') + '。大家喊一聲「' + tm().cry + '」，' + (tm().back || (G.n === 1 ? '把他趕回去' : '站穩自己的腳')) + '！</p>' : '') + '<div class="tb"><button class="btn" data-a="next">下一題</button></div>';
   if (ear) G.far = FAR;
 }
 function readAll() {
@@ -181,8 +182,9 @@ function cards() {
   };
 }
 function finish() {
+  const vs = CH[G.n - 1].vs;
   G.q = null; paint(); busy = true; fx('w_drums', .4);
-  $('#tq').innerHTML = '<h2 class="qq v">今天的收成</h2><div class="res">' + G.T.map((t, i) => '<p class="' + TEAM[i].c + '"><b>' + nm(i) + '</b>' + (t.grape ? '一顆葡萄' : t.leaf + ' 片葉子') + (t.card ? '，抽到' + esc(t.card) : '') + '</p>').join('') + '</div><p class="why">第一節四句，跟老師唸一遍。' + (G.n === 1 ? '亮起來的那一句，是今天讀懂的。' : '四句都亮起來，第一節讀完了。') + '</p><div class="v4">' + V1.map((t, i) => '<p class="' + (i < (G.n === 1 ? 1 : 4) ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p class="hint" id="tsv" role="status"></p><div class="tb"><button class="btn ghost" data-a="hear1">聽整節</button><button class="btn ghost" data-a="again">再玩一場</button><button class="btn" data-a="out">回到溪邊地圖</button></div>';
+  $('#tq').innerHTML = '<h2 class="qq v">今天的收成</h2><div class="res">' + G.T.map((t, i) => '<p class="' + TEAM[i].c + '"><b>' + nm(i) + '</b>' + (t.grape ? '一顆葡萄' : t.leaf + ' 片葉子') + (t.card ? '，抽到' + esc(t.card) : '') + '</p>').join('') + '</div><p class="why">' + (vs ? vs.lead + vs.done : '第一節四句，跟老師唸一遍。' + (G.n === 1 ? '亮起來的那一句，是今天讀懂的。' : '四句都亮起來，第一節讀完了。')) + '</p><div class="v4">' + (vs ? vs.V : V1).map((t, i) => '<p class="' + (i < (G.n === 1 ? 1 : 4) ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p class="hint" id="tsv" role="status"></p><div class="tb"><button class="btn ghost" data-a="hear1">聽整節</button><button class="btn ghost" data-a="again">再玩一場</button><button class="btn" data-a="out">回到溪邊地圖</button></div>';
   drop(); if (G.no) record();
 }
 /* 課堂紀錄存到老師的帳號，後台看得到、可以刪 */
@@ -197,7 +199,7 @@ const DO = {
   out() { clearInterval(tick); stopVoice(); A.openWorld(); },
   less() { el._set.m--; }, more() { el._set.m++; }, split() { split(); },
   resume() { G = old(); frame(); if (G.draw && G.draw.length) return cards(); if (G.q && G.q.all) return readAll(); if (G.q) { busy = false; G.off = []; G.steal = G.help = false; return ask(); } next(); },
-  hear() { playFile(AUD + G.q.snd + '.mp3'); }, hearv() { playFile(AUD + CH[G.n - 1].wa + '.mp3'); }, hear1() { playFile('audio/v1.mp3'); }, ten,
+  hear() { playFile(AUD + G.q.snd + '.mp3'); }, hearv() { playFile(AUD + CH[G.n - 1].wa + '.mp3'); }, hear1() { const vs = CH[G.n - 1].vs; playFile(vs ? vs.a : 'audio/v1.mp3'); }, ten,
   okw() { right(); }, now() { tell('答案：' + G.q.o[G.q.a], G.q.why, null); },
   next() { next(); }, cards() { cards(); }, readok() { stopVoice(); G.T.forEach((t, i) => grow(i, 1)); fx('w_ring_done', .7); paint('both'); next(); },
   again() { setup(G.n); },
