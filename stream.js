@@ -556,7 +556,7 @@ SCN[6] = {
   flags: [[228, 430], [262, 388], [300, 360], [342, 340], [386, 326], [430, 316], [572, 316], [616, 326], [660, 336], [704, 346], [748, 366], [790, 400]], gap: 8,
   L0: {me: [500, 560], focus: {x: 500, y: 590}, rings: [[300, 500], [400, 500], [500, 500], [600, 500], [700, 500]], cards: [[330, 660], [500, 660], [670, 660], [415, 764], [585, 764]], h: 78},
   L1: {
-    ring: {x: 500, y: 600}, me: [500, 640], focus: {x: 500, y: 590}, hide: 1, mean: 1, keep: 1, dig: 1,
+    ring: {x: 500, y: 600}, me: [529, 607], focus: {x: 500, y: 590}, hide: 1, mean: 1, keep: 1, dig: 1,
     pos: [[336, 532], [500, 462], [664, 532], [336, 684], [500, 762], [664, 684]],
     pit: IMG + 'o_mound.webp', pitH: 52, wood: IMG + 'o_spade.webp', woodH: 56, lit: IMG + 'o_hole.webp', litH: 44, fxOk: 'w_dig', fxNo: 'w_dig', intro: 'X121', no: 'X122', end: 'X123',
     tx: {lab: '挖開泥土', wood: '小鏟子', get: '拿起鏟子', put: '挖下去', bag: '土堆', q: '挖開意思一樣的那一堆。', no: '只挖到一顆小石頭，「@」不是這個意思。', back: '鏟子還在手上，再找一堆。', at: '先走到鏟子旁邊，', first: '先拿起鏟子！'}
@@ -1549,7 +1549,7 @@ function verbItem(L) {
   const c = CH[L.n - 1], ch = c.verbs[L.list[L.i]][0];
   L.pits.forEach(o => { if (!o.lit) { o.dim = false; o.cut = false; o.why = ''; o.el.classList.remove('dim'); o.lab.el.classList.remove('dim', 'cut'); } });
   woodShow(L, true); L.wood.lab.el.textContent = ch;
-  carry(null);
+  carry(null); if (SC.L1.dig && L.i) walkTo(SC.L1.me[0], SC.L1.me[1]);
   const t = vt(), ln = c.lines ? c.lines.find(x => x[0].includes(ch))[0] : WY;
   qbar('<span class="lab">' + t.lab + ' ' + (L.i + 1) + '／' + L.total + '</span><div class="bigrow"><div class="big' + (ch.length > 1 ? ' w2' : '') + '">' + [...ch].map(x => zc(x)).join('') + '</div><div><p class="wy sm">' + zh(ln, x => ({now: ch.includes(x)})) + '</p><p class="q">「' + esc(ch) + '」在這一句裡是什麼意思？' + t.q + '</p></div></div>' + pipsHtml(L.total, L.i), false);
   L.hint = (t.at || '先走到中間，') + t.get + '「' + ch + '」。';
@@ -2623,7 +2623,7 @@ async function digFx(L, o, ok) {
   for (let i = 0; i < (ok ? 3 : 2); i++) { fx('w_dig', .8, rn(.92, 1.08)); car.animate([{rotate: '0deg'}, {rotate: '38deg'}, {rotate: '0deg'}], {duration: 380}); soil(o.x, o.y - 18, FAST ? 2 : 9); bounce(o); await sleep(FAST ? 20 : 430); if (W.lock !== L) { W.busy = false; return; } }
   const D = CH[L.n - 1].dug[L.i], it = obj({x: o.x, y: o.y + 2, z: o.y + 3, img: simg(ok ? D[0] : 'o_peb'), h: ok ? 46 : 20, cls: 'wobj wdug'}); L.extra.push(it);
   const im = it.el.querySelector('img'); im.animate([{transform: 'translateX(-50%) translateY(16px) scale(.3)', opacity: 0}, {transform: 'translateX(-50%) translateY(-44px) scale(1.15)', opacity: 1, offset: .5}, {transform: 'translateX(-50%) translateY(-' + (ok ? 14 : 2) + 'px) scale(1)', opacity: 1}], {duration: 620, easing: 'ease-out', fill: 'forwards'});
-  fx(ok ? 'w_sticker_pop' : 'w_stone_wobble', .6); if (!ok) setTimeout(() => unobj(it), 1700); else { const w = L.wood; w.x = clamp(W.me.x + (W.me.x < 500 ? 46 : -46), 380, 620); w.y = clamp(W.me.y + 6, 540, 690); place(w); }
+  fx(ok ? 'w_sticker_pop' : 'w_stone_wobble', .6); if (!ok) setTimeout(() => unobj(it), 1700);
   W.busy = false;
 }
 const dugHtml = L => { const D = CH[L.n - 1].dug[L.i]; return '<div class="bigrow"><div class="frs gw"><img src="' + simg(D[0]) + '" alt=""><b>' + D[1] + '</b></div><div class="exp"><p>' + (L.i >= 5 ? '字條上寫著：<b class="yj">現在說，還來得及。</b>' : '挖出來的是' + D[1] + '。') + '</p></div></div>'; };
