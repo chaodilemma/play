@@ -22,13 +22,15 @@ const drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
 /* ---------- 題庫 ---------- */
 function bank(n) {
   const c = CH[n - 1], P = {tent: [], verb: [], zy: [], quiz: []};
-  if (c.like) c.like.forEach(t => { const w = t.opts.map((k, i) => i === 0 && t.t ? t.t : c.spot[k]), o = mix(w); P.tent.push({k: 'tent', q: '約書亞說：「' + A.lt(t.id) + '」這一句，像樹的哪裡？', o, a: o.indexOf(w[0]), why: t.why, ex: o.map(x => t.no[w.indexOf(x)]), snd: t.id}); });
+  if (c.toss) c.toss.forEach(t => P.tent.push({k: 'tent', q: t.dq || '把「' + t.nm + '」往上一拋，風吹過來，它會飛走，還是會掉下來？', o: ['會飛走', '會掉下來'], a: t.fly ? 0 : 1, why: t.why}));
+  else if (c.like) c.like.forEach(t => { const w = t.opts.map((k, i) => i === 0 && t.t ? t.t : c.spot[k]), o = mix(w); P.tent.push({k: 'tent', q: '約書亞說：「' + A.lt(t.id) + '」這一句，像樹的哪裡？', o, a: o.indexOf(w[0]), why: t.why, ex: o.map(x => t.no[w.indexOf(x)]), snd: t.id}); });
   else if (c.who) c.who.forEach(t => { const o = mix(t.opts), T = t.g === 'f' ? '她' : '他'; P.tent.push({k: 'tent', q: t.nm + '說：「' + A.lt(t.id) + '」' + T + '以什麼為悅？', o, a: o.indexOf(t.opts[0]), why: t.why, ex: o.map(x => t.no[t.opts.indexOf(x)]), snd: t.id}); });
   else if (c.call) c.call.forEach(t => P.tent.push({k: 'tent', q: '有人招手說：「' + t.t + '」要跟著走，還是弗蹤？', o: ['跟著走', '弗蹤'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
   else c.tent.forEach(t => P.tent.push({k: 'tent', q: '帳棚裡有人說：「' + t.t + '」這一句是不是「謀」？', o: ['是「謀」', '不是「謀」'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
   c.verbs.filter(v => v[0] !== '謀').forEach(v => { const o = mix([v[1]].concat(mix(c.verbs.filter(x => x[0] !== v[0]).map(x => x[1])).slice(0, 2))); P.verb.push({k: 'verb', q: '「' + v[0] + '」在這一句裡是什麼意思？', o, a: o.indexOf(v[1]), why: '「' + v[0] + '」的意思是「' + v[1] + '」。', ch: v[0], s: v[2]}); });
-  c.zy.forEach(z => { const o = mix(z.opts); P.zy.push({k: 'zy', q: '「' + z.c + '」在這一句裡怎麼唸？', o, a: o.indexOf(z.z), why: '', ch: z.c, s: z.s, hide: 1}); });
-  P.zy.forEach(z => { z.why = '「' + z.ch + '」唸「' + z.o[z.a] + '」。'; });
+  if (c.tip) c.zy.forEach(z => { const o = mix(z.opts); P.zy.push({k: 'zy', q: '空格的字唸「' + z.z + '」，是哪一個字？', o, a: o.indexOf(z.c), why: '', wy: '這裡是「' + z.c + '」。' + (c.tip[z.c + o.find(x => c.tip[z.c + x])] || ''), ch: z.c, s: z.s, gap: 1}); });
+  else c.zy.forEach(z => { const o = mix(z.opts); P.zy.push({k: 'zy', q: '「' + z.c + '」在這一句裡怎麼唸？', o, a: o.indexOf(z.z), why: '', ch: z.c, s: z.s, hide: 1}); });
+  P.zy.forEach(z => { z.why = z.wy || '「' + z.ch + '」唸「' + z.o[z.a] + '」。'; });
   c.quiz.forEach(z => P.quiz.push({k: 'quiz', q: z.q, o: z.opts, a: z.ans, why: z.expo[z.ans], ex: z.expo}));
   P.quiz.push({k: 'quiz', q: c.qa.q, o: c.qa.opts, a: c.qa.ans, why: c.qa.why, ex: c.qa.expo});
   for (const k in P) P[k] = mix(P[k]);
@@ -37,7 +39,7 @@ function bank(n) {
   return P;
 }
 const wline = q => { const c = CH[G.n - 1]; return c.lines ? q.s != null ? c.lines[q.s][0] : c.lines.find(x => x[0].includes(q.ch))[0] : A.WY; };
-const line = q => '<p class="tw">' + zh(wline(q), x => ({now: q.ch.includes(x), hide: q.hide && x === q.ch})) + '</p>';
+const line = q => q.gap ? '<p class="tw"><span class="zs">' + [...wline(q)].map(x => x === q.ch ? '<span class="gapc"></span>' : zh(x)).join('') + '</span></p>' : '<p class="tw">' + zh(wline(q), x => ({now: q.ch.includes(x), hide: q.hide && x === q.ch})) + '</p>';
 
 /* ---------- 開場：幾個人、怎麼分 ---------- */
 function open(n) {
