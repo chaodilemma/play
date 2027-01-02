@@ -506,9 +506,9 @@ SEC.innerHTML =
   '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" id="wmap" src="" alt=""><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div><div class="wxm" id="wxm"><img src="img/xb/mu_hi.webp" alt=""><div></div></div></div>' +
   '<div class="wtop" id="wtop"><div class="bar"><button class="ib" id="wBack" aria-label="回地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="wTitle"></h1><button class="ib" id="wPocket" aria-label="我的金幣">' + COINSVG + '</button><button class="ib snd" aria-label="聲音開關"></button></div>' +
   '<div class="wchips" id="wchips"></div></div>' +
-  '<div class="wqbox" id="wqbox"><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
+  '<div class="wqbox" id="wqbox"><button class="wqs" id="wqs" type="button" hidden></button><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
   '<div class="wpanel" id="wpanel"></div>' +
-  '<div class="wbot" id="wbot"><div class="wopt" id="wopt" hidden></div><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><span class="wsp"></span><button class="wb grab" id="wGrab" aria-label="就選這個">就選這個</button></div></div>';
+  '<div class="wbot" id="wbot"><button class="wos" id="wos" type="button" hidden></button><div class="wopt" id="wopt" hidden></div><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><span class="wsp"></span><button class="wb fo" id="wFold" type="button" hidden></button><button class="wb grab" id="wGrab" aria-label="就選這個">就選這個</button></div></div>';
 document.body.insertBefore(SEC, document.querySelector('#ov'));
 const wv = $('#wv'), ww = $('#ww'), objs = $('#wobjs'), sl = $('#wsl'), wq = $('#wq'), wopt = $('#wopt'), wxm = $('#wxm'), wmat = $('#wmat'), wmatb = $('#wmatb');
 
@@ -837,12 +837,12 @@ wv.addEventListener('pointerdown', e => {
   /* 點到選項附近也算點選項 */
   const near = (W.lock && W.lock.opts || []).filter(p => !p.gone && Math.hypot(p.x - x, p.y - y) < (p.r || 40) + 10).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
   if (near) { tapOpt(near); return; }
-  walkTo(x, y);
+  walkTo(x, y); foldWalk();
 });
 const KEYS = {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r', W: 'u', S: 'd', A: 'l', D: 'r'};
 addEventListener('keydown', e => {
   if (X.cur !== 'walk' || X.ovOn() || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-  if (KEYS[e.key]) { W.keys.add(KEYS[e.key]); e.preventDefault(); return; }
+  if (KEYS[e.key]) { W.keys.add(KEYS[e.key]); foldWalk(); e.preventDefault(); return; }
   if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON' && e.target.closest('#wopt,.wbtns,.wtop')) return; e.preventDefault(); grab(); }
 });
 addEventListener('keyup', e => { if (KEYS[e.key]) W.keys.delete(KEYS[e.key]); });
@@ -852,12 +852,35 @@ $('#wSk').onclick = () => skill();
 $('#wStk').onclick = () => W.panel ? closePanel() : openStickers();
 $('#wBack').onclick = () => { if (W.lock) { leaveLock(); return; } stop(); openWorld(); };
 $('#wPocket').onclick = () => openCoins();
-/* 題目太長時先收起來；點一下打開，再點一下收回去 */
-$('#wq').addEventListener('click', e => {
-  if (e.target.closest('button')) return;
-  if (wq.classList.contains('fold')) { wq.classList.remove('fold'); wq.classList.add('unfold'); }
-  else if (wq.classList.contains('unfold')) { wq.classList.remove('unfold'); wq.classList.add('fold'); wq.scrollTop = 0; }
-});
+/* ---------- 直著拿的手機、平板：題目和選項都能收起來，場景就變大 ----------
+   題目一出來兩個都打開；角色一走動就自己收起來；上下兩條和「看畫面／看題目」隨時可以開關。 */
+const FD = {q: false, o: false, list: false, key: '', hint: ''};
+const wqs = $('#wqs'), wos = $('#wos'), wFold = $('#wFold');
+function foldSet(q, o) { if (q != null) FD.q = q; if (o != null) FD.o = o; foldPaint(); }
+function foldPaint() {
+  const L = W.lock, on = !!L && !SIDEQ.matches, hq = on && !wq.hidden, ho = on && FD.list && !wopt.hidden;
+  const q = hq && FD.q, o = ho && FD.o;
+  if (SEC.classList.contains('qf') !== q || SEC.classList.contains('of') !== o) HUD.at = -1e9;
+  SEC.classList.toggle('qf', q); SEC.classList.toggle('of', o);
+  wqs.hidden = !q; wos.hidden = !o; wFold.hidden = !(hq || ho) || !L || !!L.after;
+  if (q) {
+    const lab = wq.querySelector('.lab'), t = [...wq.querySelectorAll('.q')].map(x => x.textContent).join(''), m = t.match(/[^。！？]*？」?/g);
+    const wy = wq.querySelector('.wy'), w2 = !t && wy ? wy.cloneNode(true) : null; if (w2) w2.querySelectorAll('.zc i').forEach(x => x.remove());
+    wqs.innerHTML = '<b>' + esc(lab ? lab.textContent : '題目') + '</b><span>' + esc(m ? m[m.length - 1] : t || (w2 ? w2.textContent : '')) + '</span><i>看題目 ▾</i>';
+  }
+  if (o) {
+    const f = W.focus, t = f && !f.wood && f.key != null && !f.dim ? f : null;
+    wos.innerHTML = (t ? (t.key ? '<b>' + esc(t.key) + '</b>' : '') + '<span class="on">' + esc(t.text || '') + '</span>' : '<span>' + esc(hintText(L)) + '</span>') + '<i>看選項 ▴</i>';
+  }
+  const shut = (!hq || FD.q) && (!ho || FD.o); wFold.textContent = shut ? '看題目' : '看畫面'; wFold.classList.toggle('on', shut);
+}
+/* 角色一走動：把題目和選項收起來 */
+function foldWalk() { const L = W.lock; if (L && !L.after && !L.wait && !SIDEQ.matches) foldSet(true, true); }
+wqs.onclick = () => { foldSet(false); };
+wos.onclick = () => { foldSet(null, false); };
+wFold.onclick = () => { const shut = wFold.classList.contains('on'); foldSet(!shut, !shut); };
+wq.addEventListener('click', e => { if (e.target.closest('.wqx')) { foldSet(true); } });
+SIDEQ.addEventListener ? SIDEQ.addEventListener('change', foldPaint) : SIDEQ.addListener(foldPaint);
 wmatb.onclick = () => setMat(wmat.hidden);
 function setMat(on) { wmat.hidden = !on; wmatb.textContent = on ? '📜 收起文章' : '📜 打開文章'; if (on) fx('w_scroll_open', .5); fitMat(); }
 /* 手機上文章很長時：文章框縮短一點，讓場景至少留 120px，不會蓋到下面的選項 */
@@ -958,18 +981,23 @@ function listFocus() {
   const L = W.lock; if (!L || L.after) return;
   wopt.querySelectorAll('[data-lid]').forEach(b => b.classList.toggle('foc', !!W.focus && b.dataset.lid === W.focus.id));
   const h = wopt.querySelector('.hint'); if (h) h.textContent = hintText(L);
+  if (!wos.hidden) foldPaint();
   const fb = W.focus && wopt.querySelector('[data-lid="' + W.focus.id + '"]');
   if (fb && fb.scrollIntoView) { const r = fb.getBoundingClientRect(), pr = wopt.getBoundingClientRect(); if (r.top < pr.top || r.bottom > pr.bottom) fb.scrollIntoView({block: 'nearest'}); }
 }
 function optBox(html) {
   const L = W.lock;
-  if (html != null) { wopt.innerHTML = html; wopt.hidden = !html; return; }
-  if (!L) { wopt.hidden = true; return; }
+  if (html != null) { wopt.innerHTML = html; wopt.hidden = !html; wopt.classList.add('aft'); FD.list = false; if (html) FD.q = true; foldPaint(); return; }
+  if (!L) { wopt.hidden = true; foldPaint(); return; }
+  /* 提示換了、答錯了：選項要看得到 */
+  if ((L.hint || '') !== FD.hint || L.msg) { FD.hint = L.hint || ''; FD.o = false; }
+  FD.list = true; wopt.classList.remove('aft');
   const st = wopt.scrollTop;
   const li = listHtml(L), hi = '<div class="hint">' + esc(hintText(L)) + '</div>';
   wopt.innerHTML = (L.k === 0 ? hi + li : li + hi) + (L.msg ? '<div class="bad">' + L.msg + '</div>' : '');
   wopt.hidden = false; wopt.scrollTop = st; wopt.classList.toggle('tall', L.k === 4);
   wopt.querySelectorAll('[data-lid]').forEach(b => b.onclick = () => { const o = (L.opts || []).find(x => x.id === b.dataset.lid); if (!o || W.lock !== L || L.after) return; tapOpt(o); });
+  foldPaint();
 }
 function findOpt(id) {
   if (W.lock) { const o = (W.lock.opts || []).find(x => x.id === id); if (o) return o; }
@@ -985,7 +1013,7 @@ function tapOpt(o) {
     pulseGrab(); return;
   }
   const a = o.ap || o;
-  walkTo(a.x, a.y + (o.ap ? 0 : 6), o);
+  walkTo(a.x, a.y + (o.ap ? 0 : 6), o); foldWalk();
 }
 /* 開過的鎖、玩過的閱讀挑戰：走過去不會自己開始，要點牌子 */
 function autoSt(st) {
@@ -1014,7 +1042,7 @@ function idleTick() {
   /* 停 5 秒就開口：從最後一次操作、最後一句話說完開始算 */
   if (now() - Math.max(W.lastAct, W.talkEnd || 0) < 5000) return;
   if (now() - (W.lastSpont || 0) < 10000) return;
-  if (W.lock && !W.lock.after && Math.random() < .5) { const id = cyc(wq.classList.contains('fold') ? ['X09', 'X10'] : ['X09']); spont(id, () => xline(id)); return; }
+  if (W.lock && !W.lock.after && Math.random() < .5) { const id = cyc(FD.q && !SIDEQ.matches ? ['X09', 'X10'] : ['X09']); spont(id, () => xline(id)); return; }
   if (W.n === 1 && !W.lock && !W.said.has('X41') && Math.random() < .5) { spont('X41', () => xline('X41')); return; }
   const sk = skin() && SKINS[skin()].v ? skin() : '';
   const id = sk ? SKINS[sk].v.idle : cyc(RL.idle.map(nn => JOBS[jobK()].L + nn + '_' + jobG()));
@@ -1188,9 +1216,10 @@ function stop(soft) {
 
 /* ---------- 一道鎖的共用部分 ---------- */
 function qbar(html, fold) {
-  wq.innerHTML = html; wq.hidden = !html; wq.scrollTop = 0;
-  wq.classList.remove('fold', 'unfold');
-  if (fold !== false && !SIDEQ.matches) requestAnimationFrame(() => { if (wq.scrollHeight > VH * .26) wq.classList.add('fold'); });
+  wq.innerHTML = html && html + '<button class="wqx" type="button">收起來 ▴</button>'; wq.hidden = !html; wq.scrollTop = 0;
+  const L = W.lock, key = L ? L.n + '/' + L.k + '/' + L.i : '';
+  if (key !== FD.key) { FD.key = key; FD.q = FD.o = false; }
+  foldPaint();
 }
 const pipsHtml = (n, i) => '<div class="pips">' + Array.from({length: n}, (_, k) => '<span class="' + (k < i ? 'on' : k === i ? 'cur' : '') + '"></span>').join('') + '</div>';
 function startLock(li) {
@@ -1213,7 +1242,7 @@ function endLock(abort) {
   (L.hid || []).forEach(d => { d.el.style.display = ''; });
   ME.el.classList.remove('up');
   W.lock = null; W.armed = {}; carry(null); W.busy = false;
-  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; 
+  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; foldPaint();
   STN.forEach(st => { st.lab.hide = false; st.lab.el.style.display = ''; st.armed = false; });
   $('#wTitle').textContent = '第' + NUM[W.n - 1] + '回　' + CH[W.n - 1].place;
   ambient(S.done[W.n] && SC.ambD || SC.amb, .32); loopRate(1);
@@ -1226,7 +1255,7 @@ function addOpt(L, o) {
   if (o.labHtml != null) { o.lab = label({obj: o, dy: o.labDy || -10, cls: 'sign ' + (o.labCls || ''), html: o.labHtml}); o.lab.el.dataset.oid = o.id; }
   L.opts.push(o); return o;
 }
-function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); if (W.lock && !W.lock.after) optBox(); grabState(); }
+function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); FD.o = false; if (W.lock && !W.lock.after) optBox(); grabState(); }
 async function afterBox(html, btn, fn, auto) {
   const L = W.lock; if (!L) return;
   L.after = true; setFocus(null); tapMe(null); W.ring = 0; setRing(0);
