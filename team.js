@@ -22,7 +22,8 @@ const drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
 /* ---------- 題庫 ---------- */
 function bank(n) {
   const c = CH[n - 1], P = {tent: [], verb: [], zy: [], quiz: []};
-  if (c.who) c.who.forEach(t => { const o = mix(t.opts), T = t.g === 'f' ? '她' : '他'; P.tent.push({k: 'tent', q: t.nm + '說：「' + A.lt(t.id) + '」' + T + '以什麼為悅？', o, a: o.indexOf(t.opts[0]), why: t.why, ex: o.map(x => t.no[t.opts.indexOf(x)]), snd: t.id}); });
+  if (c.like) c.like.forEach(t => { const w = t.opts.map((k, i) => i === 0 && t.t ? t.t : c.spot[k]), o = mix(w); P.tent.push({k: 'tent', q: '約書亞說：「' + A.lt(t.id) + '」這一句，像樹的哪裡？', o, a: o.indexOf(w[0]), why: t.why, ex: o.map(x => t.no[w.indexOf(x)]), snd: t.id}); });
+  else if (c.who) c.who.forEach(t => { const o = mix(t.opts), T = t.g === 'f' ? '她' : '他'; P.tent.push({k: 'tent', q: t.nm + '說：「' + A.lt(t.id) + '」' + T + '以什麼為悅？', o, a: o.indexOf(t.opts[0]), why: t.why, ex: o.map(x => t.no[t.opts.indexOf(x)]), snd: t.id}); });
   else if (c.call) c.call.forEach(t => P.tent.push({k: 'tent', q: '有人招手說：「' + t.t + '」要跟著走，還是弗蹤？', o: ['跟著走', '弗蹤'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
   else c.tent.forEach(t => P.tent.push({k: 'tent', q: '帳棚裡有人說：「' + t.t + '」這一句是不是「謀」？', o: ['是「謀」', '不是「謀」'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
   c.verbs.filter(v => v[0] !== '謀').forEach(v => { const o = mix([v[1]].concat(mix(c.verbs.filter(x => x[0] !== v[0]).map(x => x[1])).slice(0, 2))); P.verb.push({k: 'verb', q: '「' + v[0] + '」在這一句裡是什麼意思？', o, a: o.indexOf(v[1]), why: '「' + v[0] + '」的意思是「' + v[1] + '」。', ch: v[0], s: v[2]}); });
@@ -48,7 +49,7 @@ function setup(n) {
   G = null; let mode = m < 4 ? 'all' : 'duel';
   el.innerHTML = '<div class="bar"><button class="ib" data-a="out" aria-label="回到溪邊地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>第' + NUM[n - 1] + '回　搶答</h1><button class="ib snd" aria-label="聲音"></button></div>' +
     '<div class="tset">' + (A.made() > 1 && (!window.XNET || window.XNET.w === 't') ? '<div class="tcs">' + CH.map(c => '<button data-r="' + c.n + '" aria-pressed="' + (c.n === n) + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>' : '') + '<h2>今天幾個人？</h2><div id="tcl"></div><div class="cnt"><button class="btn ghost" data-a="less" aria-label="少一個">－</button><b id="tn">' + m + '</b><button class="btn ghost" data-a="more" aria-label="多一個">＋</button></div>' +
-    '<div class="tm2"><button data-m="duel"><b>兩隊輪流</b><span>輪流派人答，答錯換對方搶救</span></button><button data-m="all"><b>全班一隊</b><span>' + (n === 1 ? '一起擋住說悄悄話的人' : n === 2 ? '一起站穩，別被人潮推走' : '一起陪月亮到天亮') + '</span></button></div>' +
+    '<div class="tm2"><button data-m="duel"><b>兩隊輪流</b><span>輪流派人答，答錯換對方搶救</span></button><button data-m="all"><b>全班一隊</b><span>' + (n === 1 ? '一起擋住說悄悄話的人' : n === 2 ? '一起站穩，別被人潮推走' : CH[n - 1].team && CH[n - 1].team.sub || '一起陪月亮到天亮') + '</span></button></div>' +
     '<details><summary>想照名字點人，在這裡打上名字</summary><textarea id="tnm" rows="4" placeholder="一行一個名字"></textarea><p>名字只留在這台電腦，關掉視窗就不見。沒有打名字，就用號碼叫人。</p></details>' +
     '<div class="row">' + (was && was.kids ? '<button class="btn ghost" data-a="resume">接著上一場</button>' : '') + '<button class="btn" data-a="split">開始分隊</button></div></div>';
   el._set = {n, get m() { return m; }, set m(v) { m = Math.max(1, Math.min(20, v)); $('#tn').textContent = m; if (m < 2) pick('all'); }, get mode() { return mode; }};
@@ -160,7 +161,7 @@ function tell(h, why, won) {
 }
 function readAll() {
   busy = true;
-  $('#tq').innerHTML = '<p class="tag"><b>踩踏石</b><span class="a">全班一起唸</span></p><h2 class="qq">先聽一遍，再一起大聲唸。</h2><p class="tw big">' + (CH[G.n - 1].lines ? CH[G.n - 1].lines.map(x => zh(x[0])).join('<br>') : zh(A.WY)) + '</p><p class="why">' + esc(CH[G.n - 1].say) + '</p><div class="tb"><button class="btn ghost" data-a="hearv">再聽一次</button><button class="btn" data-a="readok">唸好了，' + (G.mode === 'all' ? '長一片葉子' : '兩隊各長一片葉子') + '</button></div>';
+  $('#tq').innerHTML = '<p class="tag"><b>' + (tm().read || '踩踏石') + '</b><span class="a">全班一起唸</span></p><h2 class="qq">先聽一遍，再一起大聲唸。</h2><p class="tw big' + ((CH[G.n - 1].lines || []).length > 3 ? ' r5' : '') + '">' + (CH[G.n - 1].lines ? CH[G.n - 1].lines.map(x => zh(x[0])).join('<br>') : zh(A.WY)) + '</p><p class="why">' + esc(CH[G.n - 1].say) + '</p><div class="tb"><button class="btn ghost" data-a="hearv">再聽一次</button><button class="btn" data-a="readok">唸好了，' + (G.mode === 'all' ? '長一片葉子' : '兩隊各長一片葉子') + '</button></div>';
   playFile(AUD + CH[G.n - 1].wa + '.mp3');
 }
 /* 一輪結束：長滿五片的結葡萄；第一次有隊伍長滿，那一輪長滿的都抽卡 */
@@ -184,7 +185,7 @@ function cards() {
 function finish() {
   const vs = CH[G.n - 1].vs;
   G.q = null; paint(); busy = true; fx('w_drums', .4);
-  $('#tq').innerHTML = '<h2 class="qq v">今天的收成</h2><div class="res">' + G.T.map((t, i) => '<p class="' + TEAM[i].c + '"><b>' + nm(i) + '</b>' + (t.grape ? '一顆葡萄' : t.leaf + ' 片葉子') + (t.card ? '，抽到' + esc(t.card) : '') + '</p>').join('') + '</div><p class="why">' + (vs ? vs.lead + vs.done : '第一節四句，跟老師唸一遍。' + (G.n === 1 ? '亮起來的那一句，是今天讀懂的。' : '四句都亮起來，第一節讀完了。')) + '</p><div class="v4">' + (vs ? vs.V : V1).map((t, i) => '<p class="' + (i < (G.n === 1 ? 1 : 4) ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p class="hint" id="tsv" role="status"></p><div class="tb"><button class="btn ghost" data-a="hear1">聽整節</button><button class="btn ghost" data-a="again">再玩一場</button><button class="btn" data-a="out">回到溪邊地圖</button></div>';
+  $('#tq').innerHTML = '<h2 class="qq v">今天的收成</h2><div class="res">' + G.T.map((t, i) => '<p class="' + TEAM[i].c + '"><b>' + nm(i) + '</b>' + (t.grape ? '一顆葡萄' : t.leaf + ' 片葉子') + (t.card ? '，抽到' + esc(t.card) : '') + '</p>').join('') + '</div><p class="why">' + (vs ? vs.lead + vs.done : '第一節四句，跟老師唸一遍。' + (G.n === 1 ? '亮起來的那一句，是今天讀懂的。' : '四句都亮起來，第一節讀完了。')) + '</p><div class="v4">' + (vs ? vs.V : V1).map((t, i) => '<p class="' + (i < (G.n === 1 ? 1 : 9) ? 'on' : '') + '">' + zh(t) + '</p>').join('') + '</div><p class="hint" id="tsv" role="status"></p><div class="tb"><button class="btn ghost" data-a="hear1">聽整節</button><button class="btn ghost" data-a="again">再玩一場</button><button class="btn" data-a="out">回到溪邊地圖</button></div>';
   drop(); if (G.no) record();
 }
 /* 課堂紀錄存到老師的帳號，後台看得到、可以刪 */
