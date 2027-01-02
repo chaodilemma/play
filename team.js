@@ -22,7 +22,8 @@ const drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
 /* ---------- 題庫 ---------- */
 function bank(n) {
   const c = CH[n - 1], P = {tent: [], verb: [], zy: [], quiz: []};
-  if (c.toss) c.toss.forEach(t => P.tent.push({k: 'tent', q: t.dq || '把「' + t.nm + '」往上一拋，風吹過來，它會飛走，還是會掉下來？', o: ['會飛走', '會掉下來'], a: t.fly ? 0 : 1, why: t.why}));
+  if (c.order) c.order.forEach((t, i) => { const E = c.order, m = mix(E.map((x, j) => j).filter(j => j !== i && j !== i - 1)).slice(0, 2), o = mix([i].concat(m)); P.tent.push({k: 'tent', q: i ? '「' + E[i - 1].t + '」以後，接著發生了哪一件事？' : '故事裡，最早發生的是哪一件事？', o: o.map(j => E[j].t), a: o.indexOf(i), why: t.why, ex: o.map(j => j === i ? '' : j > i ? E[j].no : '這一件更早就發生了。')}); });
+  else if (c.toss) c.toss.forEach(t => P.tent.push({k: 'tent', q: t.dq || '把「' + t.nm + '」往上一拋，風吹過來，它會飛走，還是會掉下來？', o: ['會飛走', '會掉下來'], a: t.fly ? 0 : 1, why: t.why}));
   else if (c.like) c.like.forEach(t => { const w = t.opts.map((k, i) => i === 0 && t.t ? t.t : c.spot[k]), o = mix(w); P.tent.push({k: 'tent', q: '約書亞說：「' + A.lt(t.id) + '」這一句，像樹的哪裡？', o, a: o.indexOf(w[0]), why: t.why, ex: o.map(x => t.no[w.indexOf(x)]), snd: t.id}); });
   else if (c.who) c.who.forEach(t => { const o = mix(t.opts), T = t.g === 'f' ? '她' : '他'; P.tent.push({k: 'tent', q: t.nm + '說：「' + A.lt(t.id) + '」' + T + '以什麼為悅？', o, a: o.indexOf(t.opts[0]), why: t.why, ex: o.map(x => t.no[t.opts.indexOf(x)]), snd: t.id}); });
   else if (c.call) c.call.forEach(t => P.tent.push({k: 'tent', q: '有人招手說：「' + t.t + '」要跟著走，還是弗蹤？', o: ['跟著走', '弗蹤'], a: t.m ? 0 : 1, why: t.why, snd: t.id}));
@@ -104,7 +105,7 @@ function paint(grow) {
     p.classList.toggle('now', !!(G.q && G.turn === i)); p.querySelector('.who').textContent = G.q && G.turn === i && !G.q.all ? (G.who || '') : '';
     if (grow === i || grow === 'both') { im.classList.remove('gw'); void im.offsetWidth; im.classList.add('gw'); }
   });
-  if (G.mode === 'all') { const p = $('#tt1'); p.querySelector('img').src = simg(tm().imgs[G.far >= FAR || G.T[0].grape ? 0 : G.far > 1 ? 1 : 2]); p.querySelector('img').alt = tm().foe; p.querySelector('.lf').textContent = G.T[0].grape ? tm().win : G.far ? tm().far + G.far + ' 步' : tm().near; p.querySelector('.who').innerHTML = '<i class="stp">' + '●'.repeat(FAR - G.far) + '○'.repeat(G.far) + '</i>'; }
+  if (G.mode === 'all') { const p = $('#tt1'); p.querySelector('img').src = simg(tm().imgs[G.far >= FAR || G.T[0].grape ? 0 : G.far > 1 ? 1 : 2]); p.querySelector('img').alt = tm().foe; p.querySelector('.lf').textContent = G.T[0].grape ? tm().win : G.far ? tm().far + G.far + (tm().u || ' 步') : tm().near; p.querySelector('.who').innerHTML = '<i class="stp">' + '●'.repeat(FAR - G.far) + '○'.repeat(G.far) + '</i>'; }
 }
 const caller = i => { const t = G.T[i], k = t.kids[t.i % t.kids.length]; t.i++; return k; };
 const live = () => G.T.map((t, i) => i).filter(i => !G.T[i].grape);

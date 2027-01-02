@@ -99,7 +99,7 @@ async function oldOnes(s, lesson, item, [x, i], back) {
 const VIEW = {
   /* 走進溪邊：每一組開放到第幾回、上課用的按鈕、兩隊搶答的課堂紀錄。MADE＝做好幾回 */
   async xb(v) {
-    const MADE = 5, NN = "一二三四五六七八"; v.innerHTML = '<p class="mut">讀取中…</p>'; let r = await call("/t/x/get"); if (tab !== "xb") return;
+    const MADE = 6, NN = "一二三四五六七八"; v.innerHTML = '<p class="mut">讀取中…</p>'; let r = await call("/t/x/get"); if (tab !== "xb") return;
     if (!r.ok) return r.err === "kick" ? 0 : v.innerHTML = `<h2>走進溪邊</h2><div class="card" style="margin-top:16px"><p>${r.err === "path" ? "Cloudflare 的小程式還是第十一版，換上第十二版以後，這一頁就能用。" : esc(errText(r))}</p></div>`;
     const G = T.cls.filter(c => c.id !== T.extc), kids = c => T.stu.filter(s => s.cls === c.id && s.active && !s.role).length, md = x => x.T.map(t => `<b>${esc(t.t)}</b> ${t.grape ? "結出葡萄" : t.leaf + " 片葉子"}${t.card ? `，抽到${esc(t.card)}` : ""}<br><span class="sm mut">${t.kids.map(esc).join("、")}</span>`);
     v.innerHTML = `<div class="hl"><h2>走進溪邊</h2><div class="btns"><a class="b" href="stream.html" target="_blank" rel="noopener">打開遊戲，投影、示範、搶答</a><button class="b line" data-go="learn">看全班做到哪裡</button></div></div><p class="mut">〈詩篇第一篇〉八回。你替一組開放，那一組的孩子才看得到；開到第幾回，就只能玩到第幾回。現在做好了${MADE > 1 ? `第一回到第${NN[MADE - 1]}回` : "第一回"}。</p>
